@@ -126,8 +126,6 @@
   mask-composite: add, intersect, intersect, intersect;
 }
 
-/* The clock's blinking colon, and the now-playing equaliser: bars of dots that jump a dot at a time (heights on the 4px
-   pitch). */
 /* The cat (Cat.tsx): her back up a dot for half of each breath, and a z that rises, drifts and fades. */
 @keyframes breathe {
   50% {
@@ -143,6 +141,8 @@
     translate: 12px -20px;
   }
 }
+/* The clock's blinking colon, and the now-playing equaliser: bars of dots that jump a dot at a time (heights on the 4px
+   pitch). */
 @keyframes blink {
   50% {
     opacity: 0;
