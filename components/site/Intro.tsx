@@ -73,7 +73,7 @@ export default function Intro() {
             width={134}
             height={134}
             preload
-            className="absolute inset-[11px] rounded-full object-cover"
+            className="absolute inset-3 rounded-full object-cover"
           />
         </div>
         <div className="pb-3">
