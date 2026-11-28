@@ -105,6 +105,27 @@
   mask-image: linear-gradient(#000 30%, transparent 95%);
 }
 
+/* A picture with no frame: solid in the middle, and for its outer 16px only the sky's dots (3px on a 4px grid), fading
+   out to nothing, so its edges break up into the page. The first layer is the solid middle; the other four, taken
+   together, are the fading dots round it. */
+.fray {
+  mask-image:
+    linear-gradient(#000 0 0),
+    linear-gradient(to right, #000 3px, transparent 3px),
+    linear-gradient(to bottom, #000 3px, transparent 3px),
+    linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent),
+    linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-size:
+    calc(100% - 32px) calc(100% - 32px),
+    4px 4px,
+    4px 4px,
+    100% 100%,
+    100% 100%;
+  mask-position: center, 0 0, 0 0, 0 0, 0 0;
+  mask-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
+  mask-composite: add, intersect, intersect, intersect;
+}
+
 /* The clock's blinking colon, and the now-playing equaliser: bars of dots that jump a dot at a time (heights on the 4px
    pitch). */
 @keyframes blink {
