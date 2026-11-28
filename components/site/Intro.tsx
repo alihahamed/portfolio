@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Clock from '@/components/site/Clock'
+import { TIP } from '@/components/site/Section'
 import Vine from '@/components/site/Vine'
 
 // Who this is: the portrait, the name, the role and where to find him on the left; his clock on the right. The vine
@@ -54,12 +55,6 @@ const LINKS: [string, string, string, React.ReactNode][] = [
     </g>,
   ],
 ]
-
-// A tooltip below whatever it's in (that element needs `group relative`), hanging from a dot like the frame's corner
-// nodes. It's the page turned inside out, light on dark by day and dark on light at night, so it stands off the page.
-// It grows a touch from where it hangs as it fades in, quickly and easing out, so it feels attached to its icon.
-const TIP =
-  'pointer-events-none absolute top-full left-1/2 z-20 mt-1 flex origin-top -translate-x-1/2 scale-[0.97] flex-col items-center opacity-0 transition-[opacity,scale] duration-[125ms] ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
 
 export default function Intro() {
   return (
