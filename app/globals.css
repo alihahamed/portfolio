@@ -163,6 +163,15 @@
   }
 }
 
+/* Inspect mode (Inspect.tsx): a crosshair over the page while it's on, but not over the dock it's switched from. */
+[data-inspect] body,
+[data-inspect] body * {
+  cursor: crosshair;
+}
+[data-inspect] nav[aria-label='Sections'] * {
+  cursor: pointer;
+}
+
 @layer base {
   html {
     background: var(--bg);
