@@ -67,15 +67,16 @@ export default function Intro() {
       aria-labelledby="name"
       className="relative flex flex-wrap items-start justify-between gap-x-8 gap-y-6 px-4 py-3 sm:px-6"
     >
-      <div className="flex items-center gap-6">
-        {/* The portrait sits in a porthole: an outer hairline ring with the photo inset inside it. 136px tall with
-            12px above and below keeps the block at 160px. */}
-        <div className="relative size-34 shrink-0 rounded-full border border-line">
+      {/* The portrait is the big thing here and the name sits small beside it, low down, its last line level with the
+          bottom of the photo. */}
+      <div className="flex items-end gap-6">
+        {/* The portrait sits in a porthole: an outer hairline ring, 160px across, with the photo inset 12px inside it. */}
+        <div className="relative size-40 shrink-0 rounded-full border border-line">
           <Image
             src="/portrait.jpg"
             alt="" // the name sits right beside it
-            width={112}
-            height={112}
+            width={134}
+            height={134}
             preload
             className="absolute inset-[11px] rounded-full object-cover"
           />
