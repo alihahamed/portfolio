@@ -5,7 +5,6 @@
 const LINKS = [
   ['Work', '#work'],
   ['Activity', '#activity'],
-  ['Toolbox', '#toolbox'],
   ['Say hi', '#hi'],
 ]
 const ITEM = 'whitespace-nowrap text-muted transition-[color,scale] duration-150 ease-soft hover:text-fg active:scale-[0.97]'
