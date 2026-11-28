@@ -60,7 +60,8 @@ const ABOVE =
   'before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-linear-to-r before:from-line before:from-40% before:to-transparent'
 const ABOVE_STACKED =
   'max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:top-0 max-sm:before:h-px max-sm:before:bg-linear-to-r max-sm:before:from-line max-sm:before:from-40% max-sm:before:to-transparent'
-const BESIDE = 'sm:after:absolute sm:after:inset-y-0 sm:after:right-0 sm:after:w-px sm:after:from-line sm:after:from-25% sm:after:to-transparent'
+const BESIDE =
+  'sm:after:absolute sm:after:inset-y-0 sm:after:right-0 sm:after:w-px sm:after:from-line sm:after:from-25% sm:after:to-transparent'
 
 export default function Now() {
   return (
@@ -70,10 +71,7 @@ export default function Now() {
         plan. until then i&apos;m learning design by doing it, on client projects.
       </p>
       <ul className="mt-6 grid sm:grid-cols-6">
-        <Cell
-          label="Learning"
-          className={`sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-t`}
-        >
+        <Cell label="Learning" className={`sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-t`}>
           self-taught in design, which so far means pinterest, x and{' '}
           <a
             href="https://emilkowal.ski"
@@ -106,14 +104,20 @@ export default function Now() {
             />
           </a>
         </li>
-        <li role="presentation" className="col-span-full hidden h-px bg-linear-to-r from-line from-55% to-transparent sm:block" />
+        <li
+          role="presentation"
+          className="col-span-full hidden h-px bg-linear-to-r from-line from-55% to-transparent sm:block"
+        />
         {/* No padding above this one, so the shelf's ropes start right at the line it hangs from. */}
-        <li className={`relative flex items-center gap-4 pb-4 sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-b`}>
+        <li
+          className={`relative flex items-center gap-4 pb-4 sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-b`}
+        >
           <Dots art={SHELF} inks={WOOD} className="self-start" />
           {/* top-aligned with the books, 16px down, so its label lines up with "open to" beside it */}
           <p className="min-w-0 self-start pt-4 text-small">
             <span className="mb-1 block text-label text-muted lowercase">Off the clock</span>
-            tv shows and games. <span className="text-muted">right now, red dead redemption 2 for the second time.</span>
+            tv shows and games.{' '}
+            <span className="text-muted">right now, red dead redemption 2 for the second time.</span>
           </p>
         </li>
         <Cell label="Open to" className={`sm:col-span-2 sm:items-start sm:pl-6 ${ABOVE_STACKED}`}>
