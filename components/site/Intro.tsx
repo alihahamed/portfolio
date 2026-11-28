@@ -81,16 +81,19 @@ export default function Intro() {
             Ali Ahmed
           </h1>
           <p className="mt-1 text-label text-muted lowercase">Dev &amp; designer</p>
-          {/* each icon is a 28px target round a 16px glyph, so the row is pulled 6px left to line the first glyph up
+          {/* each icon is a 24px target round a 16px glyph, so the row is pulled 4px left to line the first glyph up
               with the name above it */}
-          <ul className="mt-3 -ml-1.5 flex gap-1 text-muted">
+          <ul
+            className="mt-3 -ml-1 flex gap-1 text-muted"
+            data-why="each icon is a 24px target with a 16px icon in it, and the row is pulled 4px left so the first icon lines up with the name."
+          >
             {LINKS.map(([label, handle, href, icon]) => (
               <li key={label}>
                 <a
                   href={href}
                   aria-label={label}
                   {...(!href.startsWith('mailto') && { target: '_blank', rel: 'noreferrer' })}
-                  className="group relative grid size-7 place-items-center transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
+                  className="group relative grid size-6 place-items-center transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
                     {icon}
