@@ -66,7 +66,10 @@ const BESIDE =
 export default function Now() {
   return (
     <Section id="now" label="About & now">
-      <p className="max-w-lg text-body">
+      <p
+        className="max-w-lg text-body"
+        data-why="512px wide, which keeps a line to about 70 characters. any wider and it gets hard to find the start of the next line."
+      >
         fourth year cs student. i love design and i love code, and a design engineer gets to do both, so that&apos;s the
         plan. until then i&apos;m learning design by doing it, on client projects.
       </p>
