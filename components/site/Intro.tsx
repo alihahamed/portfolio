@@ -76,7 +76,7 @@ export default function Intro() {
             className="absolute inset-[11px] rounded-full object-cover"
           />
         </div>
-        <div>
+        <div className="pb-3">
           <h1 id="name" className="text-name">
             Ali Ahmed
           </h1>
