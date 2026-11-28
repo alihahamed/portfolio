@@ -4,13 +4,34 @@
 
 const NODE = 'absolute -top-0.5 size-[5px] bg-fg' // 5px, so it centres on the 1px lines
 
-export default function Section({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+// A tooltip below whatever it's in (that element needs `group relative`), hanging from a dot like the frame's corner
+// nodes. It's the page turned inside out, light on dark by day and dark on light at night, so it stands off the page.
+// It grows a touch from where it hangs as it fades in, quickly and easing out, so it feels attached to its icon.
+export const TIP =
+  'pointer-events-none absolute top-full left-1/2 z-20 mt-1 flex origin-top -translate-x-1/2 scale-[0.97] flex-col items-center opacity-0 transition-[opacity,scale] duration-[125ms] ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
+
+// `end` is the space under the content, 48px unless the content already ends in some of its own.
+export default function Section({
+  id,
+  label,
+  end = 'pb-12',
+  children,
+}: {
+  id: string
+  label: string
+  end?: string
+  children: React.ReactNode
+}) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className="relative px-4 pt-6 pb-12 sm:px-6">
+    <section id={id} aria-labelledby={`${id}-label`} className={`relative px-4 pt-6 sm:px-6 ${end}`}>
       <span aria-hidden="true" className="absolute top-0 left-1/2 h-px w-screen -translate-x-1/2 bg-line" />
       <span aria-hidden="true" className={`${NODE} -left-[3px]`} />
       <span aria-hidden="true" className={`${NODE} -right-[3px]`} />
-      <h2 id={`${id}-label`} className="text-label text-muted lowercase">
+      <h2
+        id={`${id}-label`}
+        data-why="every section is laid out the same way: 24px in from the rails, 24px from the line down to its label and again to what's under it, and 48px at the bottom."
+        className="text-label text-muted lowercase"
+      >
         {label}
       </h2>
       <div className="mt-6">{children}</div>
