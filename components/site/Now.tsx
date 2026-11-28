@@ -110,12 +110,13 @@ export default function Now() {
         {/* No padding above this one, so the shelf's ropes start right at the line it hangs from. */}
         <li className={`relative flex items-center gap-4 pb-4 sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-b`}>
           <Dots art={SHELF} inks={WOOD} className="self-start" />
-          <p className="min-w-0 text-small">
+          {/* top-aligned with the books, 16px down, so its label lines up with "open to" beside it */}
+          <p className="min-w-0 self-start pt-4 text-small">
             <span className="mb-1 block text-label text-muted lowercase">Off the clock</span>
             tv shows and games. <span className="text-muted">right now, red dead redemption 2 for the second time.</span>
           </p>
         </li>
-        <Cell label="Open to" className={`sm:col-span-2 sm:pl-6 ${ABOVE_STACKED}`}>
+        <Cell label="Open to" className={`sm:col-span-2 sm:items-start sm:pl-6 ${ABOVE_STACKED}`}>
           freelance projects <span className="text-muted">and</span> full-time design engineer roles
         </Cell>
         <NowPlaying className={`sm:col-span-6 ${ABOVE}`} />
