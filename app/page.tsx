@@ -40,6 +40,12 @@ export default function Home() {
         <FallenCat side="left" className="absolute bottom-3 left-7 sm:right-full sm:bottom-0 sm:left-auto sm:mr-6" />
         <FallenCat side="right" className="absolute right-7 bottom-3 sm:right-auto sm:bottom-0 sm:left-full sm:ml-6" />
       </main>
+      <footer className="mx-auto flex max-w-[calc(var(--container-frame)+1.5rem)] justify-between px-7 pt-4 text-label text-muted lowercase sm:max-w-[calc(var(--container-frame)+4rem)] sm:px-14">
+        <span>ali ahmed, 2026</span>
+        <a href="#" className="transition-colors duration-150 hover:text-fg">
+          back to top ↑
+        </a>
+      </footer>
       <Dock />
     </div>
   )
