@@ -113,12 +113,12 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
   else if (!sup(u, v, 6, ry - 0.9, 2.5)) c = P.skinD
   else c = P.skin
-  // His beard: a thin moustache across his upper lip, coming down past the corners of his mouth to join a small
-  // goatee, a patch under his lower lip running down over his chin, five dots wide at most. Light stubble beside it
-  // and along his jaw.
+  // His beard: a thin moustache across his upper lip, down to the corners of his mouth, and a small goatee that's
+  // only on his chin, five dots wide, with clear skin between it and his lower lip. Light stubble beside it and along
+  // his jaw.
   if (c === P.skin || c === P.skinD) {
-    if ((y === m - 1 && a <= 3) || (y === m + 1 && a <= 1) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], y === m + 1 ? 0.5 : 0.66)
-    else if ((y === m || y === m + 1) && a === 3) c = mixc(c, [52, 42, 40], 0.42)
+    if ((y === m - 1 && a <= 3) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], 0.66)
+    else if (y === m && a === 3) c = mixc(c, [52, 42, 40], 0.42)
     else if ((y >= m - 1 && a >= 3) || y >= m + 2) c = mixc(c, [92, 78, 72], 0.24)
   }
   // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
@@ -214,7 +214,7 @@ function figure(theme, t, pose = {}) {
     }
     // his head, sitting a little to one side and leaning further with the beat: each row slides a little further the
     // higher it is. A nod bows it a little more; it doesn't move the hood.
-    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22) - Math.round(st.turn / 2) // and the whole head goes a dot the way it's turned
+    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22) // (the hood stays put when he turns: only the opening and his face move in it, so nothing parts from his shoulders)
     const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, t, st.turn)
     if (h) { cl = h.t ?? null; c = h.c ?? null }
     // the strings of his hood: out of the V under his chin and down his chest, one a little longer than the other,
