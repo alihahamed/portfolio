@@ -1,0 +1,8 @@
+# built pages and screenshots
+desk/desk.html
+desk/*.png
+# earlier versions, notes and working copies kept on disk
+desk/*-v*.js
+desk/*-split.js
+desk/BRIEF.md
+desk-*/
