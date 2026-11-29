@@ -229,6 +229,7 @@ function figure(theme, t, pose = {}) {
     }
     if (cl === null && !c) continue
     if (cl !== null) c = cloth(cl)
+    if (cl !== null && st.deep) c = c.map((v) => v * 0.8) // by day, on the pale wall, his hoodie is a darker charcoal, so he has some weight
     // night is the same drawing with less light on it: the cloth kept a step up so he holds on the dark page
     if (night && !h?.raw) c = cl !== null ? dim(c).map((v) => v * 1.3) : h?.pop ? dim(c).map((v) => v * 1.25) : dim(c)
     g[Y * FW + x] = [...c, 255]
