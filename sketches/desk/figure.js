@@ -22,7 +22,7 @@ const hash = (x, y) => {
 const DAY = Object.fromEntries(Object.entries({
   hood: '#4b4c57', hoodL: '#9c9eae', hoodD: '#1d1e24', rim: '#484953', rimL: '#777885', deep: '#17171a', string: '#a5a39c', stringD: '#6f6d68',
   skin: '#e8ba9d', skinL: '#f5d2b9', skinD: '#cb997c', neck: '#a87761', lip: '#8e4640', mouth: '#3f191c', tongue: '#e0777a',
-  hp: '#2c2e35', hpL: '#5f626d', hpD: '#17181c', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
+  hp: '#101114', hpL: '#b4b8c2', hpD: '#050506', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
 }).map(([k, v]) => [k, hex(v)]))
 const dim = ([r, g, b]) => {
   const l = r * 0.3 + g * 0.59 + b * 0.11, lift = Math.max(0, 1 - l / 100), k = 0.56
@@ -72,9 +72,10 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   // His headphones, over the hood, black, darker than the cloth. A cup flat against each side, level with his
   // glasses: a dark face with a lighter edge all round it so it reads as a cup and not a lump in the hood, and a
   // cushion where it presses in. A thin band follows the hood up over his crown, thickening into an arm where it
-  // comes down to each cup. At night they keep their own colours, so the edge still shows on a dark page.
+  // comes down to each cup. At night they keep their own colours: the face of each cup a grey that shows on the dark page,
+  // so the cup reads as solid and not as a gap between the hood and an outline.
   {
-    const hp = night ? { m: [27, 28, 36], l: [112, 116, 134], d: [12, 13, 17], band: [112, 116, 134] } : { m: P.hp, l: P.hpL, d: P.hpD, band: P.hp }
+    const hp = night ? { m: [54, 56, 68], l: [112, 116, 134], d: [22, 23, 29], band: [112, 116, 134] } : { m: P.hp, l: P.hpL, d: P.hpD, band: P.hp }
     const out = Math.abs(u) - hoodHalf(y), end = y < 19.5 || y > 28.5, deep = end ? 1.7 : 2.7 // dots out from the hood's side; how far the cup stands off it
     if (y >= 18.5 && y <= 29.5 && out > -1.2 && out <= deep) return { c: out <= 0.2 ? hp.d : end || out > deep - 1 ? hp.l : hp.m, raw: 1 }
     const s1 = Math.sign(u), thick = y >= 15 ? 2.3 : 1.8
@@ -83,8 +84,9 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   if (!inHood(u, y)) return null
   // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
   // running in to meet in a V on his chest, where the strings come out. `grow` is the same shape that much bigger.
-  // When his head is turned, the opening goes that many dots that way and his face twice as far, so it sits to one
-  // side of the opening, with more of the hood's lining showing on the other.
+  // When his head is turned, the opening and his face go that many dots that way together, so no gap of dark lining
+  // opens beside his face; and his glasses, nose and mouth go one dot further across his face, as they do on a head
+  // seen partly from the side.
   u -= turn
   let a = Math.abs(u)
   const oc = 25 + 2 * tilt, ory = 9.8 - 1.3 * tilt
@@ -99,9 +101,10 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
     if (above >= 0 && above < 2.5 && a < 9.5 - above) t -= 0.6
     return { t }
   }
-  u -= turn; a = Math.abs(u)
+  const far = Math.sign(turn)
+  u -= far; a = Math.abs(u)
   const v = y - 24 - 2 * tilt, ry = 9.3 - 1.1 * tilt, m = 28 + T(2), g0 = 19 + T(3) // his mouth's row; the top row of his glasses
-  if (!sup(u, v, 7, ry, 2.5)) return { t: -1.3 } // the lining, right out of the light
+  if (!sup(u + far, v, 7, ry, 2.5)) return { t: -1.3 } // the lining, right out of the light
   let c
   if (y < g0 - 2.5 + FRINGE[Math.max(0, Math.min(16, u + 8))]) c = (u * 3 + y) % 7 === 0 ? P.hairL : P.hair
   else if (u === 0 && y === g0 + 5) c = P.skinL
@@ -111,7 +114,7 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   else if (mouth === 'sing' ? (y === m || y === m + 1) && a <= 1 : y === m && a <= 2) c = mouth === 'sing' ? P.mouth : P.lip
   else if (mouth === 'smile' && y === m - 1 && a === 3) c = P.lip
   else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
-  else if (!sup(u, v, 6, ry - 0.9, 2.5)) c = P.skinD
+  else if (!sup(u + far, v, 6, ry - 0.9, 2.5)) c = P.skinD
   else c = P.skin
   // His beard: a thin moustache across his upper lip, down to the corners of his mouth, and a small goatee that's
   // only on his chin, five dots wide, with clear skin between it and his lower lip. Light stubble beside it and along
@@ -159,7 +162,7 @@ function state(t) {
     handL: hash(fr, 1) < 0.45 ? 1 : 0,
     handR: hash(fr, 2) < 0.45 ? 1 : 0,
     tilt: 1,
-    turn: t % 10 > 6.8 && t % 10 < 9.4 ? 2 : 0, // how far his head is turned: 0 at the laptop in front of him, and now and then 2, across at the monitor
+    turn: t % 10 > 6.8 && t % 10 < 9.4 ? 3 : 0, // how far his head is turned: 0 at the laptop in front of him, and now and then 3, across at the monitor
     mouth: mood === 'sing' && k % 4 >= 2 ? 'set' : mood,
   }
 }

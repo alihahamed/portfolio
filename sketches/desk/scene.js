@@ -39,6 +39,10 @@ function draw(theme, t) {
   const P = night ? Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, k === 'led' ? v : dim(v)])) : PAL
   const g = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop, 5 the window and the wall's things, 7 a lead, 8 a thing on the desk
   let part = 0
+  // By day the wall behind everything is a pale warm grey, a tone darker than the page, fading in over the top few
+  // rows, so the pale things in the room (the lid, the window's frame, a glass) show against it.
+  const WALL = [232, 229, 221]
+  if (!night) for (let y = 0; y < DESK_FAR; y++) for (let x = 0; x < SW; x++) g[y * SW + x] = [...WALL, Math.min(255, 50 + y * 42)]
   const put = (x, y, c, a = 255) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < SW && y >= 0 && y < SH && c) { g[y * SW + x] = [c[0], c[1], c[2], a]; what[y * SW + x] = part } }
   const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c) }
   // A cable: a run of dots, one dot thick, through every one of these points, curving smoothly from each to the next.
@@ -97,7 +101,7 @@ function draw(theme, t) {
   }
   for (let y = 6; y <= 13; y++) put(WX + 40, WY + y, y === 13 ? P.blindD : P.blind) // its cord
   rect(WX - 3, WY + WH, SW - 1, WY + WH + 2, P.sillT); rect(WX - 3, WY + WH + 3, SW - 1, WY + WH + 3, P.sill) // the sill: its top, and its front edge
-  for (let x = WX - 2; x < SW; x++) put(x, WY + WH + 4, night ? [0, 0, 0] : [20, 20, 19], 40) // and its shadow on the wall
+  for (let x = WX - 2; x < SW; x++) night ? put(x, WY + WH + 4, [0, 0, 0], 40) : put(x, WY + WH + 4, WALL.map((v) => v * 0.86)) // and its shadow on the wall
   // the plant on the sill, dark against the light
   rect(WX + 5, WY + WH - 2, WX + 7, WY + WH - 1, P.potD)
   ;[[-2, -3], [-1, -5], [0, -6], [1, -4], [2, -5], [3, -3], [0, -3], [1, -2], [-1, -2]].forEach(([dx, dy]) => { for (let y = dy; y < -2 || y === dy; y++) put(WX + 6 + dx, WY + WH + y, P.leafD) })
@@ -127,12 +131,6 @@ function draw(theme, t) {
     put(x, DESK_LIP, P.lip)
     for (let y = DESK_LIP + 1; y < SH; y++) put(x, y, P.front, y < SH - 7 ? 255 : 255 - (y - (SH - 8)) * 30)
   }
-  // The window's light on the desk: a patch the shape of its panes, slid over to our left as it comes towards us, with
-  // the shadows of its two bars across it. Sunlight by day; at night, faint moonlight.
-  for (let y = DESK_FAR + 2; y <= DESK_NEAR - 3; y++) for (let k = 0; k < 36; k++) {
-    const x = Math.round(144 - (y - DESK_FAR) * 0.55) + k, d = g[y * SW + x]
-    if (d && x < SW && k !== 17 && k !== 18 && y !== DESK_FAR + 9) for (let i = 0; i < 3; i++) d[i] += ((night ? [150, 170, 230] : [255, 238, 196])[i] - d[i]) * (night ? 0.1 : 0.32)
-  }
 
   // The monitor, to our left, a little nearer us than he is, turned in towards him, so we see its back at an angle
   // and from a little above. It's 56 dots by 32, bigger than the laptop's lid. Being turned, its far end sits higher
@@ -140,14 +138,20 @@ function draw(theme, t) {
   // light band, and beside its near end the edge of it, lit. Its back isn't flat: it swells towards the middle, so
   // it's in three bands, each darker than the one above. On it, a strip of vents, the plate the stand bolts to, and a
   // slot of ports low down. The stand is in front of it: a pale upright column from the plate down to a foot we see
-  // from above, with a hole in it the leads go through. Its near end hides a little of his sleeve.
+  // from above, turned the same way, with a hole in it the leads go through. Its near end hides a little of his sleeve.
   part = 3
   const MX = 24, MW = 56, MH = 32, MY = 40 // its far column; how wide and tall its back is; the row its top is on at the near end
   const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 8)
   const MFOOT = DESK_FAR + 10 // the desk row the front of its foot is on
   const COL = MX + 25 // the left column of the stand's column, which is six dots wide
-  for (let r = 0; r < 4; r++) rect(MX + 17 - Math.round(r * 0.6) + (r ? 0 : 2), MFOOT - 3 + r, MX + 41 - Math.round(r * 0.6) - (r ? 0 : 2), MFOOT - 3 + r, r === 0 ? P.standL : r === 3 ? P.standD : P.stand) // the foot, turned like the screen
-  part = 2; rect(MX + 13, MFOOT + 1, MX + 37, MFOOT + 1, P.woodS); part = 3
+  // The foot, turned the same way as the screen: its edges step up towards its far end as the screen's do, and each
+  // row nearer us is slid a little to our left. Then its shadow.
+  const footAt = (x) => MFOOT - Math.round((MX + 42 - x) / 8) // the row of the foot's front edge, in this column
+  for (let x = MX + 16; x <= MX + 42; x++) for (let r = 0; r < 4; r++) {
+    if (r === 0 && (x < MX + 18 || x > MX + 40)) continue
+    put(x - Math.round(r * 0.6), footAt(x) - 3 + r, r === 0 ? P.standL : r === 3 ? P.standD : P.stand)
+  }
+  part = 2; for (let x = MX + 12; x <= MX + 38; x++) put(x, footAt(x + 2) + 1, P.woodS); part = 3
   for (let x = 0; x < MW; x++) for (let y = -1; y < MH; y++) {
     if (y >= 0 && Math.min(x, MW - 1 - x) + Math.min(y, MH - 1 - y) < 1) continue // the corners
     let c = y <= 9 ? P.back1 : y <= 22 ? P.back2 : P.back3
@@ -160,7 +164,10 @@ function draw(theme, t) {
     put(MX + x, topAt(MX + x) + y, c)
   }
   for (let y = 0; y < MH - 1; y++) for (let k = 1; k <= 2; k++) put(MX + MW - 1 + k, MY + y - k, k === 1 ? P.backT : P.backS) // the edge nearest him
-  for (let y = topAt(COL + 3) + 16; y < MFOOT - 3; y++) for (let x = COL; x < COL + 6; x++) put(x, y, x === COL ? P.standD : x === COL + 5 ? P.standL : P.stand) // the column, over the panel and on down
+  // the column, over the panel and on down: upright, but its top and bottom step with the screen's slant, and you see
+  // the side of it that faces him
+  for (let x = COL; x < COL + 6; x++) for (let y = topAt(x) + 16; y < footAt(x) - 3; y++) put(x, y, x === COL ? P.standD : P.stand)
+  for (let y = topAt(COL + 5) + 15; y < footAt(COL + 5) - 4; y++) put(COL + 6, y, P.standL)
   const HOLE = topAt(COL + 3) + MH + 3 // the top row of the hole in it
   rect(COL + 2, HOLE, COL + 3, HOLE + 2, P.backD)
 
@@ -214,15 +221,15 @@ function draw(theme, t) {
   for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) put(10 + c + r, B + 13 + r, r === 4 ? P.bkP : c === 0 ? mixc(P.bk5, [0, 0, 0], 0.3) : r === 0 ? mixc(P.bk5, [255, 255, 255], 0.3) : inside(c, 4, 10) && r === 2 ? P.bkP : P.bk5)
   shadow(12, 27, B + 18)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
-  // that widens downwards, its rim pale. It's on at night.
+  // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
   rect(164, DESK_FAR + 3, 173, DESK_FAR + 4, P.lampB); rect(164, DESK_FAR + 3, 173, DESK_FAR + 3, P.lampL)
   shadow(163, 171, DESK_FAR + 5)
   for (let k = 0; k <= 26; k++) rect(169 + Math.round(k * 0.23), DESK_FAR + 2 - k, 170 + Math.round(k * 0.23), DESK_FAR + 2 - k, P.lampB) // the lower arm
   for (let k = 0; k <= 16; k++) rect(175 - k, SHADE[1] + 1 - Math.round(k * 0.18), 175 - k, SHADE[1] + 2 - Math.round(k * 0.18), P.lampB) // the upper arm
   rect(174, SHADE[1] + 1, 176, SHADE[1] + 3, P.lampL) // the joint
-  for (let r = 0; r < 6; r++) rect(SHADE[0] - 1 - r, SHADE[1] + r, SHADE[0] + 1 + r, SHADE[1] + r, r === 5 ? (night ? [224, 168, 80] : P.bulb) : P.lampB) // the shade
-  rect(SHADE[0] - 3, SHADE[1] + 6, SHADE[0] + 3, SHADE[1] + 6, night ? [255, 214, 120] : P.bulb) // the light in it
+  for (let r = 0; r < 6; r++) rect(SHADE[0] - 1 - r, SHADE[1] + r, SHADE[0] + 1 + r, SHADE[1] + r, r === 5 ? (night ? [224, 168, 80] : P.lampL) : P.lampB) // the shade
+  if (night) rect(SHADE[0] - 3, SHADE[1] + 6, SHADE[0] + 3, SHADE[1] + 6, [255, 214, 120]) // the light in it, on at night only
   // Cutting chai, under the lamp: a glass of it, steaming, and an empty one. The glasses are small and ribbed, wider at
   // the top, with a white rim, grey walls, a thick base and dark tea.
   const glass = (x, y, full) => {
@@ -235,7 +242,7 @@ function draw(theme, t) {
   glass(146, DESK_FAR + 4, true); glass(155, DESK_FAR + 7, false)
   for (let i = 0; i < 4; i++) {
     const p = (t * 0.28 + i / 4) % 1, x = Math.round(149 + Math.sin(p * 6 + i * 2) * 1.4), y = Math.round(DESK_FAR + 2 - p * 13)
-    for (const dx of [0, 1]) if (![1, 4].includes(what[y * SW + x + dx])) g[y * SW + x + dx] = [...(night ? [202, 163, 106] : [169, 173, 181]), 255 * (1 - p) * 0.7]
+    for (const dx of [0, 1]) if (![1, 4].includes(what[y * SW + x + dx])) g[y * SW + x + dx] = night ? [202, 163, 106, 255 * (1 - p) * 0.7] : [...mixc(g[y * SW + x + dx] ?? WALL, [255, 255, 255], (1 - p) * 0.8), 255]
   }
 
   // The leads, drawn last because each lies in front of what it crosses. The monitor's two drop out of its ports,
@@ -249,8 +256,8 @@ function draw(theme, t) {
   part = 7
   cable([[MX + 36, topAt(MX + 36) + 28], [MX + 35, topAt(MX + 35) + MH + 1], [COL + 5, HOLE + 1], [COL + 3, HOLE + 1]], lead)
   cable([[MX + 41, topAt(MX + 41) + 28], [MX + 39, topAt(MX + 39) + MH + 2], [COL + 5, HOLE + 2], [COL + 3, HOLE + 2]], lead)
-  cable([[COL + 2, MFOOT + 1], [COL + 2, DESK_NEAR - 3], [COL + 3, DESK_NEAR], [COL + 3, DESK_LIP + 3], [COL + 2, DESK_LIP + 8], [COL - 1, SH - 1]], lead)
-  cable([[COL + 4, MFOOT + 1], [COL + 9, MFOOT + 2], [70, MFOOT + 1], [LX - 9, MFOOT + 2], [LX - 6, LY + LH + 3], [LX - 5, LY + LH + 1]], lead)
+  cable([[COL + 2, footAt(COL + 2) + 1], [COL + 2, DESK_NEAR - 3], [COL + 3, DESK_NEAR], [COL + 3, DESK_LIP + 3], [COL + 2, DESK_LIP + 8], [COL - 1, SH - 1]], lead)
+  cable([[COL + 4, footAt(COL + 4) + 1], [COL + 9, MFOOT + 2], [70, MFOOT + 1], [LX - 9, MFOOT + 2], [LX - 6, LY + LH + 3], [LX - 5, LY + LH + 1]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
 
   return { g, what, mx: LX + LW / 2, lidTop: LY, monEdge: MX + MW, monMid: MY + MH / 2, monX: MX + MW / 2, lamp: LAMP, shade: SHADE }
