@@ -1,0 +1,278 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Figure sheet</title>
+<style>
+  html { padding: 0; }
+  body { margin: 0; font: 500 12px/16px var(--font-sans, system-ui, sans-serif); letter-spacing: 0.01em; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 4px 8px; }
+  .cell { padding: 12px 0 0; border-radius: var(--radius, 8px); }
+  .day { background: #fafaf9; color: #141413; }
+  .night { background: #0a0b0f; color: #ededec; }
+  .label { margin: 0 16px 4px; opacity: 0.6; text-transform: lowercase; }
+  .faces { margin: 0 4px; padding-bottom: 12px; }
+  .strip { display: flex; justify-content: space-around; padding: 8px 8px 0; }
+  .strip .label { margin: 8px 0 0; text-align: center; }
+  canvas {
+    display: block; margin: 0 auto; image-rendering: pixelated;
+    mask-image: linear-gradient(to right, #000 3px, transparent 3px), linear-gradient(to bottom, #000 3px, transparent 3px);
+    mask-size: 4px 4px; mask-composite: intersect;
+  }
+</style>
+<div id="sheet"></div>
+<script>
+// The figure alone, 88 by 80 dots: a bust behind a desk line, hood up, arms forward to the keys.
+const W = 88, H = 75, CX = 44
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+const ell = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+const sup = (x, y, rx, ry, n) => Math.abs(x / rx) ** n + Math.abs(y / ry) ** n <= 1
+function seg(x, y, ax, ay, bx, by, r0, r1 = r0) {
+  const dx = bx - ax, dy = by - ay
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9)))
+  return (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 <= (r0 + (r1 - r0) * t) ** 2
+}
+function seg2(x, y, ax, ay, bx, by, r0, r1) {
+  const dx = bx - ax, dy = by - ay
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+  const d = Math.hypot(x - ax - t * dx, y - ay - t * dy), r = r0 + (r1 - r0) * t
+  return [d <= r, d / r]
+}
+const hash = (x, y) => {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0
+  n = Math.imul(n ^ (n >>> 13), 1274126177)
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296
+}
+const DAY = Object.fromEntries(Object.entries({
+  hood: '#4b4c57', hoodL: '#9c9eae', hoodD: '#1d1e24', rim: '#484953', rimL: '#777885', deep: '#17171a', string: '#a5a39c', stringD: '#6f6d68',
+  skin: '#e8ba9d', skinL: '#f5d2b9', skinD: '#cb997c', neck: '#a87761', lip: '#8e4640', mouth: '#3f191c', tongue: '#e0777a',
+  hp: '#1b1c21', hpL: '#50525d', hpD: '#0c0d10', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
+}).map(([k, v]) => [k, hex(v)]))
+const dim = ([r, g, b]) => {
+  const l = r * 0.3 + g * 0.59 + b * 0.11, lift = Math.max(0, 1 - l / 100), k = 0.56
+  return [r * k + (l * k - r * k) * 0.2 + 24 * lift, g * k + (l * k - g * k) * 0.2 + 26 * lift, b * k + (l * k - b * k) * 0.2 + 36 * lift]
+}
+const NIGHT = { ...Object.fromEntries(Object.entries(DAY).map(([k, v]) => [k, dim(v)])), lens: [10, 11, 16], glint: hex('#7f97dd') }
+const GLOW = [150, 178, 255]
+
+// how far his hair comes down under the hood, column by column
+const HAIR = [0, 1, 0, 2, 1, 0, 2, 1, 0, 1, 2, 0, 1, 2, 0, 1, 0]
+const mixc = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
+const SHADOW = [40, 29, 29] // what the hood's shade takes his face towards: dark and warm, not black
+const GLARE = [205, 220, 255] // light on his lenses
+
+// Cloth is one colour in more or less light: -1 in shade, 0 as it is, 1 lit. The light comes from the upper left,
+// so on anything round the upper left is lit and the lower right is in shade.
+const sm = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
+// It's drawn in four flat tones, in big areas: lit, plain, shaded, and dark for what's right out of the light.
+const cloth = (t) => {
+  const q = t >= 0.3 ? 0.6 : t <= -1 ? -1.3 : t <= -0.3 ? -0.62 : 0
+  return q < 0 ? mixc(DAY.hood, DAY.hoodD, Math.min(1, -q)) : mixc(DAY.hood, DAY.hoodL, q)
+}
+
+// His head, by where on the sheet a dot is (u across from his middle, y down). Returns nothing, or `{ t }` for cloth
+// in that much light, or `{ c }` for a colour. The hood is a dome, dark over the top where it faces away from his
+// screen and lighter as it comes down and round to the front; a thick rim round the opening, lit along its lower
+// half; and inside the rim its lining, the darkest thing on him, with his face set back in it. His face is short and
+// round and the hood shades it from the top. `tilt` is how far his head is bowed, 0 (up, at you) to 1 (down, at his
+// screen): bowed, more of the top of the hood shows, the opening sits lower and is shorter, and his glasses, nose and
+// mouth crowd down towards his chin, where the light is. Lifted, the brim's shade comes further down his face, so you
+// see less of him, not more. `mouth` is his expression; `flash` is the moment his lenses catch the light as he looks up.
+// The hood's outline. It's loose, but loose means slack at the bottom, not size: it sits close over his skull, widens
+// all the way down to his jaw, where it's widest, and from there spills onto his shoulders. Its crown hangs a little to
+// one side, because nothing about a person is the same both sides. Half its width on each row:
+const HOOD = 12.2
+const hoodHalf = (y) => (y < 12 || y > 40 ? -1 : y < 30 ? Math.max(5.5, HOOD * (1 - ((30 - y) / 19) ** 2.4) ** (1 / 2.4)) : HOOD - 1.7 * sm((y - 30) / 6)) // it draws in a little under his jaw
+const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far his hair comes down, column by column
+
+// His head, by where on the sheet a dot is (u across from his middle, y down). Returns nothing, `{ t }` for cloth in
+// that much light, or `{ c }` for a colour. `tilt` is how far his head is bowed, 0 (up, at you) to 1 (down, at his
+// screen) and a little past it when he nods: the hood stays where it is and his face moves in it, so the more he's
+// bowed the more hood shows over the top, the lower and shorter the opening, and the closer his glasses, nose and
+// mouth crowd to his chin. `mouth` is his expression; `flash` is the moment his lenses catch the light.
+function head(u, y, night, tilt, mouth, flash) {
+  const P = DAY, T = (n) => Math.round(n * tilt)
+  const inHood = (uu, yy) => Math.abs(uu + (yy < 17 ? (17 - yy) * 0.14 : 0)) <= hoodHalf(yy)
+  // His headphones, over the hood, black, darker than the cloth. A cup flat against each side, level with his
+  // glasses: a dark face with a lighter edge all round it so it reads as a cup and not a lump in the hood, and a
+  // cushion where it presses in. A thin band follows the hood up over his crown, thickening into an arm where it
+  // comes down to each cup. At night they keep their own colours, so the edge still shows on a dark page.
+  {
+    const hp = night ? { m: [27, 28, 36], l: [112, 116, 134], d: [12, 13, 17] } : { m: P.hp, l: P.hpL, d: P.hpD }
+    const out = Math.abs(u) - hoodHalf(y), end = y < 20.5 || y > 27.5, deep = end ? 2.5 : 3.7 // dots out from the hood's side; how far the cup stands off it
+    if (y >= 19.5 && y <= 28.5 && out > -1.2 && out <= deep) return { c: out <= 0.2 ? hp.d : end || out > deep - 1 ? hp.l : hp.m, raw: 1 }
+    const s1 = Math.sign(u), thick = y >= 16 ? 2.3 : 1.3
+    if (y < 20 && !inHood(u, y) && (inHood(u - s1 * thick, y) || inHood(u, y + 1.3) || inHood(u - s1, y + 1))) return { c: hp.l, raw: 1 }
+  }
+  if (!inHood(u, y)) return null
+  // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
+  // running in to meet in a V on his chest, where the strings come out. `grow` is the same shape that much bigger.
+  const a = Math.abs(u), oc = 25 + 2 * tilt, ory = 9.8 - 1.3 * tilt
+  const openHalf = (grow) => {
+    const k = y < oc ? (oc - y) / (ory + grow) : (y - oc) / (ory + 3.5 + grow)
+    return k >= 1 ? -1 : (8.4 + grow) * (y < oc ? Math.sqrt(1 - k * k) : 1 - k ** 2.2)
+  }
+  if (a > openHalf(0)) {
+    let t = (-u * 0.55 - (y - 22) * 0.35) / 9 // round, lit from the upper left
+    if (a <= openHalf(1.9)) return { t: t + 0.4 } // the rolled edge of the opening stands proud, so a step lighter
+    const above = oc - ory - 1.9 - y // rows above the rolled edge: the brim folds forward there, and under the fold is shade
+    if (above >= 0 && above < 2.5 && a < 9.5 - above) t -= 0.6
+    return { t }
+  }
+  const v = y - 24 - 2 * tilt, ry = 9.3 - 1.1 * tilt, m = 28 + T(2), g0 = 19 + T(3) // his mouth's row; the top row of his glasses
+  if (!sup(u, v, 7, ry, 2.5)) return { t: -1.3 } // the lining, right out of the light
+  let c
+  if (y < g0 - 2.5 + FRINGE[Math.max(0, Math.min(16, u + 8))]) c = (u * 3 + y) % 7 === 0 ? P.hairL : P.hair
+  else if (u === 0 && y === g0 + 5) c = P.skinL
+  else if (a <= 1 && y === g0 + 6) c = P.skinD // under his nose
+  // his mouth, dark: a line five dots wide when it's set; the same with both ends turned up, seven wide, for a
+  // smile; a round hole three by two when he's mouthing along
+  else if (mouth === 'sing' ? (y === m || y === m + 1) && a <= 1 : y === m && a <= 2) c = mouth === 'sing' ? P.mouth : P.lip
+  else if (mouth === 'smile' && y === m - 1 && a === 3) c = P.lip
+  else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
+  else if (!sup(u, v, 6, ry - 0.9, 2.5)) c = P.skinD
+  else c = P.skin
+  // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
+  // down each side
+  c = mixc(c, SHADOW, Math.min(0.8, sm((g0 + 8.5 - y) / 10) * 0.64 + (u / 7.6) ** 2 * 0.2))
+  // his glasses: thin black frames, each six dots across and four down with the bottom corners off, joined over his
+  // nose. Light washes over the glass, with one bright dot at its upper left; when he looks up they flare, and
+  // that's all you see of his eyes.
+  const gy = y - g0, lx = a - 1
+  if (gy >= 0 && gy <= 3 && lx >= 0 && lx <= 5) {
+    if (gy === 3 && (lx === 0 || lx === 5)) return { c, skin: 1 }
+    if (gy === 0 || gy === 3 || lx === 0 || lx === 5) return { c: P.lens }
+    if (flash) return { c: [244, 245, 248], raw: 1 }
+    const glint = gy === 1 && (u < 0 ? lx === 4 : lx === 1)
+    return { c: mixc(c, [232, 234, 240], glint ? 0.8 : 0.3) }
+  }
+  if (gy === 1 && a === 0) return { c: P.lens }
+  return { c, skin: 1 }
+}
+
+// What he's doing at time t: nodding on the beat, leaning one way for a beat and the other for the next, a shoulder
+// dipping with it, hands going on the keys, and his mouth: mostly set, now and then mouthing along to the song or
+// smiling at something. He never looks up.
+const FRAME = 0.14
+const MOODS = ['set', 'set', 'sing', 'set', 'smile', 'set', 'sing', 'smile']
+function state(t) {
+  const fr = Math.floor(t / FRAME), k = fr % 8, mood = MOODS[Math.floor(t / 3.4) % MOODS.length]
+  return {
+    nod: [1, 1, 0, 0, 1, 1, 0, 0][k],
+    lean: [-1, -1, -1, 0, 1, 1, 1, 0][k],
+    shL: [1, 1, 0, 0, 0, 0, 0, 0][k],
+    shR: [0, 0, 0, 0, 1, 1, 0, 0][k],
+    handL: hash(fr, 1) < 0.45 ? 1 : 0,
+    handR: hash(fr, 2) < 0.45 ? 1 : 0,
+    tilt: 1,
+    mouth: mood === 'sing' && k % 4 >= 2 ? 'set' : mood,
+  }
+}
+
+const LIFT = 3 // how far his head sits up off his shoulders: less and he slouches
+const REST = 1 // his head sits a little to one side
+const DROP = 2 // and one shoulder a little lower than the other
+function figure(theme, t, pose = {}) {
+  const night = theme === 'night', P = night ? NIGHT : DAY, st = { ...state(t), ...pose }
+  const g = new Array(W * H).fill(null)
+  const rise = LIFT // his head sits this far up off his shoulders
+  for (let Y = 0; Y < 72; Y++) for (let x = 0; x < W; x++) {
+    const u = x - CX, a = Math.abs(u), sd = u < 0 ? st.shL : st.shR + DROP, tap = u < 0 ? st.handL : st.handR
+    let cl = null, c = null // cloth in some light, or a colour
+    // His body is one garment, so it's one outline and one light. The outline leaves the hood and runs out over his
+    // shoulder, quickly at first and then less and less, straight into the outside of his sleeve and on down to an
+    // elbow on the desk, with no step where the arm begins. A slot of page shows between each sleeve and his side,
+    // from under the armpit down to his forearm, which lies in along the desk from the elbow, thinning to the cuff.
+    const R = Y - sd, left = u < 0 // the row, with that shoulder dipped; and which side of him this is
+    const outer = (R < 32 ? -1 : R < 37 ? 10 + (R - 32) * 2 : R < 44 ? 20 + (R - 37) : R < 48 ? 27 + (R - 44) * 0.5 : 29 + (R - 48) * 0.25) - Math.max(0, Y - 67) ** 2 * 0.3
+    const top = R - (a <= 20 ? 32 + Math.max(0, a - 10) / 2 : a <= 27 ? 37 + (a - 20) : a <= 29 ? 44 + (a - 27) * 2 : 48 + (a - 29) * 4) // rows down from the top of him, in this column
+    const edge = outer - a // dots in from the outside of him
+    const side = 17 + Math.max(0, Y - 50) * 0.05, inner = outer - 10.5 // the side of his body; the inside of his sleeve
+    const foreTop = 66 - (a - 12) * 0.22 - tap * 0.5 // the top of his forearm, in this column
+    const fore = Y >= foreTop && a >= 11.5
+    const slot = Y >= (left ? 50 : 52) && a > side && a < inner && !fore
+    if (a <= outer && !slot) {
+      // The light is on his upper left, across the whole of him. So, in one piece: lit over his left shoulder and down
+      // the outside of that sleeve; plain across the rest of the sleeve and on over the left of his chest, with no
+      // change where the arm begins; shaded right of his middle and on into the right sleeve; dark down its far edge.
+      if (left) cl = (top < 3 && a > 9) || edge < 4 ? 0.6 : 0
+      else cl = edge < 3 ? -1.3 : top < 2 && a > 9 ? 0 : u <= 3 ? 0 : -0.6
+      if (left && Y >= 40 && Y <= 50 && a >= 12 && a <= 18 - (Y - 40) * 0.6) cl = 0.6 // the light comes a little way onto his chest
+      if (a >= inner && a < inner + (Y < 50 ? (Y - 45) * 0.8 : 2) && Y >= 46 && a > 15 && !fore) cl = left ? -0.6 : -1.3 // under his arm
+      if (a <= 13 && Y < 42 - rise - Math.abs(u - 2) * 0.5) cl = -1.3 // the hood's shadow on his chest, lowest between the strings
+      if (fore) {
+        // a forearm: lit along its top where that's an edge, shaded along the desk; its cuff dark
+        const d = Y - foreTop
+        cl = left ? (edge < 4 ? 0.6 : a <= inner + 1 && d < 2 ? 0.6 : Y >= 70 ? -0.6 : 0) : edge < 3 ? -1.3 : a <= inner + 1 && d < 1 ? 0.6 : Y >= 70 ? -1.3 : -0.6
+      } else if (a < side && Y >= foreTop - 2) cl = left ? -0.6 : -1.3 // its shadow on his body
+      else if (a >= inner && Y >= 50 && a - inner + (foreTop - Y) < 4.5) cl = -1.3 // the dark inside the bend of his elbow
+    }
+    // where the hood meets his shoulder there's no corner: the cloth sweeps out from under his jaw in a curve
+    if (cl === null && a >= 10 && a <= 16 && R >= 30 && R <= 36 && (a - 16) ** 2 + (R - 30.5) ** 2 >= 27) cl = -u / 14 - 0.25
+    // his hands on the keys, keyboard-width apart: a dark cuff round each wrist, the back of the hand lit, and the
+    // gaps between his fingers along the front
+    const hy = 68.6 - tap
+    if (cl !== null && ell(a, Y, 9.2, hy - 1.2, 6, 4.3)) cl = -0.62
+    if (ell(a, Y, 8, hy, 4.3, 2.9)) {
+      cl = null
+      c = Y >= hy + 0.9 && (a === 6 || a === 8 || a === 10) ? DAY.skinD : Y <= hy - 1.5 ? DAY.skinL : Y >= hy + 1.9 ? DAY.skinD : DAY.skin
+    }
+    // his head, sitting a little to one side and leaning further with the beat: each row slides a little further the
+    // higher it is. A nod bows it a little more; it doesn't move the hood.
+    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22)
+    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, st.flash)
+    if (h) { cl = h.t ?? null; c = h.c ?? null }
+    // the strings of his hood: out of the V under his chin and down his chest, one a little longer than the other,
+    // each with a kink in it, swinging a dot behind his head as it leans
+    {
+      const top = 37 - rise, end = u < 0 ? 50 : 47, kink = u < 0 ? 45 : 43
+      const sx = (u < 0 ? -3 : 3) + (Y >= kink ? (u < 0 ? -1 : 1) : 0) + Math.round((st.lean * Math.max(0, Y - top - 3)) / 9)
+      if (Y >= top && Y <= end && u === sx) { cl = null; c = Y >= end - 1 ? DAY.stringD : DAY.string }
+    }
+    if (cl === null && !c) continue
+    if (cl !== null) c = cloth(cl)
+    // night is the same drawing with less light on it: the cloth kept a step up so he holds on the dark page
+    if (night && !h?.raw) c = cl !== null ? dim(c).map((v) => v * 1.3) : h?.pop ? dim(c).map((v) => v * 1.25) : dim(c)
+    g[Y * W + x] = [...c, 255]
+  }
+  for (let x = 0; x < W; x++) { g[72 * W + x] = [...P.desk, 255]; g[73 * W + x] = [...P.desk, 255] }
+  return g
+}
+
+const mask = (px) => `mask-size:${px}px ${px}px;mask-image:linear-gradient(to right,#000 ${px * 0.75}px,transparent ${px * 0.75}px),linear-gradient(to bottom,#000 ${px * 0.75}px,transparent ${px * 0.75}px)`
+// a canvas showing part of the figure (from dot x0, y0, w by h dots) at px to the dot
+function view(parent, x0, y0, w, h, px, frame) {
+  const cv = document.createElement('canvas')
+  cv.width = w; cv.height = h; cv.style.cssText = `width:${w * px}px;height:${h * px}px;${mask(px)}`
+  parent.append(cv)
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h)
+  return (...args) => {
+    const g = frame(...args)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) img.data.set(g[(y + y0) * W + x + x0] ?? [0, 0, 0, 0], (y * w + x) * 4)
+    ctx.putImageData(img, 0, 0)
+  }
+}
+const q = new URLSearchParams(location.search), sheet = document.getElementById('sheet')
+for (const zoom of [false, true]) {
+  const row = document.createElement('div'); row.className = 'row'
+  for (const theme of ['day', 'night']) {
+    const cell = document.createElement('div'); cell.className = `cell ${theme}`
+    cell.innerHTML = `<div class="label">${zoom ? 'his head, twice the size' : 'at the size he is in the scene'} · ${theme}</div>`
+    row.append(cell)
+    const paint = view(cell, zoom ? 22 : 0, zoom ? 0 : 0, zoom ? 44 : W, zoom ? 42 : H, zoom ? 8 : 4, (t) => figure(theme, t))
+    if (q.has('f')) paint(+q.get('f') * FRAME)
+    else { paint(0); setInterval(() => paint(performance.now() / 1000), 50) }
+  }
+  sheet.append(row)
+}
+// his expressions, side by side
+const faces = document.createElement('div'); faces.className = 'cell day faces'
+faces.innerHTML = '<div class="label">his mouth: it changes while he works</div><div class="strip"></div>'
+for (const [mouth, name] of [['set', 'set'], ['smile', 'smile'], ['sing', 'mouthing along']]) {
+  const box = document.createElement('div')
+  view(box, 36, 16, 16, 18, 8, () => figure('day', 0, { nod: 0, lean: 0, mouth }))()
+  box.insertAdjacentHTML('beforeend', `<div class="label">${name}</div>`)
+  faces.querySelector('.strip').append(box)
+}
+sheet.append(faces)
+if (innerWidth < 728) document.body.style.zoom = innerWidth / 728
+</script>
