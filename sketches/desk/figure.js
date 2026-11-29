@@ -66,7 +66,7 @@ const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far hi
 // screen) and a little past it when he nods: the hood stays where it is and his face moves in it, so the more he's
 // bowed the more hood shows over the top, the lower and shorter the opening, and the closer his glasses, nose and
 // mouth crowd to his chin. `mouth` is his expression; `flash` is the time, for the code that scrolls up his lenses.
-function head(u, y, night, tilt, mouth, flash) {
+function head(u, y, night, tilt, mouth, flash, turn = 0) {
   const P = DAY, T = (n) => Math.round(n * tilt)
   const inHood = (uu, yy) => Math.abs(uu + (yy < 17 ? (17 - yy) * 0.14 : 0)) <= hoodHalf(yy)
   // His headphones, over the hood, black, darker than the cloth. A cup flat against each side, level with his
@@ -83,7 +83,11 @@ function head(u, y, night, tilt, mouth, flash) {
   if (!inHood(u, y)) return null
   // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
   // running in to meet in a V on his chest, where the strings come out. `grow` is the same shape that much bigger.
-  const a = Math.abs(u), oc = 25 + 2 * tilt, ory = 9.8 - 1.3 * tilt
+  // When his head is turned, the opening goes that many dots that way and his face twice as far, so it sits to one
+  // side of the opening, with more of the hood's lining showing on the other.
+  u -= turn
+  let a = Math.abs(u)
+  const oc = 25 + 2 * tilt, ory = 9.8 - 1.3 * tilt
   const openHalf = (grow) => {
     const k = y < oc ? (oc - y) / (ory + grow) : (y - oc) / (ory + 3.5 + grow)
     return k >= 1 ? -1 : (8.4 + grow) * (y < oc ? Math.sqrt(1 - k * k) : 1 - k ** 2.2)
@@ -95,6 +99,7 @@ function head(u, y, night, tilt, mouth, flash) {
     if (above >= 0 && above < 2.5 && a < 9.5 - above) t -= 0.6
     return { t }
   }
+  u -= turn; a = Math.abs(u)
   const v = y - 24 - 2 * tilt, ry = 9.3 - 1.1 * tilt, m = 28 + T(2), g0 = 19 + T(3) // his mouth's row; the top row of his glasses
   if (!sup(u, v, 7, ry, 2.5)) return { t: -1.3 } // the lining, right out of the light
   let c
@@ -108,6 +113,12 @@ function head(u, y, night, tilt, mouth, flash) {
   else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
   else if (!sup(u, v, 6, ry - 0.9, 2.5)) c = P.skinD
   else c = P.skin
+  // His beard: light stubble beside his mouth and along his jaw, and a small goatee, darker: a patch under his lower
+  // lip running down over his chin, five dots wide at most. Nothing on his upper lip.
+  if (c === P.skin || c === P.skinD) {
+    if ((y === m + 1 && a <= 1) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], y === m + 1 ? 0.5 : 0.68)
+    else if ((y >= m - 1 && a >= 3) || y >= m + 2) c = mixc(c, [92, 78, 72], 0.24)
+  }
   // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
   // down each side
   c = mixc(c, SHADOW, Math.min(0.8, sm((g0 + 8.5 - y) / 10) * 0.64 + (u / 7.6) ** 2 * 0.2))
@@ -133,7 +144,7 @@ function head(u, y, night, tilt, mouth, flash) {
 
 // What he's doing at time t: nodding on the beat, leaning one way for a beat and the other for the next, a shoulder
 // dipping with it, hands going on the keys, and his mouth: mostly set, now and then mouthing along to the song or
-// smiling at something. He never looks up.
+// smiling at something. He never looks up; he looks at his laptop, and now and then across at the monitor.
 const FRAME = 0.14
 const MOODS = ['set', 'set', 'sing', 'set', 'smile', 'set', 'sing', 'smile']
 function state(t) {
@@ -146,6 +157,7 @@ function state(t) {
     handL: hash(fr, 1) < 0.45 ? 1 : 0,
     handR: hash(fr, 2) < 0.45 ? 1 : 0,
     tilt: 1,
+    turn: t % 10 > 6.8 && t % 10 < 9.4 ? 2 : 0, // how far his head is turned: 0 at the laptop in front of him, and now and then 2, across at the monitor
     mouth: mood === 'sing' && k % 4 >= 2 ? 'set' : mood,
   }
 }
@@ -200,8 +212,8 @@ function figure(theme, t, pose = {}) {
     }
     // his head, sitting a little to one side and leaning further with the beat: each row slides a little further the
     // higher it is. A nod bows it a little more; it doesn't move the hood.
-    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22)
-    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, t)
+    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22) - Math.round(st.turn / 2) // and the whole head goes a dot the way it's turned
+    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, t, st.turn)
     if (h) { cl = h.t ?? null; c = h.c ?? null }
     // the strings of his hood: out of the V under his chin and down his chest, one a little longer than the other,
     // each with a kink in it, swinging a dot behind his head as it leans
