@@ -22,7 +22,7 @@ const hash = (x, y) => {
 const DAY = Object.fromEntries(Object.entries({
   hood: '#4b4c57', hoodL: '#9c9eae', hoodD: '#1d1e24', rim: '#484953', rimL: '#777885', deep: '#17171a', string: '#a5a39c', stringD: '#6f6d68',
   skin: '#e8ba9d', skinL: '#f5d2b9', skinD: '#cb997c', neck: '#a87761', lip: '#8e4640', mouth: '#3f191c', tongue: '#e0777a',
-  hp: '#1b1c21', hpL: '#50525d', hpD: '#0c0d10', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
+  hp: '#2c2e35', hpL: '#5f626d', hpD: '#17181c', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
 }).map(([k, v]) => [k, hex(v)]))
 const dim = ([r, g, b]) => {
   const l = r * 0.3 + g * 0.59 + b * 0.11, lift = Math.max(0, 1 - l / 100), k = 0.56
@@ -74,11 +74,11 @@ function head(u, y, night, tilt, mouth, flash) {
   // cushion where it presses in. A thin band follows the hood up over his crown, thickening into an arm where it
   // comes down to each cup. At night they keep their own colours, so the edge still shows on a dark page.
   {
-    const hp = night ? { m: [27, 28, 36], l: [112, 116, 134], d: [12, 13, 17] } : { m: P.hp, l: P.hpL, d: P.hpD }
-    const out = Math.abs(u) - hoodHalf(y), end = y < 20.5 || y > 27.5, deep = end ? 2.5 : 3.7 // dots out from the hood's side; how far the cup stands off it
-    if (y >= 19.5 && y <= 28.5 && out > -1.2 && out <= deep) return { c: out <= 0.2 ? hp.d : end || out > deep - 1 ? hp.l : hp.m, raw: 1 }
-    const s1 = Math.sign(u), thick = y >= 16 ? 2.3 : 1.3
-    if (y < 20 && !inHood(u, y) && (inHood(u - s1 * thick, y) || inHood(u, y + 1.3) || inHood(u - s1, y + 1))) return { c: hp.l, raw: 1 }
+    const hp = night ? { m: [27, 28, 36], l: [112, 116, 134], d: [12, 13, 17], band: [112, 116, 134] } : { m: P.hp, l: P.hpL, d: P.hpD, band: P.hp }
+    const out = Math.abs(u) - hoodHalf(y), end = y < 19.5 || y > 28.5, deep = end ? 1.7 : 2.7 // dots out from the hood's side; how far the cup stands off it
+    if (y >= 18.5 && y <= 29.5 && out > -1.2 && out <= deep) return { c: out <= 0.2 ? hp.d : end || out > deep - 1 ? hp.l : hp.m, raw: 1 }
+    const s1 = Math.sign(u), thick = y >= 15 ? 2.3 : 1.8
+    if (y < 19 && !inHood(u, y) && (inHood(u - s1 * thick, y) || inHood(u, y + 1.8) || inHood(u - s1 * 1.3, y + 1.3))) return { c: hp.band, raw: 1 }
   }
   if (!inHood(u, y)) return null
   // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
@@ -120,12 +120,12 @@ function head(u, y, night, tilt, mouth, flash) {
     if (gy === 0 || gy === 3 || lx === 0 || lx === 5) return { c: P.lens }
     // Code going up his lenses, the reflection of what he's writing: each row of the glass is a line of it, a few
     // dots long, and the lines climb. `flash` is the time, in seconds.
-    const col = u < 0 ? 4 - lx : lx - 1, line = Math.floor(flash * 3) + gy // 0 to 3 from the left of the lens; which line is on this row now
+    const col = u < 0 ? 4 - lx : lx - 1, line = Math.floor(flash * 1.2) + gy // 0 to 3 from the left of the lens; which line is on this row now
     const on = col < 1 + Math.floor(hash(line, u < 0 ? 5 : 9) * 4) && hash(line * 7 + col, 3) > 0.2
     // At night the whole pane is lit by his screen, with the code a little brighter on it; two bright dots alone on a
     // dark face would read as eyes.
-    if (on) return { c: night ? [150, 176, 240] : mixc(c, [255, 255, 255], 0.85), raw: 1 }
-    return { c: night ? [52, 66, 108] : mixc(c, [232, 234, 240], 0.22), raw: 1 }
+    if (on) return { c: night ? [86, 104, 156] : mixc(c, [255, 255, 255], 0.42), raw: 1 }
+    return { c: night ? [42, 52, 84] : mixc(c, [232, 234, 240], 0.2), raw: 1 }
   }
   if (gy === 1 && a === 0) return { c: P.lens }
   return { c, skin: 1 }
