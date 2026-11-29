@@ -12,7 +12,7 @@ const PAL = Object.fromEntries(Object.entries({
   wood: '#a08263', woodF: '#b3936f', woodN: '#8d7157', woodL: '#d6b996', woodS: '#6b5644', lip: '#c8aa88', front: '#5f4b3b', cord: '#e4e5e9', casing: '#676a73', sash: '#8a8d96', sill: '#8a8d96', sillT: '#e6e7ea', blind: '#ece8de', blindD: '#c9c4b6', potD: '#5a3a2c', leafD: '#2f5a33',
   rail: '#b3936f', railD: '#8d7157', hang: '#3a3c42', coat: '#66704e', coatL: '#8a956c', coatD: '#3f4631', coatS: '#566043', lining: '#d9792b', wall: '#fafaf9',
   rim: '#ffffff', glassW: '#7d8790', glassB: '#dcd8cc', tea: '#8a4a1c', teaL: '#b0652a', teaD: '#5e2f10', pad: '#f2f4f7', padD: '#c3c8d2', padG: '#9aa0ab', padK: '#24262c', lampB: '#2f3138', lampL: '#5c5f6b', bulb: '#f3ecd6',
-  bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bkP: '#f1ede2',
+  bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b', bkP: '#f1ede2', bkPD: '#cfc8b6', gilt: '#d9c27a', ribbon: '#c0392b',
   back1: '#454852', back2: '#393b44', back3: '#2d2f36', backT: '#9a9da8', backS: '#62656f', backL: '#5d606b', backD: '#212227', stand: '#8a8d98', standL: '#b4b7c0', standD: '#5c5f69', shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
   lid: '#bfc2ca', lidL: '#e9ebef', lidD: '#8d919b', hinge: '#50535c', base: '#9a9ea8', baseD: '#4a4d56',
@@ -102,29 +102,6 @@ function draw(theme, t) {
   rect(WX + 5, WY + WH - 2, WX + 7, WY + WH - 1, P.potD)
   ;[[-2, -3], [-1, -5], [0, -6], [1, -4], [2, -5], [3, -3], [0, -3], [1, -2], [-1, -2]].forEach(([dx, dy]) => { for (let y = dy; y < -2 || y === dy; y++) put(WX + 6 + dx, WY + WH + y, P.leafD) })
 
-  // On the wall to our left, a rail with three pegs. On one, his jacket on a hanger, seen from the front: taller
-  // than it's wide, shoulders sloping and wider than its hem, a sleeve hanging a little clear of it each side so wall
-  // shows between, a zip down the front, a flap over each chest pocket, darker cuffs and hem, and its orange lining
-  // showing in the open collar. On another, an empty hanger.
-  rect(4, 6, 38, 7, P.rail); rect(4, 8, 38, 8, P.railD)
-  ;[14, 24, 33].forEach((x) => { rect(x, 7, x, 9, P.railD); put(x, 10, P.railD) })
-  put(33, 11, P.hang); put(33, 12, P.hang)
-  for (let k = 0; k <= 7; k++) { put(33 - k, 13 + Math.round(k * 0.45), P.hang); put(33 + k, 13 + Math.round(k * 0.45), P.hang) }
-  rect(26, 16, 40, 16, P.hang)
-  put(14, 11, P.hang); put(14, 12, P.hang)
-  for (let y = 13; y <= 38; y++) for (let x = 2; x <= 26; x++) {
-    const a = Math.abs(x - 14), slope = 13 + a * 0.35 // how far from its middle; where the shoulder is in this column
-    const body = a <= 7 - (y > 30 ? 1 : 0) && y >= slope, sleeve = a >= 9 && a <= 11 && y >= slope && y <= 34, yoke = a === 8 && y >= slope && y <= 18
-    if (!(body || sleeve || yoke)) continue
-    let c = P.coat
-    if (y < slope + 2) c = P.coatL // light across the shoulders
-    if (sleeve) c = y >= 33 ? P.coatD : P.coatS
-    if (y >= 37) c = P.coatD // the hem
-    if (x === 14) c = P.coatD // the zip
-    if (y === 22 && a >= 2 && a <= 5) c = P.coatD // a flap over each chest pocket
-    if (y >= 13 && y <= 17 && a <= 18 - y) c = a <= 16 - y ? P.wall : P.lining // the open collar and the lining inside it
-    put(x, y, c)
-  }
   part = 0
 
   // him  part = 0
@@ -157,31 +134,35 @@ function draw(theme, t) {
     if (d && x < SW && k !== 17 && k !== 18 && y !== DESK_FAR + 9) for (let i = 0; i < 3; i++) d[i] += ((night ? [150, 170, 230] : [255, 238, 196])[i] - d[i]) * (night ? 0.1 : 0.32)
   }
 
-  // The monitor, to our left, a little nearer us than he is, square on to us, so we see its back. It's 56 dots by 32,
-  // bigger than the laptop's lid. Its back isn't flat: it swells towards the middle, so it's drawn in three bands, each
-  // darker than the one above, with the top edge light because we look down on it. On it, a strip of vents, the plate
-  // the stand bolts to, and a slot of ports low down. The stand is in front of it: a pale column from the plate down
-  // to a foot we see from above, with a hole in it the leads go through. Its near end hides a little of his sleeve.
+  // The monitor, to our left, a little nearer us than he is, turned in towards him, so we see its back at an angle
+  // and from a little above. It's 56 dots by 32, bigger than the laptop's lid. Being turned, its far end sits higher
+  // than its near end, by a dot every eight, so its edges step evenly; above its back you see its top, one unbroken
+  // light band, and beside its near end the edge of it, lit. Its back isn't flat: it swells towards the middle, so
+  // it's in three bands, each darker than the one above. On it, a strip of vents, the plate the stand bolts to, and a
+  // slot of ports low down. The stand is in front of it: a pale upright column from the plate down to a foot we see
+  // from above, with a hole in it the leads go through. Its near end hides a little of his sleeve.
   part = 3
-  const MX = 25, MW = 56, MH = 32, MY = 40 // its left column; how wide and tall it is; its top row
+  const MX = 24, MW = 56, MH = 32, MY = 40 // its far column; how wide and tall its back is; the row its top is on at the near end
+  const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 8)
   const MFOOT = DESK_FAR + 10 // the desk row the front of its foot is on
   const COL = MX + 25 // the left column of the stand's column, which is six dots wide
-  for (let r = 0; r < 4; r++) rect(MX + 15 + (r ? 1 : 3), MFOOT - 3 + r, MX + 40 - (r ? 1 : 3), MFOOT - 3 + r, r === 0 ? P.standL : r === 3 ? P.standD : P.stand) // the foot
-  part = 2; rect(MX + 14, MFOOT + 1, MX + 37, MFOOT + 1, P.woodS); part = 3
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    if (Math.min(x, MW - 1 - x) + Math.min(y, MH - 1 - y) < 1) continue // the corners
+  for (let r = 0; r < 4; r++) rect(MX + 17 - Math.round(r * 0.6) + (r ? 0 : 2), MFOOT - 3 + r, MX + 41 - Math.round(r * 0.6) - (r ? 0 : 2), MFOOT - 3 + r, r === 0 ? P.standL : r === 3 ? P.standD : P.stand) // the foot, turned like the screen
+  part = 2; rect(MX + 13, MFOOT + 1, MX + 37, MFOOT + 1, P.woodS); part = 3
+  for (let x = 0; x < MW; x++) for (let y = -1; y < MH; y++) {
+    if (y >= 0 && Math.min(x, MW - 1 - x) + Math.min(y, MH - 1 - y) < 1) continue // the corners
     let c = y <= 9 ? P.back1 : y <= 22 ? P.back2 : P.back3
     if (y === 5 && inside(x, 18, 37) && x % 2 === 0) c = P.backD // vents
     if (inside(x, 22, 33) && inside(y, 12, 18)) c = y === 12 ? P.backL : P.backD // the plate
     if (inside(x, 34, 43) && inside(y, 26, 27)) c = P.backD // the ports
     if (x === 24 && y >= 19) c = P.backD // the column's shadow on it
-    if (y === 0) c = P.backT
-    else if (x === MW - 1) c = P.backS
+    if (y === -1) c = P.backT // its top
     else if (x === 0 || y === MH - 1) c = P.backD
-    put(MX + x, MY + y, c)
+    put(MX + x, topAt(MX + x) + y, c)
   }
-  for (let y = MY + 16; y < MFOOT - 3; y++) for (let x = COL; x < COL + 6; x++) put(x, y, x === COL ? P.standD : x === COL + 5 ? P.standL : P.stand) // the column, over the panel and on down
-  rect(COL + 2, MY + MH + 4, COL + 3, MY + MH + 6, P.backD) // the hole in it
+  for (let y = 0; y < MH - 1; y++) for (let k = 1; k <= 2; k++) put(MX + MW - 1 + k, MY + y - k, k === 1 ? P.backT : P.backS) // the edge nearest him
+  for (let y = topAt(COL + 3) + 16; y < MFOOT - 3; y++) for (let x = COL; x < COL + 6; x++) put(x, y, x === COL ? P.standD : x === COL + 5 ? P.standL : P.stand) // the column, over the panel and on down
+  const HOLE = topAt(COL + 3) + MH + 3 // the top row of the hole in it
+  rect(COL + 2, HOLE, COL + 3, HOLE + 2, P.backD)
 
   // The laptop, in front of him, from behind: a lid 47 dots by 30 with its top corners rounded, leaning back, lit
   // along its top and right edges; a dark hinge along the bottom of it; and under that the back of the base, a
@@ -217,31 +198,31 @@ function draw(theme, t) {
   // Things on the desk. They're part 8. Each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0, x1, y) => { part = 2; rect(x0, y, x1, y, P.woodS); part = 8 }
-  // Books, at the left end: three in a stack, not squared up (a navy one, one turned so its pages face us between
-  // brick-red covers, a green one on top, overhanging), and a mustard one fallen flat in front of it, askew.
-  rect(5, DESK_FAR + 7, 27, DESK_FAR + 10, P.bk1); rect(5, DESK_FAR + 7, 27, DESK_FAR + 7, mixc(P.bk1, [255, 255, 255], 0.3))
-  rect(7, DESK_FAR + 3, 25, DESK_FAR + 6, P.bkP); rect(7, DESK_FAR + 3, 25, DESK_FAR + 3, P.bk2); rect(7, DESK_FAR + 6, 25, DESK_FAR + 6, P.bk2)
-  rect(3, DESK_FAR - 1, 21, DESK_FAR + 2, P.bk4); rect(3, DESK_FAR - 1, 21, DESK_FAR - 1, mixc(P.bk4, [255, 255, 255], 0.35))
-  shadow(3, 25, DESK_FAR + 11)
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) put(10 + c + r, DESK_FAR + 13 + r, r === 4 ? P.bkP : r === 0 ? mixc(P.bk5, [255, 255, 255], 0.3) : P.bk5)
-  shadow(12, 27, DESK_FAR + 18)
-  // His controller, in front of the monitor's foot: white, two grips, a dark pad between two dark sticks, the buttons
-  // in grey. The strip along the top of its pad is lit at night.
-  ;['..WWWW....WWWW..', '.WWWWWKKKKWWWWW.', 'WWgWWWKKKKWWWgWW', 'WgggWWKKKKWWgggW', 'WWgWKKWWWWKKWgWW', 'WWWWKKWWWWKKWWWW', 'wwww........wwww', '.ww..........ww.'].forEach((row, j) => [...row].forEach((ch, i) => {
-    const c = { W: P.pad, w: P.padD, g: P.padG, K: P.padK }[ch]
-    if (c) put(62 + i, DESK_NEAR - 8 + j, night && ch === 'K' && j === 1 ? [79, 140, 255] : c)
-  }))
-  shadow(62, 65, DESK_NEAR); shadow(73, 76, DESK_NEAR)
-  // A lamp, at the right end, in the back corner: a base, a jointed arm up and back over the desk, and a shade that
-  // widens downwards, its rim pale. It's on at night.
-  const LAMP = [154, DESK_FAR + 10] // the middle of the pool of light it throws on the desk
+  // Books, at the left end: a stack, not squared up. From the bottom: a navy hardback with a gold title on its spine
+  // and a band at each end; one turned so its pages face us between brick-red covers, the pages ruled, with a red
+  // ribbon hanging out of it; a green one overhanging, with a pale label and a band; and a thin orange paperback on
+  // top, askew. In front of the stack, a mustard one fallen flat, askew, with a title on its cover.
+  const B = DESK_FAR
+  rect(5, B + 7, 27, B + 10, P.bk1); rect(5, B + 7, 27, B + 7, mixc(P.bk1, [255, 255, 255], 0.3)); rect(5, B + 10, 27, B + 10, mixc(P.bk1, [0, 0, 0], 0.3))
+  rect(11, B + 8, 18, B + 9, P.gilt); rect(7, B + 7, 7, B + 10, P.gilt); rect(25, B + 7, 25, B + 10, P.gilt)
+  rect(7, B + 3, 25, B + 6, P.bkP); rect(7, B + 3, 25, B + 3, P.bk2); rect(7, B + 6, 25, B + 6, P.bk2); rect(8, B + 5, 24, B + 5, P.bkPD); rect(7, B + 3, 7, B + 6, P.bk2)
+  rect(21, B + 6, 21, B + 9, P.ribbon)
+  rect(3, B - 1, 21, B + 2, P.bk4); rect(3, B - 1, 21, B - 1, mixc(P.bk4, [255, 255, 255], 0.35)); rect(3, B + 2, 21, B + 2, mixc(P.bk4, [0, 0, 0], 0.3))
+  rect(6, B, 11, B + 1, P.bkP); rect(18, B - 1, 18, B + 2, mixc(P.bk4, [255, 255, 255], 0.35))
+  rect(8, B - 3, 23, B - 2, P.bk6); rect(8, B - 3, 23, B - 3, mixc(P.bk6, [255, 255, 255], 0.35)); rect(22, B - 3, 23, B - 2, P.bkP)
+  shadow(3, 25, B + 11)
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) put(10 + c + r, B + 13 + r, r === 4 ? P.bkP : c === 0 ? mixc(P.bk5, [0, 0, 0], 0.3) : r === 0 ? mixc(P.bk5, [255, 255, 255], 0.3) : inside(c, 4, 10) && r === 2 ? P.bkP : P.bk5)
+  shadow(12, 27, B + 18)
+  // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
+  // that widens downwards, its rim pale. It's on at night.
+  const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
   rect(164, DESK_FAR + 3, 173, DESK_FAR + 4, P.lampB); rect(164, DESK_FAR + 3, 173, DESK_FAR + 3, P.lampL)
   shadow(163, 171, DESK_FAR + 5)
-  for (let k = 0; k <= 17; k++) rect(169 + Math.round(k * 0.35), DESK_FAR + 2 - k, 170 + Math.round(k * 0.35), DESK_FAR + 2 - k, P.lampB) // the lower arm
-  for (let k = 0; k <= 16; k++) rect(175 - k, 60 - Math.round(k * 0.18), 175 - k, 61 - Math.round(k * 0.18), P.lampB) // the upper arm
-  rect(174, 60, 176, 62, P.lampL) // the joint
-  for (let r = 0; r < 6; r++) rect(158 - 1 - r, 59 + r, 158 + 1 + r, 59 + r, r === 5 ? (night ? [224, 168, 80] : P.bulb) : P.lampB) // the shade
-  rect(155, 65, 161, 65, night ? [255, 214, 120] : P.bulb) // the light in it
+  for (let k = 0; k <= 26; k++) rect(169 + Math.round(k * 0.23), DESK_FAR + 2 - k, 170 + Math.round(k * 0.23), DESK_FAR + 2 - k, P.lampB) // the lower arm
+  for (let k = 0; k <= 16; k++) rect(175 - k, SHADE[1] + 1 - Math.round(k * 0.18), 175 - k, SHADE[1] + 2 - Math.round(k * 0.18), P.lampB) // the upper arm
+  rect(174, SHADE[1] + 1, 176, SHADE[1] + 3, P.lampL) // the joint
+  for (let r = 0; r < 6; r++) rect(SHADE[0] - 1 - r, SHADE[1] + r, SHADE[0] + 1 + r, SHADE[1] + r, r === 5 ? (night ? [224, 168, 80] : P.bulb) : P.lampB) // the shade
+  rect(SHADE[0] - 3, SHADE[1] + 6, SHADE[0] + 3, SHADE[1] + 6, night ? [255, 214, 120] : P.bulb) // the light in it
   // Cutting chai, under the lamp: a glass of it, steaming, and an empty one. The glasses are small and ribbed, wider at
   // the top, with a white rim, grey walls, a thick base and dark tea.
   const glass = (x, y, full) => {
@@ -266,13 +247,13 @@ function draw(theme, t) {
   rect(LX - 4, LY + LH, LX - 3, LY + LH + 1, P.plug)
   rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
   part = 7
-  cable([[MX + 36, MY + 28], [MX + 35, MY + MH + 2], [COL + 5, MY + MH + 5], [COL + 3, MY + MH + 5]], lead)
-  cable([[MX + 41, MY + 28], [MX + 39, MY + MH + 3], [COL + 5, MY + MH + 6], [COL + 3, MY + MH + 6]], lead)
+  cable([[MX + 36, topAt(MX + 36) + 28], [MX + 35, topAt(MX + 35) + MH + 1], [COL + 5, HOLE + 1], [COL + 3, HOLE + 1]], lead)
+  cable([[MX + 41, topAt(MX + 41) + 28], [MX + 39, topAt(MX + 39) + MH + 2], [COL + 5, HOLE + 2], [COL + 3, HOLE + 2]], lead)
   cable([[COL + 2, MFOOT + 1], [COL + 2, DESK_NEAR - 3], [COL + 3, DESK_NEAR], [COL + 3, DESK_LIP + 3], [COL + 2, DESK_LIP + 8], [COL - 1, SH - 1]], lead)
   cable([[COL + 4, MFOOT + 1], [COL + 9, MFOOT + 2], [70, MFOOT + 1], [LX - 9, MFOOT + 2], [LX - 6, LY + LH + 3], [LX - 5, LY + LH + 1]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
 
-  return { g, what, mx: LX + LW / 2, lidTop: LY, monEdge: MX + MW, monMid: MY + MH / 2, monX: MX + MW / 2, lamp: LAMP }
+  return { g, what, mx: LX + LW / 2, lidTop: LY, monEdge: MX + MW, monMid: MY + MH / 2, monX: MX + MW / 2, lamp: LAMP, shade: SHADE }
 }
 
 // The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
@@ -284,9 +265,10 @@ function draw(theme, t) {
 //  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
 //  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
-//  - The lamp on the desk is the one warm light: a pool on the wood under its shade.
+//  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly, and a
+//    faint glow on the wall behind it.
 function scene(theme, t) {
-  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t)
+  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp, shade } = draw(theme, t)
   if (theme !== 'night') return g
   const day = draw('day', t).g, COOL = [0.82, 0.89, 1] // the colour of the screens' light
   const fall = (x, y, sx, sy, r) => 1 / (1 + ((x - sx) ** 2 + (y - sy) ** 2) / (r * r))
@@ -305,12 +287,14 @@ function scene(theme, t) {
       const shade = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
       const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * shade)
       if (a > 3) g[i] = [150, 178, 255, a]
+      const glow = 34 * Math.exp(-(((x - shade[0]) / 15) ** 2) - ((y - shade[1] - 9) / 10) ** 2) // the lamp's light on the wall behind it, faint
+      if (glow > 3) g[i] = glow > a ? [255, 206, 130, glow] : g[i]
       continue
     }
     if (k > 0.01 && g[i] && day[i]) for (let c = 0; c < 3; c++) g[i][c] += (day[i][c] * COOL[c] - g[i][c]) * k
     // the lamp: a warm pool on the desk under its shade, and on what stands in it
-    const lx = Math.abs(x - lamp[0]), ly = Math.abs(y - lamp[1]) // the pool is in two flat steps
-    const warm = ![2, 7, 8].includes(w) || own ? 0 : (lx / 10) ** 2 + (ly / 3.5) ** 2 <= 1 ? 0.8 : (lx / 17) ** 2 + (ly / 6) ** 2 <= 1 ? 0.45 : 0
+    // brightest under the shade and fading out smoothly every way, further along the desk than across it
+    const warm = ![2, 7, 8].includes(w) || own ? 0 : 0.9 * Math.exp(-(((x - lamp[0]) / 21) ** 2) - ((y - lamp[1]) / 7.5) ** 2)
     if (warm > 0.01 && g[i] && day[i]) for (let c = 0; c < 3; c++) g[i][c] += (day[i][c] * [1, 0.86, 0.62][c] - g[i][c]) * warm
   }
   return g
