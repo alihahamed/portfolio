@@ -65,7 +65,7 @@ const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far hi
 // that much light, or `{ c }` for a colour. `tilt` is how far his head is bowed, 0 (up, at you) to 1 (down, at his
 // screen) and a little past it when he nods: the hood stays where it is and his face moves in it, so the more he's
 // bowed the more hood shows over the top, the lower and shorter the opening, and the closer his glasses, nose and
-// mouth crowd to his chin. `mouth` is his expression; `flash` is the moment his lenses catch the light.
+// mouth crowd to his chin. `mouth` is his expression; `flash` is the time, for the code that scrolls up his lenses.
 function head(u, y, night, tilt, mouth, flash) {
   const P = DAY, T = (n) => Math.round(n * tilt)
   const inHood = (uu, yy) => Math.abs(uu + (yy < 17 ? (17 - yy) * 0.14 : 0)) <= hoodHalf(yy)
@@ -118,9 +118,14 @@ function head(u, y, night, tilt, mouth, flash) {
   if (gy >= 0 && gy <= 3 && lx >= 0 && lx <= 5) {
     if (gy === 3 && (lx === 0 || lx === 5)) return { c, skin: 1 }
     if (gy === 0 || gy === 3 || lx === 0 || lx === 5) return { c: P.lens }
-    if (flash) return { c: [244, 245, 248], raw: 1 }
-    const glint = gy === 1 && (u < 0 ? lx === 4 : lx === 1)
-    return { c: mixc(c, [232, 234, 240], glint ? 0.8 : 0.3) }
+    // Code going up his lenses, the reflection of what he's writing: each row of the glass is a line of it, a few
+    // dots long, and the lines climb. `flash` is the time, in seconds.
+    const col = u < 0 ? 4 - lx : lx - 1, line = Math.floor(flash * 3) + gy // 0 to 3 from the left of the lens; which line is on this row now
+    const on = col < 1 + Math.floor(hash(line, u < 0 ? 5 : 9) * 4) && hash(line * 7 + col, 3) > 0.2
+    // At night the whole pane is lit by his screen, with the code a little brighter on it; two bright dots alone on a
+    // dark face would read as eyes.
+    if (on) return { c: night ? [150, 176, 240] : mixc(c, [255, 255, 255], 0.85), raw: 1 }
+    return { c: night ? [52, 66, 108] : mixc(c, [232, 234, 240], 0.22), raw: 1 }
   }
   if (gy === 1 && a === 0) return { c: P.lens }
   return { c, skin: 1 }
@@ -196,7 +201,7 @@ function figure(theme, t, pose = {}) {
     // his head, sitting a little to one side and leaning further with the beat: each row slides a little further the
     // higher it is. A nod bows it a little more; it doesn't move the hood.
     const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22)
-    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, st.flash)
+    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, t)
     if (h) { cl = h.t ?? null; c = h.c ?? null }
     // the strings of his hood: out of the V under his chin and down his chest, one a little longer than the other,
     // each with a kink in it, swinging a dot behind his head as it leans
