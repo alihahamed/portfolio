@@ -113,10 +113,12 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
   else if (!sup(u, v, 6, ry - 0.9, 2.5)) c = P.skinD
   else c = P.skin
-  // His beard: light stubble beside his mouth and along his jaw, and a small goatee, darker: a patch under his lower
-  // lip running down over his chin, five dots wide at most. Nothing on his upper lip.
+  // His beard: a thin moustache across his upper lip, coming down past the corners of his mouth to join a small
+  // goatee, a patch under his lower lip running down over his chin, five dots wide at most. Light stubble beside it
+  // and along his jaw.
   if (c === P.skin || c === P.skinD) {
-    if ((y === m + 1 && a <= 1) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], y === m + 1 ? 0.5 : 0.68)
+    if ((y === m - 1 && a <= 3) || (y === m + 1 && a <= 1) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], y === m + 1 ? 0.5 : 0.66)
+    else if ((y === m || y === m + 1) && a === 3) c = mixc(c, [52, 42, 40], 0.42)
     else if ((y >= m - 1 && a >= 3) || y >= m + 2) c = mixc(c, [92, 78, 72], 0.24)
   }
   // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
