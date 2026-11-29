@@ -1,59 +1,29 @@
 // The desk scene, 180 dots by 104: him (figure.js), his laptop in front of him with its lid's back to us, and a
 // monitor to one side, turned in towards him so we see its back at an angle. `scene(theme, t)` returns the grid as
-// RGBA, row by row. Everything is lit from the upper left, like him.
+// RGBA, row by row. Everything is lit from the upper right, where the window is.
 const SW = 180, SH = 104
 const FX = 62, FY = 6 // where his sheet sits in the scene: his middle is column 106
 const DESK = 78 // the row where the far edge of the desk is; he's behind it, everything else is on it
 
 const PAL = Object.fromEntries(Object.entries({
-  wood: '#4a4038', woodL: '#6f6153', woodS: '#372f29', lip: '#5c5045', front: '#2a2420', frontD: '#1d1916', cord: '#d5d6db', sash: '#5e6169', sill: '#8a8d96',
+  wood: '#8f7358', woodL: '#c4a686', woodS: '#63503f', lip: '#b39475', front: '#5f4b3b', cord: '#e4e5e9', sash: '#5e6169', sill: '#8a8d96',
   shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
   lid: '#bfc2ca', lidL: '#e9ebef', lidD: '#8d919b', hinge: '#50535c', base: '#9a9ea8', baseD: '#4a4d56',
   wire: '#3a3530', wireL: '#9a9da9', plug: '#17181c', led: '#f0a030',
 }).map(([k, v]) => [k, hex(v)]))
 
-// The stickers on his lid, in dots. Each is a little picture and the colours its letters stand for.
+// The stickers on his lid, in dots: each a little picture, the colours its letters stand for, and where on the lid it
+// is. They're different shapes and sizes, stuck on anyhow and overlapping, each with a white edge where it was cut out.
 const STICKERS = [
-  { at: [3, 3], art: ['BBBBBBBBB', 'BBBBBBBBB', 'BWWWBWWWB', 'BBWBBWBBB', 'BBWBBWWWB', 'BBWBBBBWB', 'BBWBBWWWB'], ink: { B: '#3178c6', W: '#ffffff' } }, // typescript
-  { at: [15, 2], art: ['NNCNNNCNN', 'NNNCNCNNN', 'NCCCCCCCN', 'CNNNCNNNC', 'NCCCCCCCN', 'NNNCNCNNN', 'NNCNNNCNN'], ink: { N: '#20232a', C: '#61dafb' } }, // react
-  { at: [28, 4], art: ['.KKKKK.', 'KWKKKWK', 'KWWKKWK', 'KWKWKWK', 'KWKKWWK', 'KWKKKWK', '.KKKKK.'], ink: { K: '#0b0b0c', W: '#ffffff' } }, // next.js
-  { at: [4, 14], art: ['DDDCCCDDD', 'DDCCCCCCD', 'DDDDDCCCD', 'DCCCDDDDD', 'CCCCCCCDD', 'DDDCCCDDD'], ink: { D: '#0f172a', C: '#38bdf8' } }, // tailwind
-  { at: [16, 12], art: ['SSSGS', 'SSGGS', 'SGGGS', 'GGGGG', 'SGGGS', 'SGGSS', 'SGSSS'], ink: { S: '#1c1c1c', G: '#3ecf8e' } }, // supabase
-  { at: [24, 15], art: ['WWWWWWW', 'WBWWWBW', 'WWBWBWW', 'WWWBWWW', 'WWBWBWW', 'WBWWWBW', 'WWWWWWW'], ink: { W: '#f4f4f2', B: '#119eff' } }, // capacitor
-  { at: [33, 13], art: ['.WWWWW.', 'WWWKWWW', 'WWKWKWW', 'WWKWKWW', 'WKWWWKW', 'WKWWWKW', '.WWWWW.'], ink: { W: '#f4f4f2', K: '#0b0b0c' } }, // expo
+  { at: [4, 5], art: ['BBBBBBBBB', 'BBBBBBBBB', 'BWWWBWWWB', 'BBWBBWBBB', 'BBWBBWWWB', 'BBWBBBBWB', 'BBWBBWWWB'], ink: { B: '#3178c6', W: '#ffffff' } }, // typescript
+  { at: [30, 7], art: ['..KKKKK..', '.KKKKKKK.', 'KKWKKKWKK', 'KKWWKKWKK', 'KKWKWKWKK', 'KKWKKWWKK', 'KKWKKKWKK', '.KKKKKKK.', '..KKKKK..'], ink: { K: '#0b0b0c', W: '#ffffff' } }, // next.js
+  { at: [3, 16], art: ['...CCC....', '..CCCCCCC.', '.....CCC..', '.CCC......', 'CCCCCCC...', '...CCC....'], ink: { C: '#1fa5e0' } }, // tailwind
+  { at: [19, 14], art: ['....GG', '...GG.', '..GG..', '.GGGGG', '...gg.', '..gg..', '.gg...', 'gg....'], ink: { G: '#3ecf8e', g: '#249a66' } }, // supabase: a bolt
+  { at: [36, 18], art: ['.KKKKK.', 'KKKWKKK', 'KKWKWKK', 'KKWKWKK', 'KWKKKWK', 'KWKKKWK', '.KKKKK.'], ink: { K: '#0b0b0c', W: '#ffffff' } }, // expo
+  { at: [15, 2], art: ['.NCNNNNNCN.', 'NNNCNNNCNNN', 'NCCCCCCCCCN', 'CNNNCNCNNNC', 'CNNNNWNNNNC', 'CNNNCNCNNNC', 'NCCCCCCCCCN', 'NNNCNNNCNNN', '.NCNNNNNCN.'], ink: { N: '#20232a', C: '#61dafb', W: '#ffffff' } }, // react: an atom, on top of its neighbours
 ]
 
-// A flat four-sided face seen at an angle: given its size (w by h, in cm) and where its four corners land on the grid
-// (top left, top right, bottom right, bottom left), returns how to get from a dot back to a place on the face, and
-// from a place on the face to a dot.
-function face(w, h, q) {
-  const A = [], B = []
-  ;[[0, 0], [w, 0], [w, h], [0, h]].forEach(([x, y], i) => {
-    const [X, Y] = q[i]
-    A.push([x, y, 1, 0, 0, 0, -x * X, -y * X], [0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(X, Y)
-  })
-  for (let i = 0; i < 8; i++) {
-    let m = i
-    for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r
-    ;[A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]]
-    for (let r = 0; r < 8; r++) if (r !== i) {
-      const k = A[r][i] / A[i][i]
-      for (let c = i; c < 8; c++) A[r][c] -= k * A[i][c]
-      B[r] -= k * B[i]
-    }
-  }
-  const [a, b, c, d, e, f, g, h2] = B.map((v, i) => v / A[i][i])
-  const det = a * (e - f * h2) - b * (d - f * g) + c * (d * h2 - e * g)
-  const I = [[e - f * h2, c * h2 - b, b * f - c * e], [f * g - d, a - c * g, c * d - a * f], [d * h2 - e * g, b * g - a * h2, a * e - b * d]].map((r) => r.map((v) => v / det))
-  return {
-    to: (s, t) => { const k = g * s + h2 * t + 1; return [(a * s + b * t + c) / k, (d * s + e * t + f) / k] },
-    from: (x, y) => { const k = I[2][0] * x + I[2][1] * y + I[2][2]; return [(I[0][0] * x + I[0][1] * y + I[0][2]) / k, (I[1][0] * x + I[1][1] * y + I[1][2]) / k] },
-  }
-}
-// The monitor's back: 54cm by 31.5. Its near edge (on our right, by him) is taller than its far one, and its top and
-// bottom edges run away towards the same point off to the left, level with our eyes.
-const MON = face(54, 31.5, [[14, 34.7], [72, 28], [72, 73], [14, 64.6]])
 const inside = (v, lo, hi) => v >= lo && v <= hi
 
 function scene(theme, t) {
@@ -71,101 +41,110 @@ function scene(theme, t) {
     }
   }
 
-  // The window behind him, up to our left, where the light comes from. It looks out on the same sky as the top of the
-  // page: blue with a sun and clouds drifting by day, dark with a moon and stars by night.
+  // The window behind him, over his shoulder on our right, big and running off the edge of the picture. It's where
+  // the light comes from, and it looks out on the same sky as the top of the page: blue with a sun and clouds
+  // drifting by day, dark with a moon and stars by night.
   part = 5
-  const WX = 8, WY = 3, WW = 37, WH = 23
+  const WX = 132, WY = 2, WW = 52, WH = 40
   for (let y = 0; y < WH; y++) for (let x = 0; x < WW; x++) {
-    if (x === 0 || y === 0 || x === WW - 1 || y === WH - 1 || x === 18 || y === 11) { put(WX + x, WY + y, P.sash); continue }
+    if (x === 0 || y === 0 || y === WH - 1 || x === 27 || y === 19) { put(WX + x, WY + y, P.sash); continue }
     let c = night ? mixc([11, 18, 48], [22, 30, 56], y / WH) : mixc([126, 195, 240], [221, 240, 252], y / WH)
-    const d = Math.hypot(x - 27, y - 6)
-    if (d < 3.2) c = night ? (x - 27 + (y - 6) * 0.4 > 1.3 ? [186, 196, 220] : [233, 237, 248]) : [255, 246, 207] // the moon, darker down one side, or the sun
-    else if (!night && d < 5.2) c = mixc(c, [255, 240, 180], 0.45)
+    const d = Math.hypot(x - 15, y - 9)
+    if (d < 4.6) c = night ? (x - 15 + (y - 9) * 0.4 > 1.8 ? [186, 196, 220] : [233, 237, 248]) : [255, 246, 207] // the moon, darker down one side, or the sun
+    else if (!night && d < 7) c = mixc(c, [255, 240, 180], 0.45)
     else if (night && hash(x * 3, y * 5) > 0.93) c = mixc(c, [205, 215, 255], 0.45 + 0.4 * Math.sin(t * 1.7 + hash(y, x) * 6)) // stars
-    if (!night) for (const [at, row, wide, speed] of [[4, 15, 5, 0.5], [24, 18, 4, 0.35], [40, 5, 3.5, 0.42]]) {
-      const cx = ((at + t * speed) % (WW + 14)) - 7
-      if (ell(x, y, cx, row, wide, 1.5) || ell(x, y, cx + 1.5, row - 1.2, wide * 0.55, 1.4)) c = [255, 255, 255]
+    if (!night) for (const [at, row, wide, speed] of [[6, 27, 7, 0.5], [30, 32, 5.5, 0.35], [44, 8, 5, 0.42], [20, 23, 4, 0.3]]) {
+      const cx = ((at + t * speed) % (WW + 20)) - 10
+      if (ell(x, y, cx, row, wide, 1.9) || ell(x, y, cx + 2, row - 1.6, wide * 0.55, 1.8)) c = [255, 255, 255]
     }
     put(WX + x, WY + y, c)
   }
-  rect(WX - 2, WY + WH, WX + WW + 1, WY + WH, P.sill)
+  rect(WX - 2, WY + WH, SW - 1, WY + WH, P.sill)
   part = 0
 
   // him
   const him = figure(theme, t)
-  for (let y = 0; y < 72; y++) for (let x = 0; x < FW; x++) if (him[y * FW + x]) { g[(y + FY) * SW + x + FX] = him[y * FW + x]; what[(y + FY) * SW + x + FX] = 1 }
+  for (let y = 0; y < 72; y++) for (let x = 0; x < FW; x++) if (him[y * FW + FW - 1 - x]) { g[(y + FY) * SW + x + FX] = him[y * FW + FW - 1 - x]; what[(y + FY) * SW + x + FX] = 1 } // flipped left to right, so his lit side faces the window
   part = 2
 
-  // the desk, dark: its top, catching light along the far edge; a lip along the front; and its front, a slab that
-  // runs on down out of the picture
+  // The desk, wood, in three plain planes: its top, with light along the far edge; a lighter lip along the front; and
+  // its front, darker, a slab that runs on down and fades out at the bottom of the picture.
   for (let x = 0; x < SW; x++) {
     put(x, DESK, P.woodL)
     for (let y = DESK + 1; y <= 90; y++) put(x, y, P.wood)
     put(x, 91, P.lip)
-    for (let y = 92; y < SH; y++) put(x, y, y > 99 ? P.frontD : P.front)
+    for (let y = 92; y < SH; y++) put(x, y, P.front, y < 97 ? 255 : 255 - (y - 96) * 30)
   }
 
-  // its foot on the desk
+  // The monitor, to our left, turned in towards him, seen from behind and a little above. It's drawn straight onto
+  // the grid: its back is a slanted box, 41 dots by 31, whose far end sits higher than its near end by one dot every
+  // five, so its edges step evenly. You see its back, its top, and the edge nearest him.
   part = 3
-  const power = MON.to(40.5, 23), video = MON.to(36, 23), nx = Math.round(MON.to(27, 17)[0])
-  for (let y = 81; y <= 84; y++) for (let x = nx - (y === 81 ? 10 : y === 82 ? 12 : 13); x <= nx + (y === 81 ? 10 : y === 82 ? 12 : 13); x++) put(x, y, y === 81 ? P.shellL : y === 84 ? P.neck : P.shell)
-  // The back of it: a grey shell, lit along its top and far edges, with a darker housing standing off the middle of
-  // it. On the housing: a grille of vents across the top, the square mount with its four screws, the maker's rating
-  // label, and along the bottom the bay the ports are set into.
-  for (let y = 26; y <= 75; y++) for (let x = 12; x <= 74; x++) {
-    const [s, v] = MON.from(x, y)
-    if (!inside(s, 0, 54) || !inside(v, 0, 31.5)) continue
+  const MX = 30, MW = 41, MH = 31, MY = 40 // its far column; how wide and tall its back is; the row its top is on at the near end
+  const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 5)
+  const lead = night ? [112, 116, 134] : P.wire
+  // its foot on the desk, a shadow under it, and the neck up to the mount
+  for (let k = 0; k < 3; k++) rect(MX + 12 - k, 81 + k, MX + 31 - k, 81 + k, k === 0 ? P.shellL : P.shell)
+  rect(MX + 9, 84, MX + 29, 84, P.woodS)
+  // its power lead: out of the bay, down and away over the back of the desk
+  cable([[MX + 31, topAt(MX + 31) + 22], [MX + 32, 70], [MX + 33, DESK]], lead)
+  for (let x = MX; x < MX + MW; x++) for (let v = -2; v < MH; v++) {
+    const s = x - MX, y = topAt(x) + v
+    if (v < 0) { put(x - v, y, P.shellL); continue } // its top, lit
     let c = P.shell
-    if (s < 1.4 || v < 1.4) c = P.shellL
-    if (s > 52.6 || v > 30.2) c = P.shellD
-    if (inside(s, 24, 30) && inside(v, 2.3, 3.6)) c = P.badge // the maker's badge
-    if ((inside(s, 46, 48) && inside(v, 7, 28.5)) || (inside(v, 27, 28.5) && inside(s, 9.5, 48))) c = P.shellD // the housing's shadow on the shell
-    if (inside(s, 8, 46) && inside(v, 5.5, 27)) {
-      c = P.bulge
-      if (v < 7 || s < 9.6) c = P.bulgeL // lit along its top and far side
-      if (s > 44 || v > 25.6) c = P.bulgeD // dark down its near side and underneath
-      if (inside(v, 8.2, 11.4) && inside(s, 12, 42) && Math.floor(s / 2) % 2 === 0) c = P.bulgeD // vents
-      if (inside(s, 21, 33) && inside(v, 12.5, 22.5)) c = [23, 31].some((a) => Math.abs(s - a) < 1) && [14.2, 20.8].some((b) => Math.abs(v - b) < 1) ? P.screw : P.plate // the mount
-      if (inside(s, 10.5, 18.5) && inside(v, 16, 23)) c = (inside(v, 17.4, 18.4) || inside(v, 19.6, 20.6)) && inside(s, 11.8, 17.2) ? P.labelD : P.label // the rating label
-      if (inside(s, 29.5, 43.5) && inside(v, 21.6, 25.6)) c = P.bay // the ports, set in
+    if (s === 0 || v === MH - 1) c = P.shellD
+    if (inside(s, 6, 34) && inside(v, 5, 25)) {
+      // a housing stands off the middle of its back, a tone darker, lit along its top and near side
+      c = v === 5 || s === 34 ? P.bulgeL : v === 25 || s === 6 ? P.bulgeD : P.bulge
+      if ([8, 10].includes(v) && inside(s, 10, 30) && s % 2 === 0) c = P.bulgeD // two rows of vents
+      if (inside(s, 16, 23) && inside(v, 13, 20)) c = [17, 22].includes(s) && [14, 19].includes(v) ? P.screw : P.plate // the mount, four screws
+      if (inside(s, 8, 13) && inside(v, 15, 21)) c = [17, 19].includes(v) && inside(s, 9, 12) ? P.labelD : P.label // the rating label
+      if (inside(s, 25, 33) && inside(v, 19, 23)) c = v >= 20 && v <= 21 ? (inside(s, 26, 27) ? P.hdmi : inside(s, 30, 31) ? P.screw : s === 33 ? P.usb : P.bay) : P.bay // the ports, set in: two plugs and a spare
     }
     put(x, y, c)
   }
-  for (let y = 28; y <= 73; y++) for (let x = 73; x <= 75; x++) if (y >= 28 + (x - 72) * 0.3 && y <= 73 - (x - 72) * 0.35) put(x, y, P.shellD) // its near side
-  // the neck: off the mount and down to the foot, with the hole the cables can go through
-  for (let y = Math.round(MON.to(27, 17)[1]); y <= 81; y++) for (let x = nx - 3; x <= nx + 2; x++) put(x, y, x <= nx - 2 ? P.neckL : x >= nx + 1 ? P.neckD : P.neck)
-  rect(nx - 1, 75, nx, 77, P.bay)
-  // what's plugged into it: a spare blue port; the video lead, whose plug you can see, running down and along the
-  // desk to the side of the laptop; and the power lead, down and away over the back of the desk
-  put(MON.to(31, 23.6)[0], MON.to(31, 23.6)[1], P.usb); put(MON.to(33.2, 23.6)[0], MON.to(33.2, 23.6)[1], P.jack)
-  for (let y = Math.round(power[1]) + 2; y <= DESK; y++) put(Math.round(power[0]) + (y > 74 ? 1 : 0), y, P.wire)
-  rect(Math.round(power[0]), Math.round(power[1]), Math.round(power[0]) + 1, Math.round(power[1]) + 1, P.plug)
-  cable([[video[0] - 1, video[1] + 2], [video[0] - 1, 74], [video[0] - 1, 80], [video[0] - 1, 86], [video[0] + 5, 86], [76, 86], [82, 84]], P.wireL)
-  rect(Math.round(video[0]) - 1, Math.round(video[1]), Math.round(video[0]), Math.round(video[1]) + 1, P.hdmi)
+  for (let v = 0; v < MH; v++) for (let k = 1; k <= 2; k++) put(MX + MW - 1 + k, MY + v - k, k === 1 ? P.shellL : P.shell) // the edge nearest him, lit
+  for (let y = topAt(MX + 20) + 21; y <= 81; y++) for (let x = MX + 18; x <= MX + 21; x++) put(x, y, x === MX + 21 ? P.shellL : x === MX + 18 ? P.neckD : P.neck)
+  // the video lead: out of the bay, down behind the foot, then in a slack curve across the desk to the laptop
+  cable([[MX + 26, topAt(MX + 26) + 22], [MX + 26, 70], [MX + 27, 80], [MX + 28, 89], [MX + 36, 89], [72, 90], [79, 86]], lead)
 
-  // the laptop, in front of him: the back of its lid, 43 dots by 29
-  const LX = 85, LY = 56, LW = 43, LH = 29
+  // The laptop, in front of him, from behind: a lid 47 dots by 30 with its top corners rounded, leaning back, lit
+  // along its top and right edges; a dark hinge along the bottom of it; and under that the back of the base, a
+  // slab two dots wider than the lid each side, with vents along it and a foot at each end. At night the lid is a
+  // dark shape against him, with his screen's light showing round its edges.
+  const LX = 83, LY = 55, LW = 47, LH = 30
+  const dusk = (c) => (night ? c.map((v) => v * 0.62) : c)
+  part = 2
+  rect(LX - 1, LY + LH + 3, LX + LW + 2, LY + LH + 3, P.woodS) // its shadow, where it sits on the desk
   part = 4
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
-    if ((y === 0 && (x === 0 || x === LW - 1))) continue // rounded at the top corners
+    const in1 = Math.min(x, LW - 1 - x)
+    if (in1 + y < 2) continue // the rounded corners
     let c = P.lid
-    if (y <= 1 || x === 0) c = P.lidL // the top edge of the lid, which has some thickness, and its lit side
-    if (x === LW - 1 || y === LH - 1) c = P.lidD
-    if (y >= LH - 2 && inside(x, 6, LW - 7)) c = P.hinge // the hinge
-    put(LX + x, LY + y, c)
+    if (y <= 1 || x === LW - 1 || in1 + y === 2) c = P.lidL
+    if (x === 0 || y === LH - 1) c = P.lidD
+    if (y >= LH - 2 && inside(x, 5, LW - 6)) c = P.hinge
+    put(LX + x, LY + y, night && (y === 0 || in1 === 0 || in1 + y === 2) ? mixc(dusk(c), GLOW, 0.55) : dusk(c))
   }
-  // the back edge of its base under the lid: vents, and a foot at each end
-  for (let x = -1; x <= LW; x++) {
-    put(LX + x, LY + LH, inside(x, 10, LW - 11) && x % 2 === 0 ? P.baseD : P.base)
-    put(LX + x, LY + LH + 1, inside(x, 2, 4) || inside(x, LW - 5, LW - 3) ? P.baseD : P.base)
+  for (let x = -2; x <= LW + 1; x++) {
+    put(LX + x, LY + LH, dusk(P.lidL)) // the top of the base
+    put(LX + x, LY + LH + 1, dusk(inside(x, 9, LW - 10) && x % 2 === 0 ? P.baseD : P.base)) // its back edge, with vents
+    put(LX + x, LY + LH + 2, dusk(inside(x, 1, 4) || inside(x, LW - 5, LW - 2) ? P.baseD : P.base)) // and its feet
   }
-  for (const { at, art, ink } of STICKERS)
-    art.forEach((row, j) => [...row].forEach((ch, i) => ink[ch] && put(LX + at[0] + i, LY + at[1] + j, night ? dim(hex(ink[ch])).map((v) => v * 1.25) : hex(ink[ch]))))
-  // plugged into it: the monitor's cable on the left, and its charger on the right, with a light on the plug
-  rect(LX - 3, LY + LH, LX - 2, LY + LH + 1, P.plug)
-  rect(LX + LW + 1, LY + LH, LX + LW + 2, LY + LH + 1, P.plug); put(LX + LW + 1, LY + LH, P.led)
-  // its lead comes forward across the desk, over the front edge and hangs down the front
-  cable([[LX + LW + 3, LY + LH + 1], [137, 87], [139, 89], [141, 91], [141, 94], [140, 99], [142, SH]], P.cord)
+  for (const { at, art, ink } of STICKERS) {
+    const on = (i, j) => art[j]?.[i] && art[j][i] !== '.'
+    const tone = (h) => (night ? dim(hex(h)).map((v) => Math.min(255, v * 1.55)) : hex(h))
+    for (let j = -1; j <= art.length; j++) for (let i = -1; i <= art[0].length; i++) {
+      if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, tone(ink[art[j][i]]))
+      else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) put(LX + at[0] + i, LY + at[1] + j, tone('#f6f6f4'))
+    }
+  }
+  // plugged into it: the monitor's lead on the left, and its charger on the right, with a light on the plug. The
+  // charger's lead comes forward across the desk, over the front edge and hangs down the front.
+  rect(LX - 4, LY + LH, LX - 3, LY + LH + 1, P.plug)
+  rect(LX + LW + 2, LY + LH, LX + LW + 3, LY + LH + 1, P.plug); put(LX + LW + 2, LY + LH, P.led)
+  cable([[LX + LW + 4, LY + LH + 1], [139, 87], [141, 89], [143, 91], [143, 94], [142, 99], [144, SH]], P.cord)
+
   // The light. `lit` warms or cools a dot towards a colour by some amount.
   const lit = (x, y, c, k) => { const d = g[y * SW + x]; if (d) for (let i = 0; i < 3; i++) d[i] += (c[i] - d[i]) * k }
   const bell = (v, mid, wide) => Math.exp(-(((v - mid) / wide) ** 2))
@@ -173,8 +152,7 @@ function scene(theme, t) {
   if (night) {
     // At night his screens are the light. The laptop's is strongest on his chest and up under his hood, falling off
     // towards his shoulders; the monitor's comes from our left onto his near arm and side. Between them they throw a
-    // soft glow up the wall behind him, light the far edge of the desk, and a strip under the desk's lip glows down
-    // its front.
+    // soft glow up the wall behind him and light the far edge of the desk.
     for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
       const i = y * SW + x
       if (what[i] === 1) lit(x, y, GLOW, Math.min(0.5, 0.42 * bell(x, mx, 22) * bell(y, LY, 22) + 0.3 * bell(x, 80, 12) * bell(y, 54, 20)))
@@ -182,19 +160,8 @@ function scene(theme, t) {
       else if (!g[i] && y < DESK) { const a = 50 * bell(x, mx - 6, 46) * bell(y, 44, 30); if (a > 3) g[i] = [...GLOW, a] }
     }
     for (let x = LX + 1; x < LX + LW - 1; x++) for (let k = 1; k <= 2; k++) lit(x, LY - k, GLOW, 0.3 / k) // spilling over the top of the lid
-    for (let y = 29; y <= 72; y++) if (what[y * SW + 76] !== 3) g[y * SW + 76] = [...GLOW, 70] // and round the monitor's near edge
-    for (let x = 0; x < SW; x++) { const k0 = 0.25 + 0.6 * bell(x, mx, 70); lit(x, 92, [118, 146, 255], k0); for (let k = 1; k <= 5; k++) lit(x, 92 + k, [118, 146, 255], (0.36 * k0) / k) } // brightest under him, fading to each end
-  } else {
-    // By day the light comes in from the upper left. He and the monitor throw soft shadows on the wall behind them,
-    // down and to the right, and things on the desk shade it on that side.
-    for (let y = 0; y < DESK; y++) for (let x = 0; x < SW; x++) {
-      const from = x >= 6 && y >= 3 ? what[(y - 3) * SW + x - 6] : 0
-      if (!g[y * SW + x] && (from === 1 || from === 3)) g[y * SW + x] = [20, 20, 19, 24]
-    }
-    for (let y = DESK + 1; y <= 90; y++) for (let x = 0; x < SW; x++) {
-      const off = Math.round((y - DESK) * 0.5) + 2 // further from what throws it, the further it's slid over
-      if (what[y * SW + x] === 2 && x >= off && [3, 4].includes(what[(y - 1) * SW + x - off]) ) lit(x, y, [0, 0, 0], 0.3)
-    }
+    for (let v = 0; v < MH; v++) for (let k = 3; k <= 4; k++) if (!g[(MY + v - 2) * SW + MX + MW - 1 + k]) g[(MY + v - 2) * SW + MX + MW - 1 + k] = [...GLOW, k === 3 ? 150 : 60] // and past the monitor's near edge
+    for (let x = 0; x < SW; x++) lit(x, 91, GLOW, 0.3 * bell(x, mx, 26)) // and a little on the lip of the desk in front of the laptop
   }
   return g
 }
