@@ -132,31 +132,21 @@ function draw(theme, t, final) {
     for (let y = DESK_LIP + 1; y < SH; y++) put(x, y, P.front, y < SH - 7 ? 255 : 255 - (y - (SH - 8)) * 30)
   }
 
-  part = 8
-  // Books, at the back edge of the desk against the wall, behind the monitor, so its lower edge hides their tops and
-  // its stand stands in front of them: a row of them standing with their spines towards us, the first upright and each one after leaning further over onto the last, like dominoes going down.
-  // Each is three or four dots thick, a different colour, with a paler band near its top and a lighter left edge.
-  const BK = 19 // the column the row starts at
-  ;[[1, 15, 4, P.bk1, 0], [5, 14, 3, P.bk2, 0], [8, 15, 4, P.bk4, 0.12], [13, 14, 3, P.bk5, 0.3], [18, 15, 4, P.bk6, 0.5], [25, 13, 3, P.bk1, 0.75]].forEach(([x, h, w, c, lean]) => {
-    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(BK + x + i - Math.round(k * lean), DESK_FAR + 1 - k, k === h - 3 || k === h - 4 ? P.bkP : i === 0 ? mixc(c, [255, 255, 255], 0.3) : i === w - 1 ? mixc(c, [0, 0, 0], 0.3) : c)
-  })
-  part = 2; if (night) rect(BK, DESK_FAR + 2, BK + 27, DESK_FAR + 2, P.woodS)
-
   // The monitor, to our left, a little nearer us than he is, turned in towards him, so we see its back at an angle
   // and from a little above. It's 56 dots by 32, bigger than the laptop's lid. Being turned, its far end sits higher
-  // than its near end, by a dot every eight, so its edges step evenly; above its back you see its top, one unbroken
+  // than its near end, by a dot every five, so its edges step evenly; above its back you see its top, one unbroken
   // light band, and beside its near end the edge of it, lit. Its back isn't flat: it swells towards the middle, so
   // it's in three bands, each darker than the one above. On it, a strip of vents, the plate the stand bolts to, and a
   // slot of ports low down. The stand is in front of it: a pale upright column from the plate down to a foot we see
   // from above, turned the same way, with a hole in it the leads go through. Its near end hides a little of his sleeve.
   part = 3
   const MX = 16, MW = 56, MH = 32, MY = 40 // its far column; how wide and tall its back is; the row its top is on at the near end
-  const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 8)
+  const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 5)
   const MFOOT = DESK_FAR + 10 // the desk row the front of its foot is on
   const COL = MX + 25 // the left column of the stand's column, which is six dots wide
   // The foot, turned the same way as the screen: its edges step up towards its far end as the screen's do, and each
   // row nearer us is slid a little to our left. Then its shadow.
-  const footAt = (x) => MFOOT - Math.round((MX + 42 - x) / 8) // the row of the foot's front edge, in this column
+  const footAt = (x) => MFOOT - Math.round((MX + 42 - x) / 5) // the row of the foot's front edge, in this column
   for (let x = MX + 16; x <= MX + 42; x++) for (let r = 0; r < 4; r++) {
     if (r === 0 && (x < MX + 18 || x > MX + 40)) continue
     put(x - Math.round(r * 0.6), footAt(x) - 3 + r, r === 0 ? P.standL : r === 3 ? P.standD : P.stand)
@@ -217,6 +207,15 @@ function draw(theme, t, final) {
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0, x1, y) => { part = 2; if (night) rect(x0, y, x1, y, P.woodS); part = 8 } // at night only: by day things throw cast shadows
+  // Books, at the left, near the front edge of the desk, on our side of the monitor: a row of them standing with
+  // their spines towards us, the first upright and each one after leaning further over onto the last, like dominoes
+  // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
+  // left edge.
+  const BK = 4, BY = DESK_NEAR - 2 // the column the row starts at, and the row they stand on
+  ;[[1, 17, 4, P.bk1, 0], [5, 16, 3, P.bk2, 0], [8, 17, 4, P.bk4, 0.12], [13, 16, 3, P.bk5, 0.3], [18, 17, 4, P.bk6, 0.5], [25, 15, 3, P.bk1, 0.75]].forEach(([x, h, w, c, lean]) => {
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(BK + x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === 0 ? mixc(c, [255, 255, 255], 0.3) : i === w - 1 ? mixc(c, [0, 0, 0], 0.3) : c)
+  })
+  shadow(BK, BK + 27, BY + 1)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
