@@ -9,7 +9,7 @@ const DESK_NEAR = 96 // the last row of the top, nearest us
 const DESK_LIP = 97 // the lip along the front edge; the front of the desk is every row below it
 
 const PAL = Object.fromEntries(Object.entries({
-  wood: '#a08263', woodF: '#b3936f', woodN: '#8d7157', woodL: '#d6b996', woodS: '#6b5644', lip: '#c8aa88', front: '#5f4b3b', cord: '#e4e5e9', casing: '#676a73', sash: '#8a8d96', sill: '#8a8d96', sillT: '#e6e7ea', blind: '#ece8de', blindD: '#c9c4b6', potD: '#5a3a2c', leafD: '#2f5a33',
+  wood: '#a08263', woodF: '#b3936f', woodN: '#8d7157', woodL: '#d6b996', woodS: '#6b5644', lip: '#c8aa88', front: '#5f4b3b', cord: '#e4e5e9', sash: '#8a8d96', sill: '#8a8d96', sillT: '#e6e7ea', blind: '#ece8de', blindD: '#c9c4b6', potD: '#5a3a2c', leafD: '#2f5a33',
   rail: '#b3936f', railD: '#8d7157', hang: '#3a3c42', coat: '#66704e', coatL: '#8a956c', coatD: '#3f4631', coatS: '#566043', lining: '#d9792b', wall: '#fafaf9',
   rim: '#ffffff', glassW: '#7d8790', glassB: '#dcd8cc', tea: '#8a4a1c', teaL: '#b0652a', teaD: '#5e2f10', pad: '#f2f4f7', padD: '#c3c8d2', padG: '#9aa0ab', padK: '#24262c', lampB: '#2f3138', lampL: '#5c5f6b', bulb: '#f3ecd6',
   bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b', bkP: '#f1ede2', bkPD: '#cfc8b6', gilt: '#d9c27a', ribbon: '#c0392b',
@@ -19,16 +19,17 @@ const PAL = Object.fromEntries(Object.entries({
   wire: '#3a3530', wireL: '#9a9da9', plug: '#17181c', led: '#f0a030',
 }).map(([k, v]) => [k, hex(v)]))
 
-// The stickers on his lid, in dots: small flat marks, six or seven dots across at most, in their own colours a little
-// muted, each its own shape, stuck here and there with bare lid between them. Each is a little picture, the colours
-// its letters stand for, and where on the back of the lid its top left dot is.
+// The stickers on his lid, in dots. Each is a small piece of backing, round or square, six to eight dots across, in
+// white, black or a colour, with a simple mark on it; that backing is what makes it a sticker and not paint. They're
+// stuck here and there, two of them overlapping, with bare lid between. Each is a little picture, the colours its
+// letters stand for, and where on the back of the lid its top left dot is.
 const STICKERS = [
-  { at: [5, 5], art: ['BBBBBBB', 'BWWWBWW', 'BBWBBWB', 'BBWBBBW', 'BBWBWWB', 'BBBBBBB'], ink: { B: '#3a74b8', W: '#eef1f5' } }, // typescript: TS on a blue tile
-  { at: [19, 4], art: ['.C.C.', 'C...C', '..C..', 'C...C', '.C.C.'], ink: { C: '#1f9cc0' } }, // react: an atom, a middle and four dots round it
-  { at: [31, 6], art: ['.KKKK.', 'KWKKWK', 'KWWKWK', 'KWKWWK', 'KWKKWK', '.KKKK.'], ink: { K: '#1c1d21', W: '#eef1f5' } }, // next.js: N on a black disc
-  { at: [8, 17], art: ['..TT..', '.TTTT.', '...TTT', 'TT....', 'TTTT..', '.TT...'], ink: { T: '#2aa7c4' } }, // tailwind: two waves
-  { at: [22, 15], art: ['..G', '.GG', 'GGG', 'GG.', 'G..'], ink: { G: '#35b57c' } }, // supabase: a bolt
-  { at: [35, 17], art: ['..K..', '.K.K.', '.K.K.', 'K...K', 'K...K'], ink: { K: '#1c1d21' } }, // expo
+  { at: [4, 4], art: ['BBBBBBB', 'BWWWBWW', 'BBWBBWB', 'BBWBBBW', 'BBWBWWB', 'BBBBBBB'], ink: { B: '#3a74b8', W: '#f2f4f7' } }, // typescript: TS on a blue square
+  { at: [17, 3], art: ['.NNNNN.', 'NNCNCNN', 'NCNNNCN', 'NNNCNNN', 'NCNNNCN', 'NNCNCNN', '.NNNNN.'], ink: { N: '#23303f', C: '#59c8e8' } }, // react: an atom on a dark round one
+  { at: [31, 6], art: ['.KKKK.', 'KWKKWK', 'KWWKWK', 'KWKWWK', 'KWKKWK', '.KKKK.'], ink: { K: '#1c1d21', W: '#f2f4f7' } }, // next.js: N on a black disc
+  { at: [6, 16], art: ['.WWWWWW.', 'WWWTTWWW', 'WWTTTTWW', 'WWWWTTTW', 'WTTWWWWW', 'WTTTTWWW', '.WTTWWW.'], ink: { W: '#f2f4f7', T: '#2aa7c4' } }, // tailwind: two waves on a white one
+  { at: [21, 14], art: ['.DDD.', 'DDDGD', 'DDGGD', 'DGGGD', 'DGGDD', 'DGDDD', '.DDD.'], ink: { D: '#22262b', G: '#3fcf8e' } }, // supabase: a bolt on a dark one
+  { at: [29, 16], art: ['.WWWWW.', 'WWWKWWW', 'WWKWKWW', 'WWKWKWW', 'WKWWWKW', 'WKWWWKW', '.WWWWW.'], ink: { W: '#f2f4f7', K: '#1c1d21' } }, // expo, on a white round one, overlapping the next.js one
 ]
 
 const inside = (v, lo, hi) => v >= lo && v <= hi
@@ -65,55 +66,53 @@ function draw(theme, t, final) {
   // at night these are what they look like unlit: the dark ones darker than the wood, the pale one a dull grey.
   const lead = P.wire, cord = night ? P.cord.map((v) => v * 0.62) : P.cord
 
-  // The window behind him, over his shoulder on our right, running off the edge of the picture. It's where the
-  // daylight comes from. A dark casing two dots thick with a paler upright and cross bar; a blind rolled up at the top
-  // with its cord hanging; a sill with some thickness, a plant on it, and its shadow on the wall. Through the glass,
-  // the same sky as the top of the page (sun and drifting clouds by day, moon and a few stars by night) over a line of
-  // flat rooftops with an aerial, where a few windows are lit at night; and now and then a plane goes over.
+  // The window, in the wall behind him, up to our right. It's set back into the wall: you see the thickness of the
+  // wall round it, in shade along the top and down the left and lit along the bottom and down the right, then a thin
+  // frame with an upright and a cross bar, then the glass. Under it a sill stands out from the wall, with a plant on
+  // it and its shadow below. A blind is rolled up at the top with its cord hanging. Through the glass, the same sky as
+  // the top of the page (sun and drifting clouds by day, moon and a few stars by night) over a line of flat rooftops
+  // with an aerial, where a few windows are lit at night; and now and then a plane goes over.
   part = 5
-  const WX = 135, WY = 2, WH = 40, GW = SW - WX - 2, GH = WH - 4 // its left column and top row, its height; how wide and tall the glass is
-  const ROOF = [3, 3, 5, 5, 5, 4, 4, 6, 6, 6, 6, 3, 3, 3, 5, 5, 4, 4, 4, 4, 6, 6, 5, 5, 5, 3, 3, 3, 4, 4, 6, 6, 6, 5, 5, 5, 5, 3, 3, 4, 4, 4, 5] // how tall the rooftops are, column by column
-  const plane = -4 + (t % 40) * 6 // where the plane is: it crosses in eight seconds, every forty
-  for (let y = 0; y < WH; y++) for (let x = 0; x < SW - WX; x++) {
-    const gx = x - 2, gy = y - 2
-    if (x < 2 || y < 2 || y >= WH - 2) { put(WX + x, WY + y, P.casing); continue }
-    if (gx === 21 || gy === 18) { put(WX + x, WY + y, P.sash); continue }
+  const WX = 137, WY = 5, WW = 36, WH = 29, GW = WW - 6, GH = WH - 5 // its left column and top row; how wide and tall the opening in the wall is; and the glass
+  const ROOF = [3, 3, 5, 5, 5, 4, 4, 6, 6, 6, 3, 3, 3, 5, 5, 4, 4, 4, 6, 6, 5, 5, 3, 3, 4, 4, 5, 5, 5, 3] // how tall the rooftops are, column by column
+  const plane = -4 + (t % 40) * 5 // where the plane is: it crosses in a few seconds, every forty
+  const shadeOf = (c, k) => c.map((v) => v * k)
+  for (let y = 0; y < WH; y++) for (let x = 0; x < WW; x++) {
+    const gx = x - 3, gy = y - 3
+    if (x < 2 || y < 2) { put(WX + x, WY + y, night ? [14, 16, 24] : shadeOf(WALL, 0.74)); continue } // the wall's thickness, in shade
+    if (x >= WW - 1 || y >= WH - 1) { put(WX + x, WY + y, night ? [30, 33, 46] : [246, 244, 238]); continue } // and lit
+    if (x === 2 || y === 2 || x === WW - 2 || y === WH - 2 || gx === 14 || gy === 11) { put(WX + x, WY + y, P.sash); continue } // the frame and its bars
     let c = night ? mixc([11, 18, 48], [22, 30, 56], gy / GH) : mixc(mixc([126, 195, 240], [221, 240, 252], gy / GH), [205, 208, 212], 0.28)
-    const d = Math.hypot(gx - 10, gy - 10)
-    if (d < 4.3) c = night ? (gx - 10 + (gy - 10) * 0.4 > 1.6 ? [140, 148, 168] : [176, 180, 190]) : [255, 246, 207] // the moon, dimmer down one side, or the sun
-    else if (!night && d < 6.5) c = mixc(c, [255, 240, 180], 0.45)
-    else if (night && hash(gx * 3, gy * 5) > 0.976) c = mixc(c, [205, 215, 255], hash(gx, gy) > 0.5 ? 0.75 : 0.35 + 0.2 * Math.sin(t * 1.7 + gx)) // stars, some brighter
-    if (!night) for (const [at, row, wide, speed] of [[6, 25, 6, 0.5], [30, 28, 5, 0.35], [38, 9, 4.5, 0.42]]) {
-      const cx = ((at + t * speed) % (GW + 20)) - 10
-      if (ell(gx, gy, cx, row, wide, 1.8) || ell(gx, gy, cx + 2, row - 1.5, wide * 0.55, 1.6)) c = [255, 255, 255]
+    const d = Math.hypot(gx - 7, gy - 7)
+    if (d < 3.3) c = night ? (gx - 7 + (gy - 7) * 0.4 > 1.2 ? [140, 148, 168] : [176, 180, 190]) : [255, 246, 207] // the moon, dimmer down one side, or the sun
+    else if (!night && d < 5) c = mixc(c, [255, 240, 180], 0.45)
+    else if (night && hash(gx * 3, gy * 5) > 0.972) c = mixc(c, [205, 215, 255], hash(gx, gy) > 0.5 ? 0.75 : 0.35 + 0.2 * Math.sin(t * 1.7 + gx)) // stars, some brighter
+    if (!night) for (const [at, row, wide, speed] of [[4, 15, 4.5, 0.4], [22, 17, 4, 0.28], [26, 6, 3.5, 0.34]]) {
+      const cx = ((at + t * speed) % (GW + 16)) - 8
+      if (ell(gx, gy, cx, row, wide, 1.5) || ell(gx, gy, cx + 1.5, row - 1.2, wide * 0.55, 1.3)) c = [255, 255, 255]
     }
-    if (gy === 7 && gx >= plane && gx <= plane + 2) c = night ? [190, 196, 214] : [246, 247, 250] // the plane
-    if (gy === 6 && gx === Math.floor(plane)) c = night ? [190, 196, 214] : [246, 247, 250] // and its tail
+    if (gy === 5 && gx >= plane && gx <= plane + 2) c = night ? [190, 196, 214] : [246, 247, 250] // the plane
+    if (gy === 4 && gx === Math.floor(plane)) c = night ? [190, 196, 214] : [246, 247, 250] // and its tail
     if (gy >= GH - ROOF[gx]) {
       c = night ? [9, 13, 30] : [158, 180, 199] // the rooftops: hazy by day, darker than the sky at night
-      const lit = [[4, 2, 0], [13, 3, 1], [22, 4, 0], [33, 2, 2], [39, 3, 0]].find(([wx, up]) => wx === gx && gy === GH - up)
+      const lit = [[3, 2, 0], [9, 3, 1], [16, 4, 0], [23, 2, 2], [27, 3, 0]].find(([wx, up]) => wx === gx && gy === GH - up)
       if (night && lit && !(lit[2] && Math.floor(t / (5 + lit[2] * 3)) % 2)) c = [236, 186, 96] // windows lit over there; two of them go on and off
     }
-    if (gx === 31 && gy >= GH - ROOF[31] - 5 && gy < GH - ROOF[31]) c = night ? [9, 13, 30] : [138, 160, 180] // an aerial
-    if (gx < 21 && gy > 4 && gy < 18 && [15, 16, 21].includes(gx + gy)) c = mixc(c, [255, 255, 255], night ? 0.1 : 0.32) // light on the glass
-    if (gy === 4 || gx === 0) c = c.map((v) => v * 0.78) // the depth of the frame, in shade
-    if (gy < 4) c = gy === 3 ? P.blindD : P.blind // the blind, rolled up
+    if (gx === 20 && gy >= GH - ROOF[20] - 4 && gy < GH - ROOF[20]) c = night ? [9, 13, 30] : [138, 160, 180] // an aerial
+    if (gx < 14 && gy > 3 && gy < 11 && [10, 11, 15].includes(gx + gy)) c = mixc(c, [255, 255, 255], night ? 0.1 : 0.32) // light on the glass
+    if (gy === 3 || gx === 0) c = shadeOf(c, 0.8) // the frame's shadow on the glass
+    if (gy < 3) c = gy === 2 ? P.blindD : P.blind // the blind, rolled up
     put(WX + x, WY + y, c)
   }
-  for (let y = 6; y <= 13; y++) put(WX + 40, WY + y, y === 13 ? P.blindD : P.blind) // its cord
-  rect(WX - 3, WY + WH, SW - 1, WY + WH + 2, P.sillT); rect(WX - 3, WY + WH + 3, SW - 1, WY + WH + 3, P.sill) // the sill: its top, and its front edge
-  for (let x = WX - 2; x < SW; x++) night ? put(x, WY + WH + 4, [0, 0, 0], 40) : put(x, WY + WH + 4, WALL.map((v) => v * 0.86)) // and its shadow on the wall
+  for (let y = 6; y <= 11; y++) put(WX + 29, WY + y, y === 11 ? P.blindD : P.blind) // its cord
+  rect(WX - 2, WY + WH, WX + WW + 1, WY + WH + 1, P.sillT); rect(WX - 2, WY + WH + 2, WX + WW + 1, WY + WH + 2, P.sill) // the sill: its top, and its front edge
+  for (let x = WX - 1; x <= WX + WW + 1; x++) for (let k = 3; k <= 4; k++) put(x - (k - 3), WY + WH + k, night ? [5, 6, 9] : shadeOf(WALL, k === 3 ? 0.82 : 0.9)) // and its shadow on the wall, down and to our left
   // the plant on the sill, dark against the light
-  rect(WX + 5, WY + WH - 2, WX + 7, WY + WH - 1, P.potD)
-  ;[[-2, -3], [-1, -5], [0, -6], [1, -4], [2, -5], [3, -3], [0, -3], [1, -2], [-1, -2]].forEach(([dx, dy]) => { for (let y = dy; y < -2 || y === dy; y++) put(WX + 6 + dx, WY + WH + y, P.leafD) })
-
+  rect(WX + 6, WY + WH - 2, WX + 8, WY + WH - 1, P.potD)
+  ;[[-2, -3], [-1, -5], [0, -6], [1, -4], [2, -5], [3, -3], [0, -3], [1, -2], [-1, -2]].forEach(([dx, dy]) => { for (let y = dy; y < -2 || y === dy; y++) put(WX + 7 + dx, WY + WH + y, P.leafD) })
   part = 0
 
-  // him  part = 0
-
-  // him  part = 0
-
-  // him
+  // him, flipped left to right so his lit side faces the window
   const him = figure(theme, t, { deep: final && !night })
   for (let y = 0; y < 72; y++) for (let x = 0; x < FW; x++) if (him[y * FW + FW - 1 - x]) { g[(y + FY) * SW + x + FX] = him[y * FW + FW - 1 - x]; what[(y + FY) * SW + x + FX] = 1 } // flipped left to right, so his lit side faces the window
   // the window's light catches the edge of him that faces it: warm by day, cold and faint at night
@@ -132,6 +131,15 @@ function draw(theme, t, final) {
     put(x, DESK_LIP, P.lip)
     for (let y = DESK_LIP + 1; y < SH; y++) put(x, y, P.front, y < SH - 7 ? 255 : 255 - (y - (SH - 8)) * 30)
   }
+
+  part = 8
+  // Books, at the left end, at the back of the desk against the wall: a row of them standing with their spines
+  // towards us, the first upright and each one after leaning further over onto the last, like dominoes going down.
+  // Each is three or four dots thick, a different colour, with a paler band near its top and a lighter left edge.
+  ;[[1, 15, 4, P.bk1, 0], [5, 14, 3, P.bk2, 0], [8, 15, 4, P.bk4, 0.12], [13, 14, 3, P.bk5, 0.3], [18, 15, 4, P.bk6, 0.5], [25, 13, 3, P.bk1, 0.75]].forEach(([x, h, w, c, lean]) => {
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(x + i - Math.round(k * lean), DESK_FAR + 1 - k, k === h - 3 || k === h - 4 ? P.bkP : i === 0 ? mixc(c, [255, 255, 255], 0.3) : i === w - 1 ? mixc(c, [0, 0, 0], 0.3) : c)
+  })
+  part = 2; rect(0, DESK_FAR + 2, 27, DESK_FAR + 2, P.woodS)
 
   // The monitor, to our left, a little nearer us than he is, turned in towards him, so we see its back at an angle
   // and from a little above. It's 56 dots by 32, bigger than the laptop's lid. Being turned, its far end sits higher
@@ -197,29 +205,17 @@ function draw(theme, t, final) {
   }
   for (const { at, art, ink } of STICKERS) {
     const on = (i, j) => art[j]?.[i] && art[j][i] !== '.'
-    // dimmer at night, but the brightest things on the lid: they're what the picture is about. The black ones turn
-    // pale at night, or they'd vanish into the lid.
-    const tone = (h, black) => (night ? (black ? [150, 154, 166] : dim(hex(h)).map((v) => Math.min(255, v * 1.5))) : hex(h))
-    for (let j = 0; j < art.length; j++) for (let i = 0; i < art[0].length; i++) if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, night && ink.K && art[j][i] === 'W' ? [44, 46, 54] : tone(ink[art[j][i]], 'K' === art[j][i])) // on a black sticker turned pale, its letter turns dark
+    // dimmer at night, but the brightest things on the lid: they're what the picture is about
+    const tone = (h) => (night ? dim(hex(h)).map((v) => Math.min(255, v * 1.45)) : hex(h))
+    for (let j = 0; j <= art.length; j++) for (let i = 0; i < art[0].length; i++) {
+      if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, tone(ink[art[j][i]]))
+      else if (on(i, j - 1) && !night) put(LX + at[0] + i, LY + at[1] + j, P.lidD) // its shadow on the lid, under its bottom edge
+    }
   }
+
   // Things on the desk. They're part 8. Each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0, x1, y) => { part = 2; rect(x0, y, x1, y, P.woodS); part = 8 }
-  // Books, at the left end, under the monitor's far end: four lying flat in a pile, seen from the side, each a slab
-  // four rows thick with its spine towards us, lighter along its top and darker along its bottom so you can tell one
-  // from the next, pages showing pale at its right end. They aren't squared up: each sits a dot or two off the one
-  // under it. A fifth has slid off and lies flat in front, askew.
-  const B = DESK_FAR - 5
-  ;[[4, 22, P.bk1, 9], [5, 20, P.bk2, 0], [3, 21, P.bk4, 12], [6, 18, P.bk6, 0]].forEach(([x, w, c, title], n) => {
-    const y = B + 12 - n * 4 // the bottom book first
-    rect(x, y, x + w - 1, y + 3, c); rect(x, y, x + w - 1, y, mixc(c, [255, 255, 255], 0.32)); rect(x, y + 3, x + w - 1, y + 3, mixc(c, [0, 0, 0], 0.35))
-    rect(x + w - 2, y + 1, x + w - 1, y + 2, P.bkP) // its pages
-    if (title) rect(x + 3, y + 1, x + 3 + title, y + 2, n ? P.bkP : P.gilt) // a title on its spine
-    rect(x + 1, y, x + 1, y + 3, mixc(c, [255, 255, 255], 0.32)) // and a band
-  })
-  shadow(3, 25, B + 16)
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 15; c++) put(12 + c + r, B + 18 + r, r === 3 ? P.bkP : c === 0 ? mixc(P.bk5, [0, 0, 0], 0.3) : r === 0 ? mixc(P.bk5, [255, 255, 255], 0.3) : inside(c, 4, 10) && r === 1 ? P.bkP : P.bk5)
-  shadow(13, 29, B + 22)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
@@ -278,10 +274,10 @@ function scene(theme, t) {
   const { g, what, mx, lidTop, monEdge, monMid, monX, lamp, shade } = draw(theme, t, true)
   if (theme !== 'night') {
     // By day the light is the window, behind him on our right, so things on the desk throw short shadows towards us
-    // and to our left: two rows of darker wood.
+    // and to our left: three rows of darker wood, fading.
     const stands = (x, y) => x < SW && [3, 4, 8].includes(what[y * SW + x])
     for (let y = DESK_FAR + 1; y <= DESK_NEAR; y++) for (let x = 0; x < SW; x++) {
-      const d = g[y * SW + x], k = what[y * SW + x] !== 2 ? 1 : stands(x + 1, y - 1) ? 0.84 : stands(x + 2, y - 2) ? 0.91 : 1
+      const d = g[y * SW + x], k = what[y * SW + x] !== 2 ? 1 : stands(x + 1, y - 1) ? 0.72 : stands(x + 2, y - 2) ? 0.8 : stands(x + 3, y - 3) ? 0.88 : 1
       if (k < 1) for (let c = 0; c < 3; c++) d[c] *= k
     }
     return g
