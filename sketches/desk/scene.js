@@ -1,12 +1,15 @@
-// The desk scene, 180 dots by 104: him (figure.js), his laptop in front of him with its lid's back to us, and a
+// The desk scene, 180 dots by 110: him (figure.js), his laptop in front of him with its lid's back to us, and a
 // monitor to one side, turned in towards him so we see its back at an angle. `scene(theme, t)` returns the grid as
-// RGBA, row by row. Everything is lit from the upper right, where the window is.
-const SW = 180, SH = 104
+// RGBA, row by row. By day everything is lit from the upper right, where the window is. At night the light is his
+// screens, and it's cast: you see it only where it lands.
+const SW = 180, SH = 110
 const FX = 62, FY = 6 // where his sheet sits in the scene: his middle is column 106
-const DESK = 78 // the row where the far edge of the desk is; he's behind it, everything else is on it
+const DESK_FAR = 76 // the far edge of the desk's top, by him: he's behind it, everything else is on it
+const DESK_NEAR = 96 // the last row of the top, nearest us
+const DESK_LIP = 97 // the lip along the front edge; the front of the desk is every row below it
 
 const PAL = Object.fromEntries(Object.entries({
-  wood: '#8f7358', woodL: '#c4a686', woodS: '#63503f', lip: '#b39475', front: '#5f4b3b', cord: '#e4e5e9', sash: '#5e6169', sill: '#8a8d96',
+  wood: '#a08263', woodF: '#b3936f', woodN: '#8d7157', woodL: '#d6b996', woodS: '#6b5644', lip: '#c8aa88', front: '#5f4b3b', cord: '#e4e5e9', sash: '#5e6169', sill: '#8a8d96',
   shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
   lid: '#bfc2ca', lidL: '#e9ebef', lidD: '#8d919b', hinge: '#50535c', base: '#9a9ea8', baseD: '#4a4d56',
@@ -26,20 +29,33 @@ const STICKERS = [
 
 const inside = (v, lo, hi) => v >= lo && v <= hi
 
-function scene(theme, t) {
+// Everything in the scene as it would be drawn in that theme with no light cast on it. Returns the grid, what each dot
+// is part of, and where the screens are.
+function draw(theme, t) {
   const night = theme === 'night'
   const P = night ? Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, k === 'led' ? v : dim(v)])) : PAL
-  const g = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop
+  const g = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop, 5 the window, 7 a lead
   let part = 0
   const put = (x, y, c, a = 255) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < SW && y >= 0 && y < SH && c) { g[y * SW + x] = [c[0], c[1], c[2], a]; what[y * SW + x] = part } }
   const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c) }
-  // a cable: a run of dots through these points, curving between them
+  // A cable: a run of dots, one dot thick, through every one of these points, curving smoothly from each to the next.
+  // Where the curve would turn a square corner the corner dot is left out, so the run never thickens. Each dot is as
+  // faint as the dot it lies on, so a lead fades out with the front of the desk at the bottom of the picture.
   const cable = (pts, c) => {
-    for (let i = 0; i + 2 < pts.length; i += 2) for (let k = 0; k <= 60; k++) {
-      const u = k / 60, [a, b, d] = [pts[i], pts[i + 1], pts[i + 2]]
-      put((1 - u) ** 2 * a[0] + 2 * (1 - u) * u * b[0] + u * u * d[0], (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * b[1] + u * u * d[1], c)
+    const p = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))], dots = []
+    for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k <= 200; k++) { // ponytail: 200 steps a stretch, enough while no two points are more than 100 dots apart
+      const u = k / 200, [a, b, d, e] = [p(i - 1), p(i), p(i + 1), p(i + 2)]
+      const at = [0, 1].map((j) => Math.round(0.5 * (2 * b[j] + (d[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * u * u + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * u ** 3)))
+      const last = dots[dots.length - 1], prev = dots[dots.length - 2]
+      if (last && last[0] === at[0] && last[1] === at[1]) continue
+      if (prev && Math.abs(prev[0] - at[0]) <= 1 && Math.abs(prev[1] - at[1]) <= 1) dots.pop()
+      dots.push(at)
     }
+    for (const [x, y] of dots) put(x, y, c, g[y * SW + x]?.[3] ?? 255)
   }
+  // The leads' colours. The two from the monitor are dark; the laptop's charger is the pale one. Neither is a light, so
+  // at night these are what they look like unlit: the dark ones darker than the wood, the pale one a dull grey.
+  const lead = P.wire, cord = night ? P.cord.map((v) => v * 0.62) : P.cord
 
   // The window behind him, over his shoulder on our right, big and running off the edge of the picture. It's where
   // the light comes from, and it looks out on the same sky as the top of the page: blue with a sun and clouds
@@ -67,27 +83,26 @@ function scene(theme, t) {
   for (let y = 0; y < 72; y++) for (let x = 0; x < FW; x++) if (him[y * FW + FW - 1 - x]) { g[(y + FY) * SW + x + FX] = him[y * FW + FW - 1 - x]; what[(y + FY) * SW + x + FX] = 1 } // flipped left to right, so his lit side faces the window
   part = 2
 
-  // The desk, wood, in three plain planes: its top, with light along the far edge; a lighter lip along the front; and
-  // its front, darker, a slab that runs on down and fades out at the bottom of the picture.
+  // The desk, wood. Its top is a plane we look down on, in three flat tones that darken towards us, each band deeper
+  // than the one behind it, with light along the far edge. Then a lighter lip along the front edge, and under that
+  // its front, the darkest, a slab that runs on down and fades out at the bottom of the picture.
   for (let x = 0; x < SW; x++) {
-    put(x, DESK, P.woodL)
-    for (let y = DESK + 1; y <= 90; y++) put(x, y, P.wood)
-    put(x, 91, P.lip)
-    for (let y = 92; y < SH; y++) put(x, y, P.front, y < 97 ? 255 : 255 - (y - 96) * 30)
+    put(x, DESK_FAR, P.woodL)
+    for (let y = DESK_FAR + 1; y <= DESK_NEAR; y++) put(x, y, y <= DESK_FAR + 5 ? P.woodF : y <= DESK_FAR + 13 ? P.wood : P.woodN)
+    put(x, DESK_LIP, P.lip)
+    for (let y = DESK_LIP + 1; y < SH; y++) put(x, y, P.front, y < SH - 7 ? 255 : 255 - (y - (SH - 8)) * 30)
   }
 
   // The monitor, to our left, turned in towards him, seen from behind and a little above. It's drawn straight onto
   // the grid: its back is a slanted box, 41 dots by 31, whose far end sits higher than its near end by one dot every
   // five, so its edges step evenly. You see its back, its top, and the edge nearest him.
   part = 3
-  const MX = 30, MW = 41, MH = 31, MY = 40 // its far column; how wide and tall its back is; the row its top is on at the near end
+  const MX = 30, MW = 41, MH = 31, MY = 46 // its far column; how wide and tall its back is; the row its top is on at the near end
+  const MFOOT = MY + 43 // the desk row the near edge of its foot is on: it stands a little nearer us than the laptop does
   const topAt = (x) => MY - Math.round((MX + MW - 1 - x) / 5)
-  const lead = night ? [112, 116, 134] : P.wire
-  // its foot on the desk, a shadow under it, and the neck up to the mount
-  for (let k = 0; k < 3; k++) rect(MX + 12 - k, 81 + k, MX + 31 - k, 81 + k, k === 0 ? P.shellL : P.shell)
-  rect(MX + 9, 84, MX + 29, 84, P.woodS)
-  // its power lead: out of the bay, down and away over the back of the desk
-  cable([[MX + 31, topAt(MX + 31) + 22], [MX + 32, 70], [MX + 33, DESK]], lead)
+  // its foot on the desk, a slab, and its shadow
+  for (let k = 0; k < 3; k++) rect(MX + 12 - k, MFOOT - 2 + k, MX + 31 - k, MFOOT - 2 + k, k === 0 ? P.shellL : P.shell)
+  part = 2; rect(MX + 9, MFOOT + 1, MX + 29, MFOOT + 1, P.woodS); part = 3
   for (let x = MX; x < MX + MW; x++) for (let v = -2; v < MH; v++) {
     const s = x - MX, y = topAt(x) + v
     if (v < 0) { put(x - v, y, P.shellL); continue } // its top, lit
@@ -104,16 +119,13 @@ function scene(theme, t) {
     put(x, y, c)
   }
   for (let v = 0; v < MH; v++) for (let k = 1; k <= 2; k++) put(MX + MW - 1 + k, MY + v - k, k === 1 ? P.shellL : P.shell) // the edge nearest him, lit
-  for (let y = topAt(MX + 20) + 21; y <= 81; y++) for (let x = MX + 18; x <= MX + 21; x++) put(x, y, x === MX + 21 ? P.shellL : x === MX + 18 ? P.neckD : P.neck)
-  // the video lead: out of the bay, down behind the foot, then in a slack curve across the desk to the laptop
-  cable([[MX + 26, topAt(MX + 26) + 22], [MX + 26, 70], [MX + 27, 80], [MX + 28, 89], [MX + 36, 89], [72, 90], [79, 86]], lead)
-
+  for (let y = topAt(MX + 20) + 21; y <= MFOOT - 2; y++) for (let x = MX + 18; x <= MX + 21; x++) put(x, y, x === MX + 21 ? P.shellL : x === MX + 18 ? P.neckD : P.neck)
   // The laptop, in front of him, from behind: a lid 47 dots by 30 with its top corners rounded, leaning back, lit
   // along its top and right edges; a dark hinge along the bottom of it; and under that the back of the base, a
   // slab two dots wider than the lid each side, with vents along it and a foot at each end. At night the lid is a
-  // dark shape against him, with his screen's light showing round its edges.
+  // dark shape against him: we're on its unlit side.
   const LX = 83, LY = 55, LW = 47, LH = 30
-  const dusk = (c) => (night ? c.map((v) => v * 0.62) : c)
+  const dusk = (c) => (night ? c.map((v) => v * 0.5) : c) // at night we're looking at its unlit side
   part = 2
   rect(LX - 1, LY + LH + 3, LX + LW + 2, LY + LH + 3, P.woodS) // its shadow, where it sits on the desk
   part = 4
@@ -124,7 +136,7 @@ function scene(theme, t) {
     if (y <= 1 || x === LW - 1 || in1 + y === 2) c = P.lidL
     if (x === 0 || y === LH - 1) c = P.lidD
     if (y >= LH - 2 && inside(x, 5, LW - 6)) c = P.hinge
-    put(LX + x, LY + y, night && (y === 0 || in1 === 0 || in1 + y === 2) ? mixc(dusk(c), GLOW, 0.55) : dusk(c))
+    put(LX + x, LY + y, dusk(c))
   }
   for (let x = -2; x <= LW + 1; x++) {
     put(LX + x, LY + LH, dusk(P.lidL)) // the top of the base
@@ -133,35 +145,59 @@ function scene(theme, t) {
   }
   for (const { at, art, ink } of STICKERS) {
     const on = (i, j) => art[j]?.[i] && art[j][i] !== '.'
-    const tone = (h) => (night ? dim(hex(h)).map((v) => Math.min(255, v * 1.55)) : hex(h))
+    const tone = (h) => (night ? dim(hex(h)).map((v) => v * 1.05) : hex(h)) // dark at night like the lid they're on, but still told apart
     for (let j = -1; j <= art.length; j++) for (let i = -1; i <= art[0].length; i++) {
       if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, tone(ink[art[j][i]]))
       else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) put(LX + at[0] + i, LY + at[1] + j, tone('#f6f6f4'))
     }
   }
-  // plugged into it: the monitor's lead on the left, and its charger on the right, with a light on the plug. The
-  // charger's lead comes forward across the desk, over the front edge and hangs down the front.
+  // The leads, drawn last because each lies in front of what it crosses. Two come out of the plugs in the monitor's
+  // bay, slant across its back to its neck, and run down the neck as one bundle, in the column beside it, onto the
+  // foot. There they part. The power lead bears off to our left, over the near edge and down the front of the desk,
+  // towards a socket. The video lead goes the other way, lying slack on the desk round to a plug in the side of the
+  // laptop. The laptop's charger, the pale one, with a light on its plug, droops to the desk from its other side,
+  // and goes over the near edge and down the front the same way.
+  const NECK = MX + 22 // the column the bundle runs down, against the neck
+  const CX = LX + LW + 2, CY = LY + LH // the charger's plug: its column and its top row
   rect(LX - 4, LY + LH, LX - 3, LY + LH + 1, P.plug)
-  rect(LX + LW + 2, LY + LH, LX + LW + 3, LY + LH + 1, P.plug); put(LX + LW + 2, LY + LH, P.led)
-  cable([[LX + LW + 4, LY + LH + 1], [139, 87], [141, 89], [143, 91], [143, 94], [142, 99], [144, SH]], P.cord)
+  rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
+  part = 7
+  cable([[MX + 31, topAt(MX + 31) + 22], [MX + 29, topAt(MX + 29) + 25], [NECK + 1, topAt(NECK) + MH - 1], [NECK, topAt(NECK) + MH + 2], [NECK, MFOOT - 2], [NECK - 1, DESK_NEAR - 3], [NECK - 3, DESK_NEAR], [NECK - 4, DESK_LIP + 2], [NECK - 5, DESK_LIP + 6], [NECK - 9, SH - 1]], lead)
+  cable([[MX + 26, topAt(MX + 26) + 22], [MX + 25, topAt(MX + 25) + 25], [NECK, topAt(NECK) + MH], [NECK, MFOOT - 2], [NECK + 2, MFOOT + 2], [NECK + 9, MFOOT + 4], [LX - 12, MFOOT + 3], [LX - 7, LY + LH + 3], [LX - 5, LY + LH + 1]], lead)
+  cable([[CX + 2, CY + 1], [CX + 5, CY + 3], [CX + 7, DESK_NEAR - 5], [CX + 5, DESK_NEAR - 2], [CX + 2, DESK_NEAR], [CX + 1, DESK_LIP + 3], [CX - 1, DESK_LIP + 8], [CX - 5, SH - 1]], cord)
 
-  // The light. `lit` warms or cools a dot towards a colour by some amount.
-  const lit = (x, y, c, k) => { const d = g[y * SW + x]; if (d) for (let i = 0; i < 3; i++) d[i] += (c[i] - d[i]) * k }
-  const bell = (v, mid, wide) => Math.exp(-(((v - mid) / wide) ** 2))
-  const mx = LX + LW / 2 // the middle of the laptop
-  if (night) {
-    // At night his screens are the light. The laptop's is strongest on his chest and up under his hood, falling off
-    // towards his shoulders; the monitor's comes from our left onto his near arm and side. Between them they throw a
-    // soft glow up the wall behind him and light the far edge of the desk.
-    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
-      const i = y * SW + x
-      if (what[i] === 1) lit(x, y, GLOW, Math.min(0.5, 0.42 * bell(x, mx, 22) * bell(y, LY, 22) + 0.3 * bell(x, 80, 12) * bell(y, 54, 20)))
-      else if (what[i] === 2 && y <= 90) lit(x, y, GLOW, 0.34 * bell(x, mx - 8, 40) * bell(y, DESK, 4))
-      else if (!g[i] && y < DESK) { const a = 50 * bell(x, mx - 6, 46) * bell(y, 44, 30); if (a > 3) g[i] = [...GLOW, a] }
+  return { g, what, mx: LX + LW / 2, lidTop: LY, monEdge: MX + MW + 2, monMid: MY + MH / 2 }
+}
+
+// The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
+// never see a screen: they face him. So there's no glow in the air and nothing round the screens' edges; the light
+// shows only where it lands. Each dot that's lit is taken from its night colour towards its day colour (seen in cool
+// screen light) by how much light reaches it.
+//  - Him: the laptop's screen is tilted up at him, so it's strongest on his face and chest and falls away over his
+//    shoulders and down his arms; the top of his hood gets little. The monitor adds some from our left.
+//  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
+//  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
+//  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
+function scene(theme, t) {
+  const { g, what, mx, lidTop, monEdge, monMid } = draw(theme, t)
+  if (theme !== 'night') return g
+  const day = draw('day', t).g, COOL = [0.82, 0.89, 1] // the colour of the screens' light
+  const fall = (x, y, sx, sy, r) => 1 / (1 + ((x - sx) ** 2 + (y - sy) ** 2) / (r * r))
+  const him = (x, y) => x >= 0 && x < SW && y >= 0 && y < SH && what[y * SW + x] === 1
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const i = y * SW + x, w = what[i]
+    let k = 0
+    if ((w === 2 || w === 3) && g[i]) for (let c = 0; c < 3; c++) g[i][c] *= w === 2 ? 0.5 : 0.7 // the room is dark: the desk and the monitor's back start darker than the drawing has them
+    if (w === 1) k = Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.55 * fall(x, y, monEdge + 6, monMid, 18) : 0))
+    else if ((w === 2 || w === 7) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.4 * Math.exp(-(((x - monEdge - 10) / 13) ** 2) - ((y - DESK_FAR - 3) / 6) ** 2)) * (w === 7 ? 0.5 : 1)
+    else if (!g[i] && y < DESK_FAR) {
+      // the wall: lit, except where he stands between it and the screens
+      const shade = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
+      const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * shade)
+      if (a > 3) g[i] = [150, 178, 255, a]
+      continue
     }
-    for (let x = LX + 1; x < LX + LW - 1; x++) for (let k = 1; k <= 2; k++) lit(x, LY - k, GLOW, 0.3 / k) // spilling over the top of the lid
-    for (let v = 0; v < MH; v++) for (let k = 3; k <= 4; k++) if (!g[(MY + v - 2) * SW + MX + MW - 1 + k]) g[(MY + v - 2) * SW + MX + MW - 1 + k] = [...GLOW, k === 3 ? 150 : 60] // and past the monitor's near edge
-    for (let x = 0; x < SW; x++) lit(x, 91, GLOW, 0.3 * bell(x, mx, 26)) // and a little on the lip of the desk in front of the laptop
+    if (k > 0.01 && g[i] && day[i]) for (let c = 0; c < 3; c++) g[i][c] += (day[i][c] * COOL[c] - g[i][c]) * k
   }
   return g
 }
