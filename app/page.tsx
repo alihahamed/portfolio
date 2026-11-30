@@ -3,6 +3,7 @@ import Intro from '@/components/site/Intro'
 import Now from '@/components/site/Now'
 import Work from '@/components/site/Work'
 import Activity from '@/components/site/Activity'
+import Desk from '@/components/site/Desk'
 import SignOff from '@/components/site/SignOff'
 import Dock from '@/components/site/Dock'
 import { FallenCat } from '@/components/site/Cat'
@@ -29,6 +30,7 @@ export default function Home() {
         <Work />
         <Activity />
         <SignOff />
+        <Desk />
         <span aria-hidden="true" className={`${DOTS} inset-x-0 bottom-0 h-3 border-t sm:h-8`} />
         <span aria-hidden="true" className={`${NODE} left-[9px] sm:left-[29px]`} />
         <span aria-hidden="true" className={`${NODE} right-[9px] sm:right-[29px]`} />
