@@ -15,7 +15,7 @@ const PAL = Object.fromEntries(Object.entries({
   bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b', bkP: '#f1ede2', bkPD: '#cfc8b6', gilt: '#d9c27a', ribbon: '#c0392b',
   back1: '#555864', back2: '#393b44', back3: '#2d2f36', backT: '#9a9da8', backS: '#62656f', backL: '#5d606b', backD: '#212227', stand: '#8a8d98', standL: '#b4b7c0', standD: '#5c5f69', shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
-  lid: '#bfc2ca', lidL: '#e9ebef', lidD: '#8d919b', hinge: '#50535c', base: '#9a9ea8', baseD: '#4a4d56',
+  lid: '#9ea2ad', lidL: '#eef0f3', lidD: '#6f737d', lidB: '#8b8f9a', mark: '#f4f5f7', hinge: '#50535c', hingeD: '#3a3d45', base: '#7d818c', baseD: '#55585f',
   wire: '#3a3530', wireL: '#9a9da9', plug: '#17181c', led: '#f0a030',
 }).map(([k, v]) => [k, hex(v)]))
 
@@ -174,28 +174,30 @@ function draw(theme, t, final) {
   for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 3 * kAt(x)); y <= F0; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.stand : P.hinge) // the column: dark, with its right side lit
   rect(COL + 2, 73, COL + 3, 75, P.bay) // the hole in it
 
-  // The laptop, in front of him, from behind: a lid 47 dots by 30 with its top corners rounded, leaning back, lit
-  // along its top and right edges; a dark hinge along the bottom of it; and under that the back of the base, a
-  // slab two dots wider than the lid each side, with vents along it and a foot at each end. At night the lid is a
-  // dark shape against him: we're on its unlit side.
+  // The laptop, in front of him, from behind. Its lid is 47 dots by 30 with its top corners rounded; we're on
+  // its unlit side: it's a mid grey,
+  // a tone darker over its lower third, with one light row along its top edge and a darker left edge, and, by
+  // day, the apple in the middle of it. Under the lid, a dark hinge nearly its whole width, and then the
+  // back edge of the base, no wider than the lid: a light row over a dark one. At night the lid is a dark shape
+  // against him with light spilling over its top edge.
   const LX = 83, LY = 55, LW = 47, LH = 30
-  const dusk = (c) => (night ? c.map((v) => v * 0.42) : c) // at night we're looking at its unlit side
+  const dusk = (c) => (night ? [c[0] * 0.3, c[1] * 0.32, c[2] * 0.4] : c) // at night we're looking at its unlit side
   part = 2
-  if (night) rect(LX - 1, LY + LH + 3, LX + LW + 2, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
+  if (night) rect(LX - 1, LY + LH + 3, LX + LW, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
   part = 4
-  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
-    const in1 = Math.min(x, LW - 1 - x)
-    if (in1 + y < 2) continue // the rounded corners
-    let c = P.lid
-    if (y <= 1 || x === LW - 1 || in1 + y === 2) c = P.lidL
-    if (x === 0 || y === LH - 1) c = P.lidD
-    if (y >= LH - 2 && inside(x, 5, LW - 6)) c = P.hinge
-    put(LX + x, LY + y, dusk(c))
+  for (let y = 0; y < LH; y++) {
+    for (let x = 0; x < LW; x++) {
+      const in1 = Math.min(x, LW - 1 - x)
+      if (in1 + y < 2) continue // the rounded corners
+      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [96, 106, 132] : P.lidL)
+      else put(LX + x, LY + y, dusk(x === 0 ? P.lidD : y >= LH - 10 ? P.lidB : P.lid))
+    }
   }
-  for (let x = -2; x <= LW + 1; x++) {
-    put(LX + x, LY + LH, dusk(P.lidL)) // the top of the base
-    put(LX + x, LY + LH + 1, dusk(inside(x, 9, LW - 10) && x % 2 === 0 ? P.baseD : P.base)) // its back edge, with vents
-    put(LX + x, LY + LH + 2, dusk(inside(x, 1, 4) || inside(x, LW - 5, LW - 2) ? P.baseD : P.base)) // and its feet
+  if (!night) ['....#..', '...#...', '.##.##.', '#######', '######.', '######.', '#######', '.##.##.'].forEach((line, j) => [...line].forEach((ch, i) => ch === '#' && put(LX + 20 + i, LY + 10 + j, P.mark))) // the apple on a MacBook's lid, by day; at night it's lost in the dark
+  for (let x = 0; x < LW; x++) {
+    put(LX + x, LY + LH, dusk(inside(x, 3, LW - 4) ? P.hingeD : P.base)) // the hinge
+    put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
+    put(LX + x, LY + LH + 2, dusk(P.baseD))
   }
   for (const { at, art, ink } of STICKERS) {
     const on = (i, j) => art[j]?.[i] && art[j][i] !== '.'
@@ -249,8 +251,8 @@ function draw(theme, t, final) {
   // near edge and down the front of the desk; the video lead lies along the desk, behind the controller, round to a
   // plug in the side of the laptop. The laptop's charger, the pale one, with a light on its plug, drops from its other
   // side straight over the near edge and down the front.
-  const CX = LX + LW + 2, CY = LY + LH // the charger's plug: its column and its top row
-  rect(LX - 4, LY + LH, LX - 3, LY + LH + 1, P.plug)
+  const CX = LX + LW, CY = LY + LH + 1 // the charger's plug: its column and its top row
+  rect(LX - 2, LY + LH + 1, LX - 1, LY + LH + 2, P.plug)
   rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
   part = 7
   cable([[50, 61], [50, 71], [48, 74], [COL + 3, 74]], lead)
