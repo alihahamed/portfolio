@@ -31,3 +31,19 @@ const dim = ([r, g, b]: RGB): RGB => {
 }
 const mixc = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 const SHADOW = [40, 29, 29] // what the hood's shade takes his face towards: dark and warm, not black
+
+// Cloth is one colour in more or less light: -1 in shade, 0 as it is, 1 lit. The light comes from the upper left,
+// so on anything round the upper left is lit and the lower right is in shade.
+const sm = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
+// It's drawn in four flat tones, in big areas: lit, plain, shaded, and dark for what's right out of the light.
+const cloth = (t: number) => {
+  const q = t >= 0.3 ? 0.6 : t <= -1 ? -1.3 : t <= -0.3 ? -0.62 : 0
+  return q < 0 ? mixc(DAY.hood, DAY.hoodD, Math.min(1, -q)) : mixc(DAY.hood, DAY.hoodL, q)
+}
+
+// The hood's outline. It's loose, but loose means slack at the bottom, not size: it sits close over his skull, widens
+// all the way down to his jaw, where it's widest, and from there spills onto his shoulders. Its crown hangs a little to
+// one side, because nothing about a person is the same both sides. Half its width on each row:
+const HOOD = 12.2
+const hoodHalf = (y: number) => (y < 12 || y > 40 ? -1 : y < 30 ? Math.max(5.5, HOOD * (1 - ((30 - y) / 19) ** 2.4) ** (1 / 2.4)) : HOOD - 1.7 * sm((y - 30) / 6)) // it draws in a little under his jaw
+const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far his hair comes down, column by column
