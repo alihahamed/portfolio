@@ -272,10 +272,9 @@ function draw(theme, t, final) {
 //  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
 //  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
-//  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly, and a
-//    faint glow on the wall behind it.
+//  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
 function scene(theme, t) {
-  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp, shade } = draw(theme, t, true)
+  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t, true)
   if (theme !== 'night') {
     // By day the light is the window, behind him on our right, so things on the desk throw short shadows towards us
     // and to our left: three rows of darker wood, fading.
@@ -300,11 +299,9 @@ function scene(theme, t) {
     else if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
     else if (!g[i] && y < DESK_FAR) {
       // the wall: lit, except where he stands between it and the screens
-      const shade = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
-      const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * shade)
+      const hid = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
+      const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * hid)
       if (a > 3) g[i] = [150, 178, 255, a]
-      const glow = 34 * Math.exp(-(((x - shade[0]) / 15) ** 2) - ((y - shade[1] - 9) / 10) ** 2) // the lamp's light on the wall behind it, faint
-      if (glow > 3) g[i] = glow > a ? [255, 206, 130, glow] : g[i]
       continue
     }
     if (k > 0.01 && g[i] && day[i]) for (let c = 0; c < 3; c++) g[i][c] += (day[i][c] * COOL[c] - g[i][c]) * k
