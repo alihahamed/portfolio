@@ -232,7 +232,7 @@ function figure(theme, t, pose = {}) {
     if (cl !== null && st.deep) c = c.map((v) => v * 0.8) // by day, on the pale wall, his hoodie is a darker charcoal, so he has some weight
     // night is the same drawing with less light on it: the cloth kept a step up so he holds on the dark page
     if (night && !h?.raw) c = cl !== null ? dim(c).map((v) => v * 1.3) : h?.pop ? dim(c).map((v) => v * 1.25) : dim(c)
-    g[Y * FW + x] = [...c, 255]
+    g[Y * FW + x] = [...c, 255, h?.raw ? 1 : 0] // the fifth number marks what's drawn in its final colour: the scene's light leaves it alone
   }
   for (let x = 0; x < FW; x++) { g[72 * FW + x] = [...P.desk, 255]; g[73 * FW + x] = [...P.desk, 255] }
   return g

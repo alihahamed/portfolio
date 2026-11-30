@@ -118,7 +118,7 @@ function draw(theme, t, final) {
   // the window's light catches the edge of him that faces it: warm by day, cold and faint at night
   for (let y = FY; y < FY + 56; y++) for (let x = FX + 44; x < FX + FW; x++) {
     const d = g[y * SW + x]
-    if (d && what[y * SW + x] === 1 && what[y * SW + x + 1] !== 1) for (let i = 0; i < 3; i++) d[i] += ((night ? [150, 170, 225] : [255, 241, 208])[i] - d[i]) * (night ? 0.22 : 0.6)
+    if (d && !d[4] && what[y * SW + x] === 1 && what[y * SW + x + 1] !== 1) for (let i = 0; i < 3; i++) d[i] += ((night ? [150, 170, 225] : [255, 241, 208])[i] - d[i]) * (night ? 0.22 : 0.6)
   }
   part = 2
 
@@ -290,7 +290,7 @@ function scene(theme, t) {
     let k = 0
     const own = g[i] && ((g[i][0] > 215 && g[i][2] < 140) || (g[i][2] > 200 && g[i][0] < 120)) // a light of its own: the lamp's bulb and rim, the controller's strip
     if ((w === 2 || w === 3 || w === 8) && g[i] && !own) for (let c = 0; c < 3; c++) g[i][c] *= w === 3 ? 0.55 : w === 8 ? 0.7 : 0.5 // the room is dark: the desk and the monitor's back start darker than the drawing has them
-    const lens = w === 1 && g[i][2] - g[i][0] > 28 && g[i][2] > 70 // the glass of his glasses, which is already lit: it keeps its colour and isn't washed white
+    const lens = w === 1 && g[i][4] // his lenses and his headphones are drawn in their night colours already: they keep them
     if (lens) k = 0
     else if (w === 1) k = Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.5 * fall(x, y, monEdge + 6, monMid, 18) : 0))
     else if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
