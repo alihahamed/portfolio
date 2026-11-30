@@ -456,6 +456,15 @@ function draw(theme: Theme, t: number, final = false) {
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0: number, x1: number, y: number) => { part = 2; if (night) rect(x0, y, x1, y, P.woodS); part = 8 } // at night only: by day things throw cast shadows
+  // Books, at the left, near the front edge of the desk, against the side of the picture's frame: a row of them
+  // standing with their spines towards us, the first upright against the frame and each one after leaning further over onto the last, like dominoes
+  // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
+  // left edge.
+  const BK = -1 - OX, BY = DESK_NEAR - 2 // the column the row starts at, and the row they stand on
+  ;([[1, 17, 4, P.bk1, 0], [5, 16, 3, P.bk2, 0], [8, 17, 4, P.bk4, 0.12], [13, 16, 3, P.bk5, 0.3], [18, 17, 4, P.bk6, 0.5], [25, 15, 3, P.bk1, 0.75]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(BK + x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === 0 ? mixc(c, [255, 255, 255], 0.3) : i === w - 1 ? mixc(c, [0, 0, 0], 0.3) : c)
+  })
+  shadow(BK, BK + 27, BY + 1)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
