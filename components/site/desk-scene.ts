@@ -309,6 +309,52 @@ function draw(theme: Theme, t: number, final = false) {
   // at night these are what they look like unlit: the dark ones darker than the wood, the pale one a dull grey.
   const lead = P.wire, cord = night ? P.cord.map((v) => v * 0.62) : P.cord
 
+  // The window, in the wall behind him, up to our right. It's set back into the wall: you see the thickness of the
+  // wall round it, in shade along the top and down the left and lit along the bottom and down the right, then a thin
+  // frame with an upright and a cross bar, then the glass. Under it a sill stands out from the wall, with a plant on
+  // it and its shadow below. A blind is rolled up at the top with its cord hanging. Through the glass, the same sky as
+  // the top of the page (sun and drifting clouds by day, moon and a few stars by night) over a line of flat rooftops
+  // with an aerial, where a few windows are lit at night; and now and then a plane goes over.
+  part = 5
+  const WX = 137, WY = 5, WW = 36, WH = 29, GW = WW - 6, GH = WH - 5 // its left column and top row; how wide and tall the opening in the wall is; and the glass
+  const ROOF = [3, 3, 5, 5, 5, 4, 4, 6, 6, 6, 3, 3, 3, 5, 5, 4, 4, 4, 6, 6, 5, 5, 3, 3, 4, 4, 5, 5, 5, 3] // how tall the rooftops are, column by column
+  const plane = -4 + (t % 40) * 5 // where the plane is: it crosses in a few seconds, every forty
+  const shadeOf = (c: RGB, k: number) => c.map((v) => v * k)
+  for (let y = 0; y < WH; y++) for (let x = 0; x < WW; x++) {
+    const gx = x - 3, gy = y - 3
+    if (x < 2 || y < 2) { put(WX + x, WY + y, night ? [14, 16, 24] : shadeOf(WALL, 0.74)); continue } // the wall's thickness, in shade
+    if (x >= WW - 1 || y >= WH - 1) { put(WX + x, WY + y, night ? [30, 33, 46] : [246, 244, 238]); continue } // and lit
+    if (x === 2 || y === 2 || x === WW - 2 || y === WH - 2 || gx === 14 || gy === 11) { put(WX + x, WY + y, P.sash); continue } // the frame and its bars
+    let c = night ? mixc([11, 18, 48], [22, 30, 56], gy / GH) : mixc(mixc([126, 195, 240], [221, 240, 252], gy / GH), [205, 208, 212], 0.06)
+    const d = Math.hypot(gx - 7, gy - 7)
+    if (d < 3.3) c = night ? (gx - 7 + (gy - 7) * 0.4 > 1.2 ? [140, 148, 168] : [176, 180, 190]) : [255, 246, 207] // the moon, dimmer down one side, or the sun
+    else if (!night && d < 5) c = mixc(c, [255, 240, 180], 0.45)
+    else if (night && hash(gx * 3, gy * 5) > 0.972) c = mixc(c, [205, 215, 255], hash(gx, gy) > 0.5 ? 0.75 : 0.35 + 0.2 * Math.sin(t * 1.7 + gx)) // stars, some brighter
+    if (!night) for (const [at, row, wide, speed] of [[4, 15, 4.5, 0.4], [22, 17, 4, 0.28], [26, 6, 3.5, 0.34]]) {
+      const cx = ((at + t * speed) % (GW + 16)) - 8
+      if (ell(gx, gy, cx, row, wide, 1.5) || ell(gx, gy, cx + 1.5, row - 1.2, wide * 0.55, 1.3)) c = [255, 255, 255]
+    }
+    if (gy === 5 && gx >= plane && gx <= plane + 2) c = night ? [190, 196, 214] : [246, 247, 250] // the plane
+    if (gy === 4 && gx === Math.floor(plane)) c = night ? [190, 196, 214] : [246, 247, 250] // and its tail
+    if (gy >= GH - ROOF[gx]) {
+      c = night ? [9, 13, 30] : [124, 150, 178] // the rooftops: hazy by day, darker than the sky at night
+      const lit = [[3, 2, 0], [9, 3, 1], [16, 4, 0], [23, 2, 2], [27, 3, 0]].find(([wx, up]) => wx === gx && gy === GH - up)
+      if (night && lit && !(lit[2] && Math.floor(t / (5 + lit[2] * 3)) % 2)) c = [236, 186, 96] // windows lit over there; two of them go on and off
+    }
+    if (gx === 20 && gy >= GH - ROOF[20] - 4 && gy < GH - ROOF[20]) c = night ? [9, 13, 30] : [98, 124, 152] // an aerial
+    if (gx < 14 && gy > 3 && gy < 11 && [10, 11, 15].includes(gx + gy)) c = mixc(c, [255, 255, 255], night ? 0.1 : 0.32) // light on the glass
+    if (gy === 3 || gx === 0) c = shadeOf(c, 0.8) // the frame's shadow on the glass
+    if (gy < 3) c = gy === 2 ? P.blindD : P.blind // the blind, rolled up
+    put(WX + x, WY + y, c)
+  }
+  for (let y = 6; y <= 11; y++) put(WX + 29, WY + y, y === 11 ? P.blindD : P.blind) // its cord
+  rect(WX - 2, WY + WH, WX + WW + 1, WY + WH + 1, P.sillT); rect(WX - 2, WY + WH + 2, WX + WW + 1, WY + WH + 2, P.sill) // the sill: its top, and its front edge
+  for (let x = WX - 1; x <= WX + WW + 1; x++) for (let k = 3; k <= 4; k++) put(x - (k - 3), WY + WH + k, night ? [5, 6, 9] : shadeOf(WALL, k === 3 ? 0.82 : 0.9)) // and its shadow on the wall, down and to our left
+  // the plant on the sill, dark against the light
+  rect(WX + 6, WY + WH - 2, WX + 8, WY + WH - 1, P.potD)
+  ;[[-2, -3], [-1, -5], [0, -6], [1, -4], [2, -5], [3, -3], [0, -3], [1, -2], [-1, -2]].forEach(([dx, dy]) => { for (let y = dy; y < -2 || y === dy; y++) put(WX + 7 + dx, WY + WH + y, P.leafD) })
+  part = 0
+
   // him, flipped left to right so his lit side faces the window
   const him = figure(theme, t, { deep: final && !night })
   for (let y = 0; y < 72; y++) for (let x = 0; x < FW; x++) if (him[y * FW + FW - 1 - x]) { g[(y + FY) * SW + x + FX] = him[y * FW + FW - 1 - x]; what[(y + FY) * SW + x + FX] = 1 } // flipped left to right, so his lit side faces the window
