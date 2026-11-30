@@ -507,7 +507,22 @@ function draw(theme: Theme, t: number, final = false) {
   return { g, what, mx: OX + LX + LW / 2, lidTop: LY, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
 }
 
-// The scene: for now the drawing as it is, with no light cast on it.
+// The scene. By day it's the drawing with the window's light on the desk; the night's light comes next.
 export function scene(theme: Theme, t: number): Dots {
-  return draw(theme, t, true).g
+  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t, true)
+  if (theme !== 'night') {
+    // By day the light is the window, behind him on our right, so things on the desk throw short shadows towards us
+    // and to our left: three rows of darker wood, fading. And the sun through the window lies on the desk at that
+    // end: a patch of brighter wood the shape of the window, slanting towards us the way the shadows fall, with the
+    // window's upright as a dark bar down it.
+    const stands = (x: number, y: number) => x < SW && [3, 4, 8].includes(what[y * SW + x])
+    for (let y = DESK_FAR + 1; y <= DESK_NEAR; y++) for (let x = 0; x < SW; x++) {
+      const d = g[y * SW + x], k = what[y * SW + x] !== 2 ? 1 : stands(x + 1, y - 1) ? 0.64 : stands(x + 2, y - 2) ? 0.76 : stands(x + 3, y - 3) ? 0.88 : 1
+      if (d && k < 1) for (let c = 0; c < 3; c++) d[c] *= k
+      const sx = x + Math.round((y - DESK_FAR) * 0.8) // the column of the window this dot's light came through
+      if (d && k === 1 && what[y * SW + x] === 2 && inside(y, DESK_FAR + 3, DESK_NEAR - 3) && inside(sx, OX + 142, OX + 172) && sx !== OX + 157) for (let c = 0; c < 3; c++) d[c] += ([255, 240, 204][c] - d[c]) * 0.45
+    }
+    return g
+  }
+  return g
 }
