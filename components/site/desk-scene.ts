@@ -141,3 +141,23 @@ function head(u: number, y: number, night: boolean, tilt: number, mouth: string,
   if (gy === 1 && a === 0) return { c: P.lens }
   return { c, skin: 1 }
 }
+
+// What he's doing at time t: nodding on the beat, leaning one way for a beat and the other for the next, a shoulder
+// dipping with it, hands going on the keys, and his mouth: mostly set, now and then mouthing along to the song or
+// smiling at something. He never looks up; he looks at his laptop, and now and then across at the monitor.
+export const FRAME = 0.14 // seconds between one pose and the next
+const MOODS = ['set', 'set', 'sing', 'set', 'smile', 'set', 'sing', 'smile']
+function state(t: number) {
+  const fr = Math.floor(t / FRAME), k = fr % 8, mood = MOODS[Math.floor(t / 3.4) % MOODS.length]
+  return {
+    nod: [1, 1, 0, 0, 1, 1, 0, 0][k],
+    lean: [-1, -1, -1, 0, 1, 1, 1, 0][k],
+    shL: [1, 1, 0, 0, 0, 0, 0, 0][k],
+    shR: [0, 0, 0, 0, 1, 1, 0, 0][k],
+    handL: hash(fr, 1) < 0.45 ? 1 : 0,
+    handR: hash(fr, 2) < 0.45 ? 1 : 0,
+    tilt: 1,
+    turn: t % 10 > 6.8 && t % 10 < 9.4 ? 3 : 0, // how far his head is turned: 0 at the laptop in front of him, and now and then 3, across at the monitor
+    mouth: mood === 'sing' && k % 4 >= 2 ? 'set' : mood,
+  }
+}
