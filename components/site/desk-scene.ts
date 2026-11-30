@@ -426,6 +426,23 @@ function draw(theme: Theme, t: number, final = false) {
   // against him with light spilling over its top edge.
   const LX = 83, LY = 55, LW = 47, LH = 30
   const dusk = (c: RGB) => (night ? [c[0] * 0.3, c[1] * 0.32, c[2] * 0.4] : c) // at night we're looking at its unlit side
+  part = 2
+  if (night) rect(LX - 1, LY + LH + 3, LX + LW, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
+  part = 4
+  for (let y = 0; y < LH; y++) {
+    for (let x = 0; x < LW; x++) {
+      const in1 = Math.min(x, LW - 1 - x)
+      if (in1 + y < 2) continue // the rounded corners
+      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [96, 106, 132] : P.lidL)
+      else put(LX + x, LY + y, dusk(x === 0 ? P.lidD : y >= LH - 10 ? P.lidB : P.lid))
+    }
+  }
+  ;['....#..', '...#...', '.##.##.', '#######', '######.', '######.', '#######', '.##.##.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 20 + i, LY + 10 + j, night ? [92, 100, 124] : P.mark) })) // the apple on a MacBook's lid: white by day, a soft grey at night, dimmer than the stickers
+  for (let x = 0; x < LW; x++) {
+    put(LX + x, LY + LH, dusk(inside(x, 3, LW - 4) ? P.hingeD : P.base)) // the hinge
+    put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
+    put(LX + x, LY + LH + 2, dusk(P.baseD))
+  }
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0: number, x1: number, y: number) => { part = 2; if (night) rect(x0, y, x1, y, P.woodS); part = 8 } // at night only: by day things throw cast shadows
