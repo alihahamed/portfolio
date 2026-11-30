@@ -15,13 +15,12 @@ import { FallenCat } from '@/components/site/Cat'
 // where each rail meets it; the footer sits under that, outside the frame.
 const DOTS =
   'pointer-events-none absolute border-line bg-line bg-[linear-gradient(to_right,var(--color-bg)_1px,transparent_1px),linear-gradient(var(--color-bg)_1px,transparent_1px)] bg-[length:4px_4px]'
-const BAND = `${DOTS} top-0 bottom-3 w-3 sm:bottom-8 sm:w-8`
-const NODE = 'absolute bottom-[10px] size-[5px] bg-fg sm:bottom-[30px]' // 5px, centred on where the lines cross
+const BAND = `${DOTS} inset-y-0 w-3 sm:w-8`
 
 export default function Home() {
   return (
     <div className="overflow-x-clip px-2 pb-24 sm:px-4">
-      <main className="relative mx-auto max-w-[calc(var(--container-frame)+1.5rem)] border-x border-b border-line px-3 pb-3 sm:max-w-[calc(var(--container-frame)+4rem)] sm:px-8 sm:pb-8">
+      <main className="relative mx-auto max-w-[calc(var(--container-frame)+1.5rem)] border-x border-line px-3 sm:max-w-[calc(var(--container-frame)+4rem)] sm:px-8">
         <span aria-hidden="true" className={`${BAND} left-0 border-r`} />
         <span aria-hidden="true" className={`${BAND} right-0 border-l`} />
         <Sky />
@@ -31,9 +30,6 @@ export default function Home() {
         <Activity />
         <SignOff />
         <Desk />
-        <span aria-hidden="true" className={`${DOTS} inset-x-0 bottom-0 h-3 border-t sm:h-8`} />
-        <span aria-hidden="true" className={`${NODE} left-[9px] sm:left-[29px]`} />
-        <span aria-hidden="true" className={`${NODE} right-[9px] sm:right-[29px]`} />
         {/* Where the cat lands if she leaps off an end of the activity box after the pointer: just outside the pillar
             on that side, level with the foot of the frame, straight down from where she jumped. On a phone there's
             no room out there, so on the floor, 16px in. */}
