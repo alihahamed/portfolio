@@ -9,10 +9,15 @@ import { FRAME, HIM, SH, SW, scene } from '@/components/site/desk-scene'
 // laptop's lid. It follows the page's theme: by day the room is lit from the window, at night by his screens and the
 // desk lamp. He nods along to whatever's in his headphones, types, and now and then looks across at the other screen.
 //
+// On the desk's front, as two paper labels stuck to the wood, is the page's last line: whose it is, and the way back
+// up. They're the last things to scroll into view: level with the dock, one either side of it, or on a narrow screen,
+// where the dock fills the width, just above it. They line up with the sections' text.
+//
 // The canvas holds one pixel per dot and is scaled up four times; `.dots` cuts the gaps between them. The picture is
 // 764px wide, the space between the rails on a desktop. On a narrower screen it isn't scaled, so its dots stay the
 // page's dots: it's cropped to him and his laptop, shifted by whole dots, in a box a whole number of dots wide.
 const STILL = 2 * FRAME // the moment shown when motion is turned down
+const TAG = 'bg-bg px-2 py-1' // a label: 24px tall, six dots
 
 export default function Desk() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -72,6 +77,12 @@ export default function Desk() {
         className="dots absolute top-0 max-w-none"
         style={{ width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }}
       />
+      <footer className="absolute inset-x-4 bottom-[72px] flex sm:inset-x-6 md:bottom-6 justify-between text-label text-fg lowercase">
+        <span className={TAG}>ali ahmed, 2026</span>
+        <a href="#" className={`${TAG} transition-colors duration-150 hover:text-fg`}>
+          back to top ↑
+        </a>
+      </footer>
     </div>
   )
 }
