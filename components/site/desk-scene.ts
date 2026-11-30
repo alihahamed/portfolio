@@ -161,3 +161,73 @@ function state(t: number) {
     mouth: mood === 'sing' && k % 4 >= 2 ? 'set' : mood,
   }
 }
+
+const LIFT = 3 // how far his head sits up off his shoulders: less and he slouches
+const REST = 1 // his head sits a little to one side
+const DROP = 2 // and one shoulder a little lower than the other
+function figure(theme: Theme, t: number, pose: Partial<ReturnType<typeof state>> & { deep?: boolean } = {}) {
+  const night = theme === 'night', st = { ...state(t), ...pose }
+  const g: Dots = new Array(FW * 72).fill(null)
+  const rise = LIFT // his head sits this far up off his shoulders
+  for (let Y = 0; Y < 72; Y++) for (let x = 0; x < FW; x++) {
+    const u = x - FCX, a = Math.abs(u), sd = u < 0 ? st.shL : st.shR + DROP, tap = u < 0 ? st.handL : st.handR
+    let cl: number | null = null, c: RGB | null = null // cloth in some light, or a colour
+    // His body is one garment, so it's one outline and one light. The outline leaves the hood and runs out over his
+    // shoulder, quickly at first and then less and less, straight into the outside of his sleeve and on down to an
+    // elbow on the desk, with no step where the arm begins. A slot of page shows between each sleeve and his side,
+    // from under the armpit down to his forearm, which lies in along the desk from the elbow, thinning to the cuff.
+    const R = Y - sd, left = u < 0 // the row, with that shoulder dipped; and which side of him this is
+    const outer = (R < 32 ? -1 : R < 37 ? 10 + (R - 32) * 2 : R < 44 ? 20 + (R - 37) : R < 48 ? 27 + (R - 44) * 0.5 : 29 + (R - 48) * 0.25) - Math.max(0, Y - 67) ** 2 * 0.3
+    const top = R - (a <= 20 ? 32 + Math.max(0, a - 10) / 2 : a <= 27 ? 37 + (a - 20) : a <= 29 ? 44 + (a - 27) * 2 : 48 + (a - 29) * 4) // rows down from the top of him, in this column
+    const edge = outer - a // dots in from the outside of him
+    const side = 17 + Math.max(0, Y - 50) * 0.05, inner = outer - 10.5 // the side of his body; the inside of his sleeve
+    const foreTop = 66 - (a - 12) * 0.22 - tap * 0.5 // the top of his forearm, in this column
+    const fore = Y >= foreTop && a >= 11.5
+    const slot = Y >= (left ? 50 : 52) && a > side && a < inner && !fore
+    if (a <= outer && !slot) {
+      // The light is on his upper left, across the whole of him. So, in one piece: lit over his left shoulder and down
+      // the outside of that sleeve; plain across the rest of the sleeve and on over the left of his chest, with no
+      // change where the arm begins; shaded right of his middle and on into the right sleeve; dark down its far edge.
+      if (left) cl = (top < 3 && a > 9) || edge < 4 ? 0.6 : 0
+      else cl = edge < 3 ? -1.3 : top < 2 && a > 9 ? 0 : u <= 3 ? 0 : -0.6
+      if (left && Y >= 40 && Y <= 50 && a >= 12 && a <= 18 - (Y - 40) * 0.6) cl = 0.6 // the light comes a little way onto his chest
+      if (a >= inner && a < inner + (Y < 50 ? (Y - 45) * 0.8 : 2) && Y >= 46 && a > 15 && !fore) cl = left ? -0.6 : -1.3 // under his arm
+      if (a <= 13 && Y < 42 - rise - Math.abs(u - 2) * 0.5) cl = -1.3 // the hood's shadow on his chest, lowest between the strings
+      if (fore) {
+        // a forearm: lit along its top where that's an edge, shaded along the desk; its cuff dark
+        const d = Y - foreTop
+        cl = left ? (edge < 4 ? 0.6 : a <= inner + 1 && d < 2 ? 0.6 : Y >= 70 ? -0.6 : 0) : edge < 3 ? -1.3 : a <= inner + 1 && d < 1 ? 0.6 : Y >= 70 ? -1.3 : -0.6
+      } else if (a < side && Y >= foreTop - 2) cl = left ? -0.6 : -1.3 // its shadow on his body
+      else if (a >= inner && Y >= 50 && a - inner + (foreTop - Y) < 4.5) cl = -1.3 // the dark inside the bend of his elbow
+    }
+    // where the hood meets his shoulder there's no corner: the cloth sweeps out from under his jaw in a curve
+    if (cl === null && a >= 10 && a <= 16 && R >= 30 && R <= 36 && (a - 16) ** 2 + (R - 30.5) ** 2 >= 27) cl = -u / 14 - 0.25
+    // his hands on the keys, keyboard-width apart: a dark cuff round each wrist, the back of the hand lit, and the
+    // gaps between his fingers along the front
+    const hy = 68.6 - tap
+    if (cl !== null && ell(a, Y, 9.2, hy - 1.2, 6, 4.3)) cl = -0.62
+    if (ell(a, Y, 8, hy, 4.3, 2.9)) {
+      cl = null
+      c = Y >= hy + 0.9 && (a === 6 || a === 8 || a === 10) ? DAY.skinD : Y <= hy - 1.5 ? DAY.skinL : Y >= hy + 1.9 ? DAY.skinD : DAY.skin
+    }
+    // his head, sitting a little to one side and leaning further with the beat: each row slides a little further the
+    // higher it is. A nod bows it a little more; it doesn't move the hood.
+    const yh = Y + rise, uh = u - Math.round(((st.lean + REST) * Math.max(0, 40 - yh)) / 22) // (the hood stays put when he turns: only the opening and his face move in it, so nothing parts from his shoulders)
+    const h = head(uh, yh, night, st.tilt + 0.35 * st.nod, st.mouth, t, st.turn)
+    if (h) { cl = h.t ?? null; c = h.c ?? null }
+    // the strings of his hood: out of the V under his chin and down his chest, one a little longer than the other,
+    // each with a kink in it, swinging a dot behind his head as it leans
+    {
+      const top = 37 - rise, end = u < 0 ? 50 : 47, kink = u < 0 ? 45 : 43
+      const sx = (u < 0 ? -3 : 3) + (Y >= kink ? (u < 0 ? -1 : 1) : 0) + Math.round((st.lean * Math.max(0, Y - top - 3)) / 9)
+      if (Y >= top && Y <= end && u === sx) { cl = null; c = Y >= end - 1 ? DAY.stringD : DAY.string }
+    }
+    if (cl === null && !c) continue
+    let ink = cl !== null ? cloth(cl) : c!
+    if (cl !== null && st.deep) ink = ink.map((v) => v * 0.9) // by day his hoodie is a slightly darker charcoal, so he has some weight against the wall
+    // night is the same drawing with less light on it: the cloth kept a step up so he holds on the dark page
+    if (night && !h?.raw) ink = cl !== null ? dim(ink).map((v) => v * 1.3) : dim(ink)
+    g[Y * FW + x] = [...ink, 255, h?.raw ? 1 : 0] // the fifth number marks what's drawn in its final colour: the scene's light leaves it alone
+  }
+  return g
+}
