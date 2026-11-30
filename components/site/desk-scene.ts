@@ -393,6 +393,31 @@ function draw(theme: Theme, t: number, final = false) {
   // row up every seven columns, and each row nearer us starts four columns further left. `r` is how far a dot is
   // across the plate from its far edge, `u` how far along it from its right end.
   const FR = 56, F0 = 84, FL = 20, FD = 3
+  for (let y = F0 - 5; y <= F0 + 8; y++) for (let x = FR - FL - 4 * FD - 4; x <= FR; x++) {
+    const r = (y - F0 + (FR - x) / 7) / (11 / 7), u = FR - x - 4 * r
+    if (u < 0 || u > FL || r < 0) continue
+    if (r < FD) put(x, y, r < 0.7 ? P.footL : P.hinge)
+    else if (r < FD + 0.7) put(x, y, P.foot) // its front edge
+    else if (night && r < FD + 1.4) { part = 2; put(x, y, P.woodS); part = 3 } // and, at night, a line of shadow under it
+  }
+  for (let x = MF; x <= MN; x++) {
+    const k = kAt(x), t0 = topAt(x), b0 = botAt(x), row = (v: number) => Math.round(HZ + v * k) // the row something is on in this column, if at the near end it's v rows below our eye
+    for (let y = t0; y <= b0; y++) {
+      let c = P.back3
+      if (inside(x, 29, 57)) c = y === row(-8) ? P.backS : y > row(-8) && y <= row(9) ? P.back1 : y === row(9) + 1 ? P.backD : c // the housing: lit along its top, a shadow under it
+      if (y === row(-4) && inside(x, 34, 52) && x % 2 === 0) c = P.backD // vents
+      if (inside(x, 38, 47) && y >= row(1) && y <= row(7)) c = y === row(1) ? P.backL : P.backD // the plate
+      if (inside(x, 48, 56) && (y === row(14) || y === row(14) + 1)) c = P.bay // the ports
+      if (inside(x, 41, 45) && y === row(-12)) c = P.badge
+      if (y === t0) c = P.backS
+      else if (x === MF || y === b0) c = P.backD
+      put(x, y, c)
+    }
+  }
+  for (let e = 1; e <= 3; e++) for (let y = topAt(MN) + (e === 3 ? 1 : 0); y <= botAt(MN) - (e === 3 ? 1 : 0); y++) put(MN + e, y, e === 1 ? P.backT : P.labelD) // the edge of its near end
+  for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 3 * kAt(x)); y <= F0; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.stand : P.hinge) // the column: dark, with its right side lit
+  rect(COL + 2, 73, COL + 3, 75, P.bay) // the hole in it
+
   // The laptop, in front of him, from behind. Its lid is 47 dots by 30 with its top corners rounded; we're on
   // its unlit side: it's a mid grey,
   // a tone darker over its lower third, with one light row along its top edge and a darker left edge, and the
