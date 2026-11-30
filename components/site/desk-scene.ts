@@ -47,3 +47,69 @@ const cloth = (t: number) => {
 const HOOD = 12.2
 const hoodHalf = (y: number) => (y < 12 || y > 40 ? -1 : y < 30 ? Math.max(5.5, HOOD * (1 - ((30 - y) / 19) ** 2.4) ** (1 / 2.4)) : HOOD - 1.7 * sm((y - 30) / 6)) // it draws in a little under his jaw
 const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far his hair comes down, column by column
+
+// His head, by where on the sheet a dot is (u across from his middle, y down). Returns nothing, `{ t }` for cloth in
+// that much light, or `{ c }` for a colour. `tilt` is how far his head is bowed, 0 (up, at you) to 1 (down, at his
+// screen) and a little past it when he nods: the hood stays where it is and his face moves in it, so the more he's
+// bowed the more hood shows over the top, the lower and shorter the opening, and the closer his glasses, nose and
+// mouth crowd to his chin. `mouth` is his expression; `flash` is the time, for the code that scrolls up his lenses.
+function head(u: number, y: number, night: boolean, tilt: number, mouth: string, flash: number, turn = 0): Dot | null {
+  const P = DAY, T = (n: number) => Math.round(n * tilt)
+  const inHood = (uu: number, yy: number) => Math.abs(uu + (yy < 17 ? (17 - yy) * 0.14 : 0)) <= hoodHalf(yy)
+  if (!inHood(u, y)) return null
+  // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
+  // running in to meet in a V on his chest, where the strings come out. `grow` is the same shape that much bigger.
+  // When his head is turned, the opening and his face go that many dots that way together, so no gap of dark lining
+  // opens beside his face; and his glasses, nose and mouth go one dot further across his face, as they do on a head
+  // seen partly from the side.
+  u -= turn
+  let a = Math.abs(u)
+  const oc = 25 + 2 * tilt, ory = 9.8 - 1.3 * tilt
+  const openHalf = (grow: number) => {
+    const k = y < oc ? (oc - y) / (ory + grow) : (y - oc) / (ory + 3.5 + grow)
+    return k >= 1 ? -1 : (8.4 + grow) * (y < oc ? Math.sqrt(1 - k * k) : 1 - k ** 2.2)
+  }
+  if (a > openHalf(0)) {
+    let t = (-u * 0.55 - (y - 22) * 0.35) / 9 // round, lit from the upper left
+    if (a <= openHalf(1.9)) return { t: t + 0.4 } // the rolled edge of the opening stands proud, so a step lighter
+    const above = oc - ory - 1.9 - y // rows above the rolled edge: the brim folds forward there, and under the fold is shade
+    if (above >= 0 && above < 2.5 && a < 9.5 - above) t -= 0.6
+    return { t }
+  }
+  const far = Math.sign(turn)
+  u -= far; a = Math.abs(u)
+  const v = y - 24 - 2 * tilt, ry = 9.3 - 1.1 * tilt, m = 28 + T(2), g0 = 19 + T(3) // his mouth's row; the top row of his glasses
+  if (!sup(u + far, v, 7, ry, 2.5)) return { t: -1.3 } // the lining, right out of the light
+  let c: RGB
+  if (y < g0 - 2.5 + FRINGE[Math.max(0, Math.min(16, u + 8))]) c = (u * 3 + y) % 7 === 0 ? P.hairL : P.hair
+  else if (u === 0 && y === g0 + 5) c = P.skinL
+  else if (a <= 1 && y === g0 + 6) c = P.skinD // under his nose
+  // his mouth, dark: a line five dots wide when it's set; the same with both ends turned up, seven wide, for a
+  // smile; a round hole three by two when he's mouthing along
+  else if (mouth === 'sing' ? (y === m || y === m + 1) && a <= 1 : y === m && a <= 2) c = mouth === 'sing' ? P.mouth : P.lip
+  else if (mouth === 'smile' && y === m - 1 && a === 3) c = P.lip
+  else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
+  else if (!sup(u + far, v, 6, ry - 0.9, 2.5)) c = P.skinD
+  else c = P.skin
+  // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
+  // down each side
+  c = mixc(c, SHADOW, Math.min(0.8, sm((g0 + 8.5 - y) / 10) * 0.64 + (u / 7.6) ** 2 * 0.2))
+  // his glasses: thin black frames, each six dots across and four down with the bottom corners off, joined over his
+  // nose. Light washes over the glass, with one bright dot at its upper left; when he looks up they flare, and
+  // that's all you see of his eyes.
+  const gy = y - g0, lx = a - 1
+  if (gy >= 0 && gy <= 3 && lx >= 0 && lx <= 5) {
+    if (gy === 3 && (lx === 0 || lx === 5)) return { c, skin: 1 }
+    if (gy === 0 || gy === 3 || lx === 0 || lx === 5) return { c: P.lens }
+    // Code going up his lenses, the reflection of what he's writing: each row of the glass is a line of it, a few
+    // dots long, and the lines climb. `flash` is the time, in seconds.
+    const col = u < 0 ? 4 - lx : lx - 1, line = Math.floor(flash * 1.2) + gy // 0 to 3 from the left of the lens; which line is on this row now
+    const on = col < 1 + Math.floor(hash(line, u < 0 ? 5 : 9) * 4) && hash(line * 7 + col, 3) > 0.2
+    // At night the whole pane is lit by his screen, with the code a little brighter on it; two bright dots alone on a
+    // dark face would read as eyes.
+    if (on) return { c: night ? [86, 104, 156] : mixc(c, [255, 255, 255], 0.66), raw: 1 }
+    return { c: night ? [42, 52, 84] : mixc(c, [226, 232, 242], 0.44), raw: 1 } // by day, clearly glass and not a dark bar across his eyes
+  }
+  if (gy === 1 && a === 0) return { c: P.lens }
+  return { c, skin: 1 }
+}
