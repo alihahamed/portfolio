@@ -35,7 +35,24 @@ export default function Desk() {
     // redrawn when the theme is switched (see the dock), since it may not be moving
     const themes = new MutationObserver(draw)
     themes.observe(page, { attributeFilter: ['data-theme'] })
+    // It moves only while it's on screen, a pose at a time: a frame is some 10ms of drawing.
+    let raf = 0
+    let last = 0
+    const frame = (now: number) => {
+      if (now - last >= FRAME * 1000) {
+        draw()
+        last = now
+      }
+      raf = requestAnimationFrame(frame)
+    }
+    const watch = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf)
+      if (entry.isIntersecting && !still) raf = requestAnimationFrame(frame)
+    })
+    watch.observe(el)
     return () => {
+      cancelAnimationFrame(raf)
+      watch.disconnect()
       themes.disconnect()
     }
   }, [])
