@@ -507,7 +507,15 @@ function draw(theme: Theme, t: number, final = false) {
   return { g, what, mx: OX + LX + LW / 2, lidTop: LY, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
 }
 
-// The scene. By day it's the drawing with the window's light on the desk; the night's light comes next.
+// The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
+// never see a screen: they face him. So there's no glow in the air and nothing round the screens' edges; the light
+// shows only where it lands. Each dot that's lit is taken from its night colour towards its day colour (seen in cool
+// screen light) by how much light reaches it.
+//  - Him: the laptop's screen is tilted up at him, so it's strongest on his face and chest and falls away over his
+//    shoulders and down his arms; the top of his hood gets little. The monitor adds a little from our left.
+//  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
+//  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
+//  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
 export function scene(theme: Theme, t: number): Dots {
   const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t, true)
   if (theme !== 'night') {
@@ -523,6 +531,28 @@ export function scene(theme: Theme, t: number): Dots {
       if (d && k === 1 && what[y * SW + x] === 2 && inside(y, DESK_FAR + 3, DESK_NEAR - 3) && inside(sx, OX + 142, OX + 172) && sx !== OX + 157) for (let c = 0; c < 3; c++) d[c] += ([255, 240, 204][c] - d[c]) * 0.45
     }
     return g
+  }
+  const day = draw('day', t).g, COOL = [0.82, 0.89, 1] // the colour of the screens' light
+  const fall = (x: number, y: number, sx: number, sy: number, r: number) => 1 / (1 + ((x - sx) ** 2 + (y - sy) ** 2) / (r * r))
+  const him = (x: number, y: number) => x >= 0 && x < SW && y >= 0 && y < SH && what[y * SW + x] === 1
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const i = y * SW + x, w = what[i], d = g[i], lit = day[i]
+    if (!d) {
+      if (y < DESK_FAR) {
+        // the wall: lit, except where he stands between it and the screens
+        const hid = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
+        const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * hid)
+        if (a > 3) g[i] = [150, 178, 255, a]
+      }
+      continue
+    }
+    const own = (d[0] > 215 && d[2] < 140) || (d[2] > 200 && d[0] < 120) // a light of its own: the lamp's bulb and rim
+    if ((w === 2 || w === 3 || w === 8) && !own) for (let c = 0; c < 3; c++) d[c] *= w === 3 ? 0.8 : w === 8 ? 0.7 : 0.5 // the room is dark: the desk and the monitor's back start darker than the drawing has them
+    let k = 0
+    // his lenses and his headphones are drawn in their night colours already: they keep them
+    if (w === 1) k = d[4] ? 0 : Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.5 * fall(x, y, monEdge + 6, monMid, 18) : 0))
+    else if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
+    if (k > 0.01 && lit) for (let c = 0; c < 3; c++) d[c] += (lit[c] * COOL[c] - d[c]) * k
   }
   return g
 }
