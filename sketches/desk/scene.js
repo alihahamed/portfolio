@@ -21,15 +21,15 @@ const PAL = Object.fromEntries(Object.entries({
 
 // The stickers on his lid, in dots. Each is a small piece of backing, round or square, six to eight dots across, in
 // white, black or a colour, with a simple mark on it; that backing is what makes it a sticker and not paint. They're
-// stuck here and there, two of them overlapping, with bare lid between. Each is a little picture, the colours its
+// stuck here and there round the apple, not in rows, two of them overlapping, with bare lid between. Each is a little picture, the colours its
 // letters stand for, and where on the back of the lid its top left dot is.
 const STICKERS = [
-  { at: [4, 4], art: ['BBBBBBB', 'BWWWBWW', 'BBWBBWB', 'BBWBBBW', 'BBWBWWB', 'BBBBBBB'], ink: { B: '#3a74b8', W: '#f2f4f7' } }, // typescript: TS on a blue square
-  { at: [17, 3], art: ['.NNNNN.', 'NNCNCNN', 'NCNNNCN', 'NNNCNNN', 'NCNNNCN', 'NNCNCNN', '.NNNNN.'], ink: { N: '#23303f', C: '#59c8e8' } }, // react: an atom on a dark round one
-  { at: [31, 6], art: ['.KKKK.', 'KWKKWK', 'KWWKWK', 'KWKWWK', 'KWKKWK', '.KKKK.'], ink: { K: '#1c1d21', W: '#f2f4f7' } }, // next.js: N on a black disc
-  { at: [6, 16], art: ['.WWWWWW.', 'WWWTTWWW', 'WWTTTTWW', 'WWWWTTTW', 'WTTWWWWW', 'WTTTTWWW', '.WTTWWW.'], ink: { W: '#f2f4f7', T: '#2aa7c4' } }, // tailwind: two waves on a white one
-  { at: [21, 14], art: ['.DDD.', 'DDDGD', 'DDGGD', 'DGGGD', 'DGGDD', 'DGDDD', '.DDD.'], ink: { D: '#22262b', G: '#3fcf8e' } }, // supabase: a bolt on a dark one
-  { at: [29, 16], art: ['.WWWWW.', 'WWWKWWW', 'WWKWKWW', 'WWKWKWW', 'WKWWWKW', 'WKWWWKW', '.WWWWW.'], ink: { W: '#f2f4f7', K: '#1c1d21' } }, // expo, on a white round one, overlapping the next.js one
+  { at: [3, 3], art: ['BBBBBBB', 'BWWWBWW', 'BBWBBWB', 'BBWBBBW', 'BBWBWWB', 'BBBBBBB'], ink: { B: '#3a74b8', W: '#f2f4f7' } }, // typescript: TS on a blue square
+  { at: [12, 7], art: ['.NNNNN.', 'NNCNCNN', 'NCNNNCN', 'NNNCNNN', 'NCNNNCN', 'NNCNCNN', '.NNNNN.'], ink: { N: '#23303f', C: '#59c8e8' } }, // react: an atom on a dark round one
+  { at: [34, 3], art: ['.KKKK.', 'KWKKWK', 'KWWKWK', 'KWKWWK', 'KWKKWK', '.KKKK.'], ink: { K: '#1c1d21', W: '#f2f4f7' } }, // next.js: N on a black disc
+  { at: [7, 19], art: ['.WWWWWW.', 'WWWTTWWW', 'WWTTTTWW', 'WWWWTTTW', 'WTTWWWWW', 'WTTTTWWW', '.WTTWWW.'], ink: { W: '#f2f4f7', T: '#2aa7c4' } }, // tailwind: two waves on a white one
+  { at: [29, 18], art: ['.DDD.', 'DDDGD', 'DDGGD', 'DGGGD', 'DGGDD', 'DGDDD', '.DDD.'], ink: { D: '#22262b', G: '#3fcf8e' } }, // supabase: a bolt on a dark one
+  { at: [38, 8], art: ['.WWWWW.', 'WWWKWWW', 'WWKWKWW', 'WWKWKWW', 'WKWWWKW', 'WKWWWKW', '.WWWWW.'], ink: { W: '#f2f4f7', K: '#1c1d21' } }, // expo, on a white round one, overlapping the next.js one
 ]
 
 const inside = (v, lo, hi) => v >= lo && v <= hi
