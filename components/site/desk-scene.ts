@@ -443,6 +443,16 @@ function draw(theme: Theme, t: number, final = false) {
     put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
     put(LX + x, LY + LH + 2, dusk(P.baseD))
   }
+  for (const { at, art, ink } of STICKERS) {
+    const on = (i: number, j: number) => art[j]?.[i] && art[j][i] !== '.'
+    // dimmer at night, but the brightest things on the lid: they're what the picture is about
+    const tone = (h: string) => (night ? dim(hex(h)).map((v) => Math.min(255, v * 1.45)) : hex(h))
+    for (let j = 0; j <= art.length; j++) for (let i = 0; i < art[0].length; i++) {
+      if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, tone(ink[art[j][i]]))
+      else if (on(i, j - 1) && !night) put(LX + at[0] + i, LY + at[1] + j, P.lidD) // its shadow on the lid, under its bottom edge
+    }
+  }
+
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0: number, x1: number, y: number) => { part = 2; if (night) rect(x0, y, x1, y, P.woodS); part = 8 } // at night only: by day things throw cast shadows
