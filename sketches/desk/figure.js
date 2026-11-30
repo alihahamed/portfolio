@@ -22,7 +22,7 @@ const hash = (x, y) => {
 const DAY = Object.fromEntries(Object.entries({
   hood: '#4b4c57', hoodL: '#9c9eae', hoodD: '#1d1e24', rim: '#484953', rimL: '#777885', deep: '#17171a', string: '#a5a39c', stringD: '#6f6d68',
   skin: '#e8ba9d', skinL: '#f5d2b9', skinD: '#cb997c', neck: '#a87761', lip: '#8e4640', mouth: '#3f191c', tongue: '#e0777a',
-  hp: '#101114', hpL: '#b4b8c2', hpD: '#050506', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
+  hp: '#101114', hpL: '#7d818d', hpD: '#0b0c0e', hpP: '#6a6e7a', hair: '#1e1a1d', hairL: '#4c3f45', lens: '#141519', glint: '#737a8a', desk: '#dcc7a6',
 }).map(([k, v]) => [k, hex(v)]))
 const dim = ([r, g, b]) => {
   const l = r * 0.3 + g * 0.59 + b * 0.11, lift = Math.max(0, 1 - l / 100), k = 0.56
@@ -75,11 +75,19 @@ function head(u, y, night, tilt, mouth, flash, turn = 0) {
   // comes down to each cup. At night they keep their own colours: the face of each cup a grey that shows on the dark page,
   // so the cup reads as solid and not as a gap between the hood and an outline.
   {
-    const hp = night ? { m: [54, 56, 68], l: [112, 116, 134], d: [22, 23, 29], band: [112, 116, 134] } : { m: P.hp, l: P.hpL, d: P.hpD, band: P.hp }
-    const out = Math.abs(u) - hoodHalf(y), end = y < 19.5 || y > 28.5, deep = end ? 1.7 : 2.7 // dots out from the hood's side; how far the cup stands off it
-    if (y >= 18.5 && y <= 29.5 && out > -1.2 && out <= deep) return { c: out <= 0.2 ? hp.d : end || out > deep - 1 ? hp.l : hp.m, raw: 1 }
-    const s1 = Math.sign(u), thick = y >= 15 ? 2.3 : 1.8
-    if (y < 19 && !inHood(u, y) && (inHood(u - s1 * thick, y) || inHood(u, y + 1.8) || inHood(u - s1 * 1.3, y + 1.3))) return { c: hp.band, raw: 1 }
+    const hp = night ? { m: [60, 64, 77], l: [143, 155, 182], pad: [40, 43, 54], band: [60, 64, 77] } : { m: P.hp, l: P.hpL, pad: P.hpP, band: P.hpD }
+    // A cup: twelve rows tall, standing four dots out past the hood, its corners off. Where it presses on the hood,
+    // a cushion. By day it's solid black with a small highlight, black outermost so it shows against the wall; at
+    // night it's a solid grey with its outer edge lit.
+    const out = Math.abs(u) - hoodHalf(y), end = y < 19.5 || y > 28.5, deep = end ? 3.2 : 4.2
+    if (y >= 18.5 && y <= 29.5 && out > -1.2 && out <= deep) {
+      const lit = night ? end || out > deep - 1 : out > 1.2 && out <= 3.2 && y >= 20.5 && y <= 24.5
+      return { c: out <= 0.2 ? hp.pad : lit ? hp.l : hp.m, raw: 1 }
+    }
+    // The band: two dots thick, lying on the hood from one cup over his crown to the other. By day a short
+    // highlight on it at the crown; at night its whole outer edge is lit.
+    const s1 = Math.sign(u) || 1, near = (d) => inHood(u - s1 * d, y) || inHood(u, y + d) || inHood(u - s1 * d * 0.7, y + d * 0.7)
+    if (y < 19 && !inHood(u, y) && near(2.2)) return { c: !near(1.2) && (night || (u >= -6 && u <= -1 && y < 15)) ? hp.l : hp.band, raw: 1 }
   }
   if (!inHood(u, y)) return null
   // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
