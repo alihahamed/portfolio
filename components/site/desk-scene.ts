@@ -56,6 +56,26 @@ const FRINGE = [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0] // how far hi
 function head(u: number, y: number, night: boolean, tilt: number, mouth: string, flash: number, turn = 0): Dot | null {
   const P = DAY, T = (n: number) => Math.round(n * tilt)
   const inHood = (uu: number, yy: number) => Math.abs(uu + (yy < 17 ? (17 - yy) * 0.14 : 0)) <= hoodHalf(yy)
+  // His headphones, over the hood, black, darker than the cloth. A cup flat against each side, level with his
+  // glasses: a dark face with a lighter edge all round it so it reads as a cup and not a lump in the hood, and a
+  // cushion where it presses in. A thin band follows the hood up over his crown, thickening into an arm where it
+  // comes down to each cup. At night they keep their own colours: the face of each cup a grey that shows on the dark page,
+  // so the cup reads as solid and not as a gap between the hood and an outline.
+  {
+    const hp = night ? { m: [60, 64, 77], l: [143, 155, 182], pad: [40, 43, 54], band: [60, 64, 77] } : { m: P.hp, l: P.hpL, pad: P.hpP, band: P.hpD }
+    // A cup: twelve rows tall, standing four dots out past the hood, its corners off. Where it presses on the hood,
+    // a cushion. By day it's solid black with a small highlight, black outermost so it shows against the wall; at
+    // night it's a solid grey with its outer edge lit.
+    const out = Math.abs(u) - hoodHalf(y), end = y < 19.5 || y > 28.5, deep = end ? 3.2 : 4.2
+    if (y >= 18.5 && y <= 29.5 && out > -1.2 && out <= deep) {
+      const lit = night ? end || out > deep - 1 : out > 1.2 && out <= 3.2 && y >= 20.5 && y <= 24.5
+      return { c: out <= 0.2 ? hp.pad : lit ? hp.l : hp.m, raw: 1 }
+    }
+    // The band: two dots thick, lying on the hood from one cup over his crown to the other. By day a short
+    // highlight on it at the crown; at night its whole outer edge is lit.
+    const s1 = Math.sign(u) || 1, near = (d: number) => inHood(u - s1 * d, y) || inHood(u, y + d) || inHood(u - s1 * d * 0.7, y + d * 0.7)
+    if (y < 19 && !inHood(u, y) && near(2.2)) return { c: !near(1.2) && (night || (u >= -6 && u <= -1 && y < 15)) ? hp.l : hp.band, raw: 1 }
+  }
   if (!inHood(u, y)) return null
   // The opening isn't a hole: it's an arch over his brow, sides that hang straight, and below his chin the two edges
   // running in to meet in a V on his chest, where the strings come out. `grow` is the same shape that much bigger.
