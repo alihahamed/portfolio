@@ -91,6 +91,14 @@ function head(u: number, y: number, night: boolean, tilt: number, mouth: string,
   else if (mouth === 'smile' && y === m + 1 && a <= 1) c = P.skinD
   else if (!sup(u + far, v, 6, ry - 0.9, 2.5)) c = P.skinD
   else c = P.skin
+  // His beard: a thin moustache across his upper lip, down to the corners of his mouth, and a small goatee that's
+  // only on his chin, five dots wide, with clear skin between it and his lower lip. Light stubble beside it and along
+  // his jaw.
+  if (c === P.skin || c === P.skinD) {
+    if ((y === m - 1 && a <= 3) || (y >= m + 2 && a <= 2)) c = mixc(c, [52, 42, 40], 0.66)
+    else if (y === m && a === 3) c = mixc(c, [52, 42, 40], 0.42)
+    else if ((y >= m - 1 && a >= 3) || y >= m + 2) c = mixc(c, [92, 78, 72], 0.24)
+  }
   // the hood's shade over his face: deepest at his brow, fading all the way down and gone by his mouth; and a little
   // down each side
   c = mixc(c, SHADOW, Math.min(0.8, sm((g0 + 8.5 - y) / 10) * 0.64 + (u / 7.6) ** 2 * 0.2))
