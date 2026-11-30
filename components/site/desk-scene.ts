@@ -516,6 +516,7 @@ function draw(theme: Theme, t: number, final = false) {
 //  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
 //  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
+//  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
 export function scene(theme: Theme, t: number): Dots {
   const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t, true)
   if (theme !== 'night') {
@@ -553,6 +554,10 @@ export function scene(theme: Theme, t: number): Dots {
     if (w === 1) k = d[4] ? 0 : Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.5 * fall(x, y, monEdge + 6, monMid, 18) : 0))
     else if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
     if (k > 0.01 && lit) for (let c = 0; c < 3; c++) d[c] += (lit[c] * COOL[c] - d[c]) * k
+    // the lamp: a warm pool on the desk under its shade, and on what stands in it, brightest under the shade and
+    // fading out smoothly every way, further along the desk than across it
+    const warm = ![2, 7, 8].includes(w) || own ? 0 : 0.9 * Math.exp(-(((x - lamp[0]) / 21) ** 2) - ((y - lamp[1]) / 7.5) ** 2)
+    if (warm > 0.01 && lit) for (let c = 0; c < 3; c++) d[c] += (lit[c] * [1, 0.86, 0.62][c] - d[c]) * warm
   }
   return g
 }
