@@ -31,6 +31,7 @@ export default function Desk() {
 
   useEffect(() => {
     const el = canvas.current!
+    const box = el.parentElement!
     const pen = el.getContext('2d')!
     const image = pen.createImageData(SW, SH)
     const page = document.documentElement
@@ -51,6 +52,7 @@ export default function Desk() {
       dots = scene(page.dataset.theme === 'night' ? 'night' : 'day', still ? STILL : performance.now() / 1000)
       paint()
     }
+    if (still) box.dataset.in = ''
     draw()
     // redrawn when the theme is switched (see the dock), since it may not be moving
     const themes = new MutationObserver(draw)
@@ -64,6 +66,7 @@ export default function Desk() {
       if (rolling) {
         const t = Math.min(1, (now - start) / ROLL)
         front = (SH + EDGE) * (1 - (1 - t) ** 2)
+        if (t > 0.8) box.dataset.in = ''
       }
       if (now - last >= FRAME * 1000) {
         draw()
@@ -92,7 +95,7 @@ export default function Desk() {
   return (
     <div
       data-why="the page ends on a picture with no label: 191 dots by 116, the full width between the rails, its desk running off the bottom of the page. the two labels on the desk's front are the footer. on a narrow screen it's cropped to him and his laptop rather than scaled, so its dots stay on the page's 4px grid."
-      className="relative mx-auto overflow-hidden"
+      className="group relative mx-auto overflow-hidden"
       style={{ height: SH * 4, width: 'round(down, 100%, 4px)' }}
     >
       <canvas
@@ -104,7 +107,7 @@ export default function Desk() {
         className="dots absolute top-0 max-w-none"
         style={{ width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }}
       />
-      <footer className="absolute inset-x-4 bottom-[72px] flex justify-between text-label text-fg lowercase sm:inset-x-6 md:bottom-6">
+      <footer className="absolute inset-x-4 bottom-[72px] flex justify-between text-label text-fg lowercase opacity-0 transition-opacity duration-300 group-data-in:opacity-100 sm:inset-x-6 md:bottom-6">
         <span className={TAG}>ali ahmed, 2026</span>
         <a href="#" className={`${TAG} transition-colors duration-150 hover:text-fg`}>
           back to top ↑
