@@ -73,7 +73,7 @@ export default function Desk() {
         width={SW}
         height={SH}
         role="img"
-        aria-label="Ali at his desk, seen from behind his laptop, in a hoodie with headphones on, a second monitor beside him. On the laptop's lid are stickers of the tools he works with: TypeScript, React, Next.js, Tailwind, Supabase and Expo."
+        aria-label="Ali at his desk, seen from behind his laptop, in a hoodie with headphones on, a second monitor beside him."
         className="dots absolute top-0 max-w-none"
         style={{ width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }}
       />

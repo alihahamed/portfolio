@@ -1,6 +1,6 @@
 // The picture at the foot of the page (Desk.tsx): Ali at his desk, seen from the far side of it, 191 dots by 116.
-// He's behind the desk, working on the laptop in the middle of it, whose lid has its back to us with stickers of his
-// tools on it; a second monitor stands to our left, turned in towards him, so we see its back at an angle. `scene`
+// He's behind the desk, working on the laptop in the middle of it, whose lid has its back to us with the apple on it;
+// a second monitor stands to our left, turned in towards him, so we see its back at an angle. `scene`
 // returns the picture as a grid of dots, row by row, each `[red, green, blue, alpha]` or nothing. By day everything is
 // lit from the upper right, where the window is. At night the light is his screens, and it's cast: you see it only
 // where it lands.
