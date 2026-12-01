@@ -482,18 +482,19 @@ function draw(theme: Theme, t: number, final = false) {
     for (const dx of [0, 1]) if (![1, 4].includes(what[y * SW + x + dx])) g[y * SW + x + dx] = night ? [202, 163, 106, 255 * (1 - p) * 0.7] : [...mixc(g[y * SW + x + dx] ?? WALL, [255, 255, 255], (1 - p) * 0.8), 255]
   }
 
-  // The leads, drawn last because each lies in front of what it crosses. The monitor's two drop out of its ports,
-  // cross to the stand and go through the hole in it. They come out at the foot and part: the power lead goes over the
-  // near edge and down the front of the desk; the video lead lies along the desk, behind the controller, round to a
-  // plug in the side of the laptop. The laptop's charger, the pale one, with a light on its plug, drops from its other
+  // The leads, drawn last because each lies in front of what it crosses. The monitor's sag from its ports to the
+  // hole in the stand, come out on our side, run down the front of the column to the foot, and part there: the power
+  // lead goes over the near edge and down the front of the desk; the video lead lies along the desk, round to a plug
+  // in the side of the laptop. The laptop's charger, the pale one, with a light on its plug, drops from its other
   // side straight over the near edge and down the front.
   const CX = LX + LW, CY = LY + LH + 1 // the charger's plug: its column and its top row
   rect(LX - 2, LY + LH + 1, LX - 1, LY + LH + 2, P.plug)
   rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
   part = 7
   cable([[50, 61], [50, 68], [48, 73], [COL + 4, 74]], lead)
-  cable([[36, 88], [36, DESK_NEAR - 2], [37, DESK_NEAR], [37, DESK_LIP + 3], [36, DESK_LIP + 8], [34, SH - 1]], lead)
-  cable([[55, 86], [62, 88], [72, 89], [LX - 6, 89], [LX - 3, LY + LH + 2]], lead)
+  cable([[COL + 2, 75], [COL + 1, 79], [COL, 83], [38, 87]], lead)
+  cable([[38, 87], [37, DESK_NEAR - 3], [37, DESK_NEAR], [37, DESK_LIP + 3], [36, DESK_LIP + 8], [34, SH - 1]], lead)
+  cable([[38, 87], [46, 90], [60, 91], [72, 91], [LX - 6, 90], [LX - 3, LY + LH + 2]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
 
   return { g, what, mx: OX + LX + LW / 2, lidTop: LY, lidHalf: LW / 2 + 2, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
