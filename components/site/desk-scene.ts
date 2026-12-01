@@ -15,7 +15,7 @@ const FW = 88, FCX = 44
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
 const ell = (x: number, y: number, cx: number, cy: number, rx: number, ry: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 const sup = (x: number, y: number, rx: number, ry: number, n: number) => Math.abs(x / rx) ** n + Math.abs(y / ry) ** n <= 1
-const hash = (x: number, y: number) => {
+export const hash = (x: number, y: number) => {
   let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0
   n = Math.imul(n ^ (n >>> 13), 1274126177)
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296
