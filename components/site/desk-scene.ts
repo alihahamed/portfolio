@@ -405,23 +405,29 @@ function draw(theme: Theme, t: number, final = false) {
   for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 3 * kAt(x)); y <= F0; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.stand : P.hinge) // the column: dark, with its right side lit
   rect(COL + 2, 73, COL + 3, 75, P.bay) // the hole in it
 
-  // The laptop, in front of him, from behind. Its lid is 47 dots by 30 with its top corners rounded; we're on
-  // its unlit side: it's a mid grey,
-  // a tone darker over its lower third, with one light row along its top edge and a darker left edge, and the
-  // apple in the middle of it. Under the lid, a dark hinge nearly its whole width, and then the
-  // back edge of the base, no wider than the lid: a light row over a dark one. At night the lid is a dark shape
-  // against him with light spilling over its top edge.
+  // The laptop, in front of him, from behind. Its lid leans back towards us, so it's wider at the top than at the
+  // hinge, two dots each side, narrowing evenly. We look down on it, so the top of its thickness shows as a light
+  // strip, and its left side, which faces us a little, in shade. Its back is brushed aluminium in four bands, lightest
+  // at the top where it catches the window and darkening towards the hinge, with a sheen running diagonally across its
+  // upper right by day, and the apple in the middle. Under the lid the hinge is a barrel, lit along its top, with the
+  // back corners of the base's deck showing either side of it; then the back edge of the base, two rubber feet and its
+  // shadow on the desk. At night we're on its unlit side: a dark slab, with the screen's light spilling round its top
+  // and down its sides.
   const LX = 83, LY = 55, LW = 47, LH = 30
   const dusk = (c: RGB) => (night ? [c[0] * 0.3, c[1] * 0.32, c[2] * 0.4] : c) // at night we're looking at its unlit side
+  const reach = (y: number) => Math.round(2 - (2 * y) / (LH - 1)) // how far the lid reaches past the hinge's width, each side, on this row
   part = 2
   if (night) rect(LX - 1, LY + LH + 3, LX + LW, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
   part = 4
   for (let y = 0; y < LH; y++) {
-    for (let x = 0; x < LW; x++) {
-      const in1 = Math.min(x, LW - 1 - x)
+    const r = reach(y)
+    for (let x = -r; x < LW + r; x++) {
+      const in1 = Math.min(x + r, LW - 1 + r - x)
       if (in1 + y < 2) continue // the rounded corners
-      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [96, 106, 132] : P.lidL)
-      else put(LX + x, LY + y, dusk(x === 0 ? P.lidD : y >= LH - 10 ? P.lidB : P.lid))
+      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [130, 144, 180] : P.lidL) // the top of its thickness
+      else if (night) put(LX + x, LY + y, x === -r || x === LW - 1 + r ? mixc([118, 130, 165], [44, 49, 66], y / LH) : dusk((y >= LH - 10 ? P.lidB : P.lid))) // the screen's light round its sides
+      else if (x === -r) put(LX + x, LY + y, P.lidD) // its left side, in shade
+      else put(LX + x, LY + y, (y >= LH - 10 ? P.lidB : P.lid))
     }
   }
   ;['...#.', '..#..', '##.##', '####.', '####.', '#####', '.#.#.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 21 + i, LY + 11 + j, night ? [92, 100, 124] : P.mark) })) // the apple, five dots wide, in the middle of the lid: white by day, a soft grey at night
