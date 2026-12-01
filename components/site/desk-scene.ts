@@ -268,7 +268,7 @@ const inside = (v: number, lo: number, hi: number) => v >= lo && v <= hi
 function draw(theme: Theme, t: number, final = false) {
   const night = theme === 'night'
   const P = night ? Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, k === 'led' ? v : dim(v)])) : final ? { ...PAL, ...SUNLIT } : PAL
-  const g: Dots = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop, 5 the window and the wall's things, 7 a lead, 8 a thing on the desk
+  const g: Dots = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop, 5 the window and the wall's things, 7 a lead, 8 a thing on the desk, 9 a flat thing on the desk, which throws no shadow
   let part = 0
   // By day the wall behind everything is warm plaster, clearly darker than the page, fading in over the top few rows,
   // so the pale things in the room (the window's sill and blind, steam, a glass's rim) show against it.
@@ -368,24 +368,28 @@ function draw(theme: Theme, t: number, final = false) {
   // edge falls a little towards the far end and its bottom edge rises more. We see no top face (its top is above our
   // eye), but we do see the edge of its near end, three dots of it, lit. On its back: a raised housing in a lighter
   // tone with a row of vents, the plate the stand bolts to, a slot of ports under the housing, and a badge. The stand
-  // is the same dark metal: an upright column from the plate down to a flat foot on the desk, turned the same way as
-  // the screen, with a hole in the column the leads go through.
+  // is an upright column in the monitor's own dark metal, lit down its right side, with a hole through it for the
+  // leads, standing on a flat plate of paler metal.
   part = 3
   const MN = 71, MF = 17, HZ = 48 // the columns of its near and far ends; the row our eye is level with
   const kAt = (x: number) => 1 - (0.28 * (MN - x)) / (MN - MF) // how big things are in this column, against the near end
   const topAt = (x: number) => Math.round(HZ - 15 * kAt(x)), botAt = (x: number) => Math.round(HZ + 23 * kAt(x))
   const COL = 40 // the left column of the stand's column, which is six dots wide
-  // The foot: a flat plate lying on the desk. Its long edges run off towards the same far point as the screen's, a
-  // row up every seven columns, and each row nearer us starts four columns further left. `r` is how far a dot is
-  // across the plate from its far edge, `u` how far along it from its right end.
-  const FR = 56, F0 = 84, FL = 20, FD = 3
-  for (let y = F0 - 5; y <= F0 + 8; y++) for (let x = FR - FL - 4 * FD - 4; x <= FR; x++) {
-    const r = (y - F0 + (FR - x) / 7) / (11 / 7), u = FR - x - 4 * r
-    if (u < 0 || u > FL || r < 0) continue
-    if (r < FD) put(x, y, r < 0.7 ? P.footL : P.hinge)
-    else if (r < FD + 0.7) put(x, y, P.foot) // its front edge
-    else if (night && r < FD + 1.4) { part = 2; put(x, y, P.woodS); part = 3 } // and, at night, a line of shadow under it
+  // The foot: a flat plate lying on the desk, mostly on the far side of the column, under the screen's weight. It's
+  // turned the way the screen is: its long edges run off towards the screen's far point, a row up every four or five
+  // columns, and its short edges come towards us and to the left. Its corners are (40, 78) and (62, 83) at the back,
+  // (28, 83) and (50, 88) at the front. `a` is how far along it a dot is, `b` how far across it from its far edge. It's
+  // lit along its far edge, dark along its front edge, and being flat it throws no more shadow than a line under that.
+  part = 9
+  for (let y = 76; y <= 91; y++) for (let x = 26; x <= 63; x++) {
+    const a = (5 * (x - 40) + 12 * (y - 78)) / 170, b = (22 * (y - 78) - 5 * (x - 40)) / 170
+    if (a < 0 || a > 1 || b < 0 || b > 1.26) continue
+    const i = y * SW + x + OX, under = g[i]
+    if (b <= 1) put(x, y, b < 0.13 ? P.standL : P.footL)
+    else if (b <= 1.13) put(x, y, P.foot)
+    else if (under && what[i] === 2) g[i] = night ? [...P.woodS, 255] : [under[0] * 0.6, under[1] * 0.6, under[2] * 0.6, 255]
   }
+  part = 3
   for (let x = MF; x <= MN; x++) {
     const k = kAt(x), t0 = topAt(x), b0 = botAt(x), row = (v: number) => Math.round(HZ + v * k) // the row something is on in this column, if at the near end it's v rows below our eye
     for (let y = t0; y <= b0; y++) {
@@ -536,7 +540,7 @@ export function scene(theme: Theme, t: number): Dots {
       continue
     }
     const own = (d[0] > 215 && d[2] < 140) || (d[2] > 200 && d[0] < 120) // a light of its own: the lamp's bulb and rim
-    if ((w === 2 || w === 3 || w === 8) && !own) for (let c = 0; c < 3; c++) d[c] *= w === 3 ? 0.8 : w === 8 ? 0.7 : 0.5 // the room is dark: the desk and the monitor's back start darker than the drawing has them
+    if ((w === 2 || w === 3 || w === 8 || w === 9) && !own) for (let c = 0; c < 3; c++) d[c] *= w === 3 || w === 9 ? 0.8 : w === 8 ? 0.7 : 0.5 // the room is dark: the desk and the monitor's back start darker than the drawing has them
     let k = 0
     // his lenses and his headphones are drawn in their night colours already: they keep them
     if (w === 1) k = d[4] ? 0 : Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.5 * fall(x, y, monEdge + 6, monMid, 18) : 0))
