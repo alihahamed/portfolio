@@ -491,7 +491,7 @@ function draw(theme: Theme, t: number, final = false) {
   rect(LX - 2, LY + LH + 1, LX - 1, LY + LH + 2, P.plug)
   rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
   part = 7
-  cable([[50, 61], [50, 71], [48, 74], [COL + 3, 74]], lead)
+  cable([[50, 61], [50, 68], [48, 73], [COL + 4, 74]], lead)
   cable([[36, 88], [36, DESK_NEAR - 2], [37, DESK_NEAR], [37, DESK_LIP + 3], [36, DESK_LIP + 8], [34, SH - 1]], lead)
   cable([[55, 86], [62, 88], [72, 89], [LX - 6, 89], [LX - 3, LY + LH + 2]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
