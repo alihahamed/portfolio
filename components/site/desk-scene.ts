@@ -491,7 +491,7 @@ function draw(theme: Theme, t: number, final = false) {
   cable([[55, 86], [62, 88], [72, 89], [LX - 6, 89], [LX - 3, LY + LH + 2]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
 
-  return { g, what, mx: OX + LX + LW / 2, lidTop: LY, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
+  return { g, what, mx: OX + LX + LW / 2, lidTop: LY, lidHalf: LW / 2 + 2, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
 }
 
 // The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
@@ -505,7 +505,7 @@ function draw(theme: Theme, t: number, final = false) {
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
 //  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
 export function scene(theme: Theme, t: number): Dots {
-  const { g, what, mx, lidTop, monEdge, monMid, monX, lamp } = draw(theme, t, true)
+  const { g, what, mx, lidTop, lidHalf, monEdge, monMid, monX, lamp } = draw(theme, t, true)
   if (theme !== 'night') {
     // By day the light is the window, behind him on our right, so things on the desk throw short shadows towards us
     // and to our left: three rows of darker wood, fading. And the sun through the window lies on the desk at that
@@ -539,7 +539,11 @@ export function scene(theme: Theme, t: number): Dots {
     let k = 0
     // his lenses and his headphones are drawn in their night colours already: they keep them
     if (w === 1) k = d[4] ? 0 : Math.min(1, 1.25 * fall(x, y, mx, lidTop - 14, 20) * (y < 20 ? 0.35 + 0.65 * sm((y - 8) / 12) : 1) + (x < mx + 6 ? 0.5 * fall(x, y, monEdge + 6, monMid, 18) : 0))
-    else if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
+    // and the lid is backlit: the screen's light is strongest on him in the three rows over its top edge and the two
+    // columns beside its upper half, so it's a dark shape with a glow behind it and not a shape with a bright outline
+    const up = lidTop - y, past = Math.abs(x - mx) - lidHalf
+    if (w === 1 && !d[4] && past < 2) k = Math.max(k, up >= 1 && up <= 3 ? [0.95, 0.7, 0.45][up - 1] : up <= 0 && up > -14 && past > 0 ? (past < 1 ? 0.6 : 0.35) : 0)
+    if ((w === 2 || w === 7 || w === 8) && y <= DESK_NEAR) k = (0.55 * Math.exp(-(((x - mx) / 34) ** 2) - ((y - DESK_FAR - 2) / 5) ** 2) + 0.45 * Math.exp(-(((x - monX) / 24) ** 2) - ((y - DESK_FAR - 3) / 5) ** 2)) * (w === 7 ? 0.5 : 1)
     if (k > 0.01 && lit) for (let c = 0; c < 3; c++) d[c] += (lit[c] * COOL[c] - d[c]) * k
     // the lamp: a warm pool on the desk under its shade, and on what stands in it, brightest under the shade and
     // fading out smoothly every way, further along the desk than across it
