@@ -410,8 +410,8 @@ function draw(theme: Theme, t: number, final = false) {
   // at the top where it catches the window and darkening towards the hinge, with a sheen running diagonally across its
   // upper right by day, and the apple in the middle. Under the lid the hinge is a barrel, lit along its top, with the
   // back corners of the base's deck showing either side of it; then the back edge of the base, two rubber feet and its
-  // shadow on the desk. At night we're on its unlit side: a dark slab, with the screen's light spilling round its top
-  // and down its sides.
+  // shadow on the desk. At night we're on its unlit side, so all of it is dark, edges too; the screen's light shows
+  // on him, just past its top and sides (see `scene`).
   const LX = 83, LY = 55, LW = 47, LH = 30
   const dusk = (c: RGB) => (night ? [c[0] * 0.3, c[1] * 0.32, c[2] * 0.4] : c) // at night we're looking at its unlit side
   const reach = (y: number) => Math.round(2 - (2 * y) / (LH - 1)) // how far the lid reaches past the hinge's width, each side, on this row
@@ -424,8 +424,8 @@ function draw(theme: Theme, t: number, final = false) {
     for (let x = -r; x < LW + r; x++) {
       const in1 = Math.min(x + r, LW - 1 + r - x)
       if (in1 + y < 2) continue // the rounded corners
-      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [130, 144, 180] : P.lidL) // the top of its thickness
-      else if (night) put(LX + x, LY + y, x === -r || x === LW - 1 + r ? mixc([118, 130, 165], [44, 49, 66], y / LH) : dusk(BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])) // the screen's light round its sides
+      if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [56, 62, 80] : P.lidL) // the top of its thickness
+      else if (night) put(LX + x, LY + y, dusk(BANDS[Math.min(3, Math.floor((y - 1) / 7.25))]))
       else if (x === -r) put(LX + x, LY + y, P.lidD) // its left side, in shade
       else put(LX + x, LY + y, y < LH - 8 && inside(x + y * 0.7, LW - 14, LW - 10) ? P.lidS : BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])
     }
