@@ -247,7 +247,6 @@ const PAL = Object.fromEntries(Object.entries({
   rim: '#ffffff', glassW: '#7d8790', glassB: '#dcd8cc', tea: '#8a4a1c', teaL: '#b0652a', teaD: '#5e2f10', pad: '#f2f4f7', padD: '#c3c8d2', padG: '#9aa0ab', padK: '#24262c', lampB: '#2f3138', lampL: '#5c5f6b', bulb: '#f3ecd6',
   bkM: '#7d3340', bkO: '#c2913f', bkT: '#3f6f73', bkC: '#56627a', bkP: '#f1ede2', pot: '#b8683f', potL: '#d48d5e', potS: '#8a4a2c', leaf: '#3f8a4a', leafL: '#74b765',
   copper: '#b5652a', copperL: '#e59a55', copperS: '#7a3f1c', cap: '#7b7f8a', capL: '#b9bcc5',
-  bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b',
   back1: '#555864', back2: '#393b44', back3: '#2d2f36', backT: '#9a9da8', backS: '#62656f', backL: '#5d606b', backD: '#212227', stand: '#8a8d98', standL: '#b4b7c0', standD: '#5c5f69', shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
   lid: '#b1b5bf', lid2: '#a4a8b2', lid3: '#979ba6', lidB: '#898d98', lidS: '#c8ccd3', lidL: '#eef0f3', lidD: '#6f737d', mark: '#f4f5f7', hinge: '#5f626c', hingeD: '#2b2d33', deck: '#c3c6cd', base: '#8d919b', baseD: '#5d616b',
@@ -464,15 +463,11 @@ function draw(theme: Theme, t: number, final = false) {
     const tone = hash(cx, cy) > 0.45 ? P.leaf : P.leafL
     for (let dy = -1; dy <= 1; dy++) for (let dx = dy ? -1 : -2; dx <= (dy ? 0 : 1); dx++) put(cx + dx, cy + dy, dy === 1 && n % 2 ? P.leaf : tone)
   })
-  // Books, at the left, near the front edge of the desk, against the side of the picture's frame: a row of them
-  // standing with their spines towards us, the first upright against the frame and each one after leaning further over onto the last, like dominoes
-  // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
-  // left edge.
-  const BK = -1 - OX, BY = DESK_NEAR - 2 // the column the row starts at, and the row they stand on
-  ;([[1, 17, 4, P.bk1, 0], [5, 16, 3, P.bk2, 0], [8, 17, 4, P.bk4, 0.12], [13, 16, 3, P.bk5, 0.3], [18, 17, 4, P.bk6, 0.5], [25, 15, 3, P.bk1, 0.75]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
-    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(BK + x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === 0 ? mixc(c, [255, 255, 255], 0.3) : i === w - 1 ? mixc(c, [0, 0, 0], 0.3) : c)
+  const BY = 88 // the row the books and the bottle stand on
+  ;([[8, 16, 4, P.bkM, 0], [12, 14, 3, P.bkO, 0], [15, 15, 4, P.bkT, 0], [19, 13, 4, P.bkC, 0.15]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === w - 1 ? mixc(c, [255, 255, 255], 0.3) : i === 0 ? mixc(c, [0, 0, 0], 0.3) : c)
   })
-  shadow(BK, BK + 27, BY + 1)
+  shadow(7, 21, BY + 1)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
