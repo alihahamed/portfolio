@@ -262,19 +262,6 @@ const SUNLIT = Object.fromEntries(Object.entries({
   back1: '#666975', backS: '#9396a1', backL: '#8a8d98', stand: '#a3a6b0', lampB: '#25272d', lampL: '#7a7d89',
 }).map(([k, v]) => [k, hex(v)]))
 
-// The stickers on his lid, in dots. Each is a small piece of backing, round or square, six to eight dots across, in
-// white, black or a colour, with a simple mark on it; that backing is what makes it a sticker and not paint. They're
-// stuck here and there round the apple, not in rows, two of them overlapping, with bare lid between. Each is a little picture, the colours its
-// letters stand for, and where on the back of the lid its top left dot is.
-const STICKERS: { at: number[]; art: string[]; ink: Record<string, string> }[] = [
-  { at: [3, 3], art: ['BBBBBBB', 'BWWWBWW', 'BBWBBWB', 'BBWBBBW', 'BBWBWWB', 'BBBBBBB'], ink: { B: '#3a74b8', W: '#f2f4f7' } }, // typescript: TS on a blue square
-  { at: [12, 7], art: ['.NNNNN.', 'NNCNCNN', 'NCNNNCN', 'NNNCNNN', 'NCNNNCN', 'NNCNCNN', '.NNNNN.'], ink: { N: '#23303f', C: '#59c8e8' } }, // react: an atom on a dark round one
-  { at: [34, 3], art: ['.KKKK.', 'KWKKWK', 'KWWKWK', 'KWKWWK', 'KWKKWK', '.KKKK.'], ink: { K: '#1c1d21', W: '#f2f4f7' } }, // next.js: N on a black disc
-  { at: [7, 19], art: ['.WWWWWW.', 'WWWTTWWW', 'WWTTTTWW', 'WWWWTTTW', 'WTTWWWWW', 'WTTTTWWW', '.WTTWWW.'], ink: { W: '#f2f4f7', T: '#2aa7c4' } }, // tailwind: two waves on a white one
-  { at: [29, 18], art: ['.DDD.', 'DDDGD', 'DDGGD', 'DGGGD', 'DGGDD', 'DGDDD', '.DDD.'], ink: { D: '#22262b', G: '#3fcf8e' } }, // supabase: a bolt on a dark one
-  { at: [38, 8], art: ['.WWWWW.', 'WWWKWWW', 'WWKWKWW', 'WWKWKWW', 'WKWWWKW', 'WKWWWKW', '.WWWWW.'], ink: { W: '#f2f4f7', K: '#1c1d21' } }, // expo, on a white round one, overlapping the next.js one
-]
-
 const inside = (v: number, lo: number, hi: number) => v >= lo && v <= hi
 
 // Everything in the scene as it would be drawn in that theme with no light cast on it. Returns the grid, what each dot
@@ -442,15 +429,6 @@ function draw(theme: Theme, t: number, final = false) {
     put(LX + x, LY + LH, dusk(inside(x, 3, LW - 4) ? P.hingeD : P.base)) // the hinge
     put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
     put(LX + x, LY + LH + 2, dusk(P.baseD))
-  }
-  for (const { at, art, ink } of STICKERS) {
-    const on = (i: number, j: number) => art[j]?.[i] && art[j][i] !== '.'
-    // dimmer at night, but the brightest things on the lid: they're what the picture is about
-    const tone = (h: string) => (night ? dim(hex(h)).map((v) => Math.min(255, v * 1.45)) : hex(h))
-    for (let j = 0; j <= art.length; j++) for (let i = 0; i < art[0].length; i++) {
-      if (on(i, j)) put(LX + at[0] + i, LY + at[1] + j, tone(ink[art[j][i]]))
-      else if (on(i, j - 1) && !night) put(LX + at[0] + i, LY + at[1] + j, P.lidD) // its shadow on the lid, under its bottom edge
-    }
   }
 
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
