@@ -69,7 +69,7 @@ function head(u: number, y: number, night: boolean, tilt: number, mouth: string,
       const outer = out > deep - 1
       let c = out <= 0.2 ? hp.pad : hp.m
       if (night && out > 0.2 && y >= 26.5) c = [96, 106, 134] // the laptop's light
-      else if (night ? u > 0 && outer && y >= 20.5 : out > 1.2 && out <= 3.2 && y >= 20.5 && y <= 24.5) c = hp.l // the monitor's; by day, a patch of grey
+      else if (night ? u > 0 && outer && y >= 20.5 : u < 0 && outer && !end) c = hp.l // the monitor's, or the window's
       return { c, raw: 1 }
     }
     const s1 = Math.sign(u) || 1, near = (d: number) => inHood(u - s1 * d, y) || inHood(u, y + d) || inHood(u - s1 * d * 0.7, y + d * 0.7)
