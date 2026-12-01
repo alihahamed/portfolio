@@ -459,6 +459,7 @@ function draw(theme: Theme, t: number, final = false) {
   for (let r = 0; r < 10; r++) for (let x = -3 + (r < 6 ? 1 : 2); x <= 7 - (r < 6 ? 1 : 2); x++) put(x, 76 + r, r === 0 ? P.potS : x >= 5 - (r < 6 ? 0 : 1) ? P.potL : x <= -1 ? P.potS : P.pot)
   rect(-3, 75, 7, 75, P.potL) // its rim
   shadow(-4, 5, 86)
+  for (let y = 50; y <= 76; y++) for (let x = -6; x <= 18; x++) if (ell(x, y, 4, 65, 10.5, 12.5)) put(x, y, P.leafD)
   // Books, at the left, near the front edge of the desk, against the side of the picture's frame: a row of them
   // standing with their spines towards us, the first upright against the frame and each one after leaning further over onto the last, like dominoes
   // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
