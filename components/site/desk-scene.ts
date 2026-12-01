@@ -428,7 +428,7 @@ function draw(theme: Theme, t: number, final = false) {
       if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [130, 144, 180] : P.lidL) // the top of its thickness
       else if (night) put(LX + x, LY + y, x === -r || x === LW - 1 + r ? mixc([118, 130, 165], [44, 49, 66], y / LH) : dusk(BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])) // the screen's light round its sides
       else if (x === -r) put(LX + x, LY + y, P.lidD) // its left side, in shade
-      else put(LX + x, LY + y, BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])
+      else put(LX + x, LY + y, y < LH - 8 && inside(x + y * 0.7, LW - 14, LW - 10) ? P.lidS : BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])
     }
   }
   ;['...#.', '..#..', '##.##', '####.', '####.', '#####', '.#.#.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 21 + i, LY + 11 + j, night ? [92, 100, 124] : P.mark) })) // the apple, five dots wide, in the middle of the lid: white by day, a soft grey at night
