@@ -460,6 +460,10 @@ function draw(theme: Theme, t: number, final = false) {
   rect(-3, 75, 7, 75, P.potL) // its rim
   shadow(-4, 5, 86)
   for (let y = 50; y <= 76; y++) for (let x = -6; x <= 18; x++) if (ell(x, y, 4, 65, 10.5, 12.5)) put(x, y, P.leafD)
+  ;[[3, 52], [0, 55], [6, 55], [-3, 58], [3, 58], [9, 58], [-5, 61], [1, 61], [6, 61], [12, 61], [-4, 64], [2, 64], [8, 64], [14, 64], [-6, 67], [0, 67], [5, 67], [11, 67], [16, 67], [-5, 70], [1, 70], [7, 70], [13, 70], [-6, 73], [10, 74], [-5, 77], [-6, 81]].forEach(([cx, cy], n) => {
+    const tone = hash(cx, cy) > 0.45 ? P.leaf : P.leafL
+    for (let dy = -1; dy <= 1; dy++) for (let dx = dy ? -1 : -2; dx <= (dy ? 0 : 1); dx++) put(cx + dx, cy + dy, dy === 1 && n % 2 ? P.leaf : tone)
+  })
   // Books, at the left, near the front edge of the desk, against the side of the picture's frame: a row of them
   // standing with their spines towards us, the first upright against the frame and each one after leaning further over onto the last, like dominoes
   // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
