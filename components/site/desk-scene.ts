@@ -461,7 +461,11 @@ function draw(theme: Theme, t: number, final = false) {
   for (let y = 50; y <= 76; y++) for (let x = -6; x <= 18; x++) if (ell(x, y, 4, 65, 10.5, 12.5)) put(x, y, P.leafD)
   ;[[3, 52], [0, 55], [6, 55], [-3, 58], [3, 58], [9, 58], [-5, 61], [1, 61], [6, 61], [12, 61], [-4, 64], [2, 64], [8, 64], [14, 64], [-6, 67], [0, 67], [5, 67], [11, 67], [16, 67], [-5, 70], [1, 70], [7, 70], [13, 70], [-6, 73], [10, 74], [-5, 77], [-6, 81]].forEach(([cx, cy], n) => {
     const tone = hash(cx, cy) > 0.45 ? P.leaf : P.leafL
-    for (let dy = -1; dy <= 1; dy++) for (let dx = dy ? -1 : -2; dx <= (dy ? 0 : 1); dx++) put(cx + dx, cy + dy, dy === 1 && n % 2 ? P.leaf : tone)
+    // They stir: now and then a breath of air goes through, and the leaves it reaches shift a dot and back, the top
+    // of the plant and the two hanging ends the most, the ones down by the pot not at all.
+    const loose = cy > 75 ? 0.8 : (76 - cy) / 24, air = 0.5 + 0.5 * Math.sin(t * 0.23)
+    const sway = Math.round(Math.sin(t * 0.7 + cy * 0.25 + cx * 0.1) * air * loose * 0.9)
+    for (let dy = -1; dy <= 1; dy++) for (let dx = dy ? -1 : -2; dx <= (dy ? 0 : 1); dx++) put(cx + sway + dx, cy + dy, dy === 1 && n % 2 ? P.leaf : tone)
   })
   const BY = 88 // the row the books and the bottle stand on
   ;([[7, 16, 4, P.bkM, 0.12], [11, 14, 3, P.bkO, 0.15], [14, 15, 4, P.bkT, 0.18], [18, 13, 4, P.bkC, 0.2]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
