@@ -245,7 +245,9 @@ const PAL = Object.fromEntries(Object.entries({
   wood: '#a08263', woodF: '#b3936f', woodN: '#8d7157', woodL: '#d6b996', woodS: '#6b5644', lip: '#c8aa88', front: '#5f4b3b', cord: '#e4e5e9', sash: '#8a8d96', sill: '#8a8d96', sillT: '#e6e7ea', blind: '#ece8de', blindD: '#c9c4b6', potD: '#5a3a2c', leafD: '#2f5a33',
   rail: '#b3936f', railD: '#8d7157', hang: '#3a3c42', coat: '#66704e', coatL: '#8a956c', coatD: '#3f4631', coatS: '#566043', lining: '#d9792b', wall: '#fafaf9',
   rim: '#ffffff', glassW: '#7d8790', glassB: '#dcd8cc', tea: '#8a4a1c', teaL: '#b0652a', teaD: '#5e2f10', pad: '#f2f4f7', padD: '#c3c8d2', padG: '#9aa0ab', padK: '#24262c', lampB: '#2f3138', lampL: '#5c5f6b', bulb: '#f3ecd6',
-  bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b', bkP: '#f1ede2', bkPD: '#cfc8b6', gilt: '#d9c27a', ribbon: '#c0392b',
+  bkM: '#7d3340', bkO: '#c2913f', bkT: '#3f6f73', bkC: '#56627a', bkP: '#f1ede2', pot: '#b8683f', potL: '#d48d5e', potS: '#8a4a2c', leaf: '#3f8a4a', leafL: '#74b765',
+  copper: '#b5652a', copperL: '#e59a55', copperS: '#7a3f1c', cap: '#7b7f8a', capL: '#b9bcc5',
+  bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b',
   back1: '#555864', back2: '#393b44', back3: '#2d2f36', backT: '#9a9da8', backS: '#62656f', backL: '#5d606b', backD: '#212227', stand: '#8a8d98', standL: '#b4b7c0', standD: '#5c5f69', shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
   lid: '#b1b5bf', lid2: '#a4a8b2', lid3: '#979ba6', lidB: '#898d98', lidS: '#c8ccd3', lidL: '#eef0f3', lidD: '#6f737d', mark: '#f4f5f7', hinge: '#5f626c', hingeD: '#2b2d33', deck: '#c3c6cd', base: '#8d919b', baseD: '#5d616b',
@@ -448,6 +450,15 @@ function draw(theme: Theme, t: number, final = false) {
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
   part = 8
   const shadow = (x0: number, x1: number, y: number) => { part = 2; if (night) rect(x0, y, x1, y, P.woodS); part = 8 } // at night only: by day things throw cast shadows
+  // The left end of the desk, so it isn't bare: three things kept together. In the back corner, a money plant in a
+  // terracotta pot: a mound of heart-shaped leaves in three greens, dark between them, that climbs the wall and
+  // reaches the monitor's far edge. Resting against the pot, a row of four books with their spines towards us, in
+  // quiet colours (maroon, ochre, teal, slate), each with a paler band and a lit right edge: the first leans its top
+  // on the pot's rim and each one after leans on the one before, a little further over. And just past the row, on its
+  // own, a copper water bottle with a steel cap.
+  for (let r = 0; r < 10; r++) for (let x = -3 + (r < 6 ? 1 : 2); x <= 7 - (r < 6 ? 1 : 2); x++) put(x, 76 + r, r === 0 ? P.potS : x >= 5 - (r < 6 ? 0 : 1) ? P.potL : x <= -1 ? P.potS : P.pot)
+  rect(-3, 75, 7, 75, P.potL) // its rim
+  shadow(-4, 5, 86)
   // Books, at the left, near the front edge of the desk, against the side of the picture's frame: a row of them
   // standing with their spines towards us, the first upright against the frame and each one after leaning further over onto the last, like dominoes
   // going down. Each is three or four dots thick, a different colour, with a paler band near its top and a lighter
