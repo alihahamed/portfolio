@@ -34,8 +34,8 @@ export default function Home() {
         {/* Where the cat lands if she leaps off an end of the activity box after the pointer: just outside the pillar
             on that side, at the bottom of the page, straight down from where she jumped. On a phone there's no room
             out there, so on the desk, near its front edge, 16px in. */}
-        <FallenCat side="left" className="absolute bottom-[124px] left-7 sm:right-full sm:bottom-0 sm:left-auto sm:mr-6" />
-        <FallenCat side="right" className="absolute right-7 bottom-[124px] sm:right-auto sm:bottom-0 sm:left-full sm:ml-6" />
+        <FallenCat side="left" className="absolute bottom-[100px] left-7 sm:right-full sm:bottom-0 sm:left-auto sm:mr-6" />
+        <FallenCat side="right" className="absolute right-7 bottom-[100px] sm:right-auto sm:bottom-0 sm:left-full sm:ml-6" />
       </main>
       <Dock />
     </div>
