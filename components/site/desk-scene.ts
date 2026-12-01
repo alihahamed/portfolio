@@ -1,4 +1,4 @@
-// The picture at the foot of the page (Desk.tsx): Ali at his desk, seen from the far side of it, 191 dots by 125.
+// The picture at the foot of the page (Desk.tsx): Ali at his desk, seen from the far side of it, 191 dots by 116.
 // He's behind the desk, working on the laptop in the middle of it, whose lid has its back to us with stickers of his
 // tools on it; a second monitor stands to our left, turned in towards him, so we see its back at an angle. `scene`
 // returns the picture as a grid of dots, row by row, each `[red, green, blue, alpha]` or nothing. By day everything is
@@ -232,7 +232,7 @@ function figure(theme: Theme, t: number, pose: Partial<ReturnType<typeof state>>
   return g
 }
 
-export const SW = 191, SH = 125
+export const SW = 191, SH = 116
 // The room was drawn 180 dots wide and the picture is now 191, the whole width between the page's rails: everything in
 // it is placed OX columns in from the left, and the wall and the desk run on to both edges.
 const OX = 6
@@ -367,7 +367,7 @@ function draw(theme: Theme, t: number, final = false) {
 
   // The desk, wood. Its top is a plane we look down on, in three flat tones that darken towards us, each band deeper
   // than the one behind it, with light along the far edge. Then a lighter lip along the front edge, and under that
-  // its front, the darkest, a slab 27 rows deep that runs off the bottom of the picture, which is the bottom of the
+  // its front, the darkest, a slab 18 rows deep that runs off the bottom of the picture, which is the bottom of the
   // page: the page's last line and the dock sit on it (see Desk.tsx).
   for (let x = -OX; x < SW - OX; x++) {
     put(x, DESK_FAR, P.woodL)

@@ -64,7 +64,7 @@ export default function Desk() {
 
   return (
     <div
-      data-why="the page ends on a picture with no label: 191 dots by 125, the full width between the rails, its desk running off the bottom of the page. the two labels on the desk's front are the footer. on a narrow screen it's cropped to him and his laptop rather than scaled, so its dots stay on the page's 4px grid."
+      data-why="the page ends on a picture with no label: 191 dots by 116, the full width between the rails, its desk running off the bottom of the page. the two labels on the desk's front are the footer. on a narrow screen it's cropped to him and his laptop rather than scaled, so its dots stay on the page's 4px grid."
       className="relative mx-auto overflow-hidden"
       style={{ height: SH * 4, width: 'round(down, 100%, 4px)' }}
     >
