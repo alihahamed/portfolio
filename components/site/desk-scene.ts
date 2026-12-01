@@ -424,7 +424,7 @@ function draw(theme: Theme, t: number, final = false) {
       else put(LX + x, LY + y, dusk(x === 0 ? P.lidD : y >= LH - 10 ? P.lidB : P.lid))
     }
   }
-  ;['....#..', '...#...', '.##.##.', '#######', '######.', '######.', '#######', '.##.##.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 20 + i, LY + 10 + j, night ? [92, 100, 124] : P.mark) })) // the apple on a MacBook's lid: white by day, a soft grey at night, dimmer than the stickers
+  ;['...#.', '..#..', '##.##', '####.', '####.', '#####', '.#.#.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 21 + i, LY + 11 + j, night ? [92, 100, 124] : P.mark) })) // the apple, five dots wide, in the middle of the lid: white by day, a soft grey at night
   for (let x = 0; x < LW; x++) {
     put(LX + x, LY + LH, dusk(inside(x, 3, LW - 4) ? P.hingeD : P.base)) // the hinge
     put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
