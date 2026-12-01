@@ -419,15 +419,16 @@ function draw(theme: Theme, t: number, final = false) {
   part = 2
   if (night) rect(LX - 1, LY + LH + 3, LX + LW, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
   part = 4
+  const BANDS = [P.lid, P.lid2, P.lid3, P.lidB]
   for (let y = 0; y < LH; y++) {
     const r = reach(y)
     for (let x = -r; x < LW + r; x++) {
       const in1 = Math.min(x + r, LW - 1 + r - x)
       if (in1 + y < 2) continue // the rounded corners
       if (y === 0 || in1 + y === 2) put(LX + x, LY + y, night ? [130, 144, 180] : P.lidL) // the top of its thickness
-      else if (night) put(LX + x, LY + y, x === -r || x === LW - 1 + r ? mixc([118, 130, 165], [44, 49, 66], y / LH) : dusk((y >= LH - 10 ? P.lidB : P.lid))) // the screen's light round its sides
+      else if (night) put(LX + x, LY + y, x === -r || x === LW - 1 + r ? mixc([118, 130, 165], [44, 49, 66], y / LH) : dusk(BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])) // the screen's light round its sides
       else if (x === -r) put(LX + x, LY + y, P.lidD) // its left side, in shade
-      else put(LX + x, LY + y, (y >= LH - 10 ? P.lidB : P.lid))
+      else put(LX + x, LY + y, BANDS[Math.min(3, Math.floor((y - 1) / 7.25))])
     }
   }
   ;['...#.', '..#..', '##.##', '####.', '####.', '#####', '.#.#.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 21 + i, LY + 11 + j, night ? [92, 100, 124] : P.mark) })) // the apple, five dots wide, in the middle of the lid: white by day, a soft grey at night
