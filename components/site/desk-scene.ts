@@ -249,7 +249,7 @@ const PAL = Object.fromEntries(Object.entries({
   bk1: '#2f4f9e', bk2: '#b0452f', bk4: '#2f7a55', bk5: '#e2a72e', bk6: '#d9792b', bkP: '#f1ede2', bkPD: '#cfc8b6', gilt: '#d9c27a', ribbon: '#c0392b',
   back1: '#555864', back2: '#393b44', back3: '#2d2f36', backT: '#9a9da8', backS: '#62656f', backL: '#5d606b', backD: '#212227', stand: '#8a8d98', standL: '#b4b7c0', standD: '#5c5f69', shell: '#5b5f6b', shellL: '#9296a3', shellD: '#23252b', bulge: '#42454f', bulgeL: '#787c89', bulgeD: '#17181c', jack: '#4ec07a', plate: '#202228', screw: '#a4a8b4', badge: '#b3b6c1',
   label: '#c3c6cf', labelD: '#6b6e79', bay: '#0b0c0f', usb: '#3b6fd6', hdmi: '#d8d9dd', neck: '#34363d', neckL: '#5c5f6b', neckD: '#1b1c21', foot: '#2a2c32', footL: '#6c6f7a',
-  lid: '#9ea2ad', lidL: '#eef0f3', lidD: '#6f737d', lidB: '#8b8f9a', mark: '#f4f5f7', hinge: '#50535c', hingeD: '#3a3d45', base: '#7d818c', baseD: '#55585f',
+  lid: '#b1b5bf', lid2: '#a4a8b2', lid3: '#979ba6', lidB: '#898d98', lidS: '#c8ccd3', lidL: '#eef0f3', lidD: '#6f737d', mark: '#f4f5f7', hinge: '#5f626c', hingeD: '#2b2d33', deck: '#c3c6cd', base: '#8d919b', baseD: '#5d616b',
   wire: '#3a3530', wireL: '#9a9da9', plug: '#17181c', led: '#f0a030',
 }).map(([k, v]) => [k, hex(v)]))
 
