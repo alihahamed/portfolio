@@ -417,7 +417,7 @@ function draw(theme: Theme, t: number, final = false) {
   const dusk = (c: RGB) => (night ? [c[0] * 0.3, c[1] * 0.32, c[2] * 0.4] : c) // at night we're looking at its unlit side
   const reach = (y: number) => Math.round(2 - (2 * y) / (LH - 1)) // how far the lid reaches past the hinge's width, each side, on this row
   part = 2
-  if (night) rect(LX - 1, LY + LH + 3, LX + LW, LY + LH + 3, P.woodS) // a line of shadow where it sits on the desk, at night; by day it throws a cast shadow
+  rect(LX - 1, LY + LH + 4, LX + LW, LY + LH + 4, P.woodS) // its shadow on the desk
   part = 4
   const BANDS = [P.lid, P.lid2, P.lid3, P.lidB]
   for (let y = 0; y < LH; y++) {
@@ -433,9 +433,12 @@ function draw(theme: Theme, t: number, final = false) {
   }
   ;['...#.', '..#..', '##.##', '####.', '####.', '#####', '.#.#.'].forEach((line, j) => [...line].forEach((ch, i) => { if (ch === '#') put(LX + 21 + i, LY + 11 + j, night ? [92, 100, 124] : P.mark) })) // the apple, five dots wide, in the middle of the lid: white by day, a soft grey at night
   for (let x = 0; x < LW; x++) {
-    put(LX + x, LY + LH, dusk(inside(x, 3, LW - 4) ? P.hingeD : P.base)) // the hinge
-    put(LX + x, LY + LH + 1, dusk(P.base)) // the back edge of the base
-    put(LX + x, LY + LH + 2, dusk(P.baseD))
+    const barrel = inside(x, 4, LW - 5)
+    put(LX + x, LY + LH, dusk(barrel ? P.hinge : P.deck)) // the hinge, lit along its top, and the deck's corners beside it
+    put(LX + x, LY + LH + 1, dusk(barrel ? P.hingeD : P.deck))
+    put(LX + x, LY + LH + 2, dusk(P.base)) // the back edge of the base
+    put(LX + x, LY + LH + 3, dusk(P.baseD))
+    if (inside(x, 2, 5) || inside(x, LW - 6, LW - 3)) put(LX + x, LY + LH + 4, P.plug) // its feet
   }
 
   // Things on the desk. They're part 8. At night each has a row of shadow on the wood under it, a little to our left.
