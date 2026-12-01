@@ -11,7 +11,7 @@ import { FRAME, HIM, SH, SW, hash, scene } from '@/components/site/desk-scene'
 //
 // The first time it comes into view it rolls out from the top down, like a rug: above the rolling edge the picture is
 // all there, below it nothing yet, and over the edge's ten rows the dots come in scattered, more of them the further
-// up. It takes three quarters of a second, fast at first and slowing as it reaches the floor, and the labels fade in
+// up. It takes a little over a second, fast at first and slowing as it reaches the floor, and the labels fade in
 // as it lands. With motion turned down it's simply there.
 //
 // On the desk's front, as two paper labels stuck to the wood, is the page's last line: whose it is, and the way back
@@ -23,7 +23,7 @@ import { FRAME, HIM, SH, SW, hash, scene } from '@/components/site/desk-scene'
 // page's dots: it's cropped to him and his laptop, shifted by whole dots, in a box a whole number of dots wide.
 const STILL = 2 * FRAME // the moment shown when motion is turned down
 const TAG = 'bg-bg px-2 py-1' // a label: 24px tall, six dots
-const ROLL = 750 // ms the picture takes to roll out
+const ROLL = 1200 // ms the picture takes to roll out
 const EDGE = 10 // rows of the rolling edge, where the dots come in scattered
 
 export default function Desk() {
