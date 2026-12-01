@@ -468,6 +468,10 @@ function draw(theme: Theme, t: number, final = false) {
     for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === w - 1 ? mixc(c, [255, 255, 255], 0.3) : i === 0 ? mixc(c, [0, 0, 0], 0.3) : c)
   })
   shadow(6, 20, BY + 1)
+  const BT = 24 // the bottle's left column: a cap, a shoulder and a body, lit down its right
+  rect(BT + 1, BY - 13, BT + 2, BY - 12, P.copperS)
+  for (let y = BY - 11; y <= BY; y++) for (let i = 0; i < 4; i++) put(BT + i, y, y === BY - 11 && (i === 0 || i === 3) ? P.copperS : i === 2 ? P.copperL : i === 0 ? P.copperS : P.copper)
+  shadow(BT - 1, BT + 2, BY + 1)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
