@@ -464,10 +464,10 @@ function draw(theme: Theme, t: number, final = false) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = dy ? -1 : -2; dx <= (dy ? 0 : 1); dx++) put(cx + dx, cy + dy, dy === 1 && n % 2 ? P.leaf : tone)
   })
   const BY = 88 // the row the books and the bottle stand on
-  ;([[8, 16, 4, P.bkM, 0], [12, 14, 3, P.bkO, 0], [15, 15, 4, P.bkT, 0], [19, 13, 4, P.bkC, 0.15]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
+  ;([[7, 16, 4, P.bkM, 0.12], [11, 14, 3, P.bkO, 0.15], [14, 15, 4, P.bkT, 0.18], [18, 13, 4, P.bkC, 0.2]] as [number, number, number, RGB, number][]).forEach(([x, h, w, c, lean]) => {
     for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) put(x + i - Math.round(k * lean), BY - k, k === h - 3 || k === h - 4 ? P.bkP : i === w - 1 ? mixc(c, [255, 255, 255], 0.3) : i === 0 ? mixc(c, [0, 0, 0], 0.3) : c)
   })
-  shadow(7, 21, BY + 1)
+  shadow(6, 20, BY + 1)
   // A lamp, at the right end, in the back corner: a base, a long jointed arm up and back over the desk, and a shade
   // that widens downwards. It's off by day and on at night.
   const LAMP = [154, DESK_FAR + 10], SHADE = [158, 50] // the middle of the pool of light it throws on the desk; the top of its shade
