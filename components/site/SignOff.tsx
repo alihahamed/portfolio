@@ -7,7 +7,9 @@ export default function SignOff() {
   return (
     <Section id="hi" label="Say hi">
       <p className="text-small text-muted lowercase">Replies within a day, usually much sooner.</p>
-      <p className="mt-2 text-name">{EMAIL}</p>
+      <a href={`mailto:${EMAIL}`} className="mt-2 block w-fit text-name">
+        {EMAIL}
+      </a>
     </Section>
   )
 }
