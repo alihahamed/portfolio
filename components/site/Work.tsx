@@ -135,6 +135,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       {
         name: 'sales os',
         where: 'for its sales reps',
+        stack: ['next.js', 'typescript', 'tailwind'],
         shots: ['stafford-1', 'stafford-2', 'stafford-3', 'stafford-4'],
       },
     ],
