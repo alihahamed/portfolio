@@ -50,10 +50,10 @@ const LINKS: [string, string, string, React.ReactNode][] = [
   ],
 ]
 
-export default function Socials({ className = '' }: { className?: string }) {
+export default function Socials({ skip = [], className = '' }: { skip?: string[]; className?: string }) {
   return (
     <ul className={`flex gap-1 text-muted ${className}`} data-why="each icon is a 24px target with a 16px icon in it.">
-      {LINKS.map(([label, handle, href, icon]) => (
+      {LINKS.filter(([label]) => !skip.includes(label)).map(([label, handle, href, icon]) => (
         <li key={label}>
           <a
             href={href}
