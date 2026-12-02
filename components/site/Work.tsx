@@ -112,6 +112,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       {
         name: 'picker app',
         where: 'for the people on shift',
+        phone: true,
         shots: ['opspro-app-1'],
       },
     ],
