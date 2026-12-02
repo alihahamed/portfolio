@@ -100,7 +100,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
   // a WokeWorks client, listed on its own; no links to its work
   {
     name: 'opspro',
-    what: 'attendance, rosters and pay for shift teams in the uae',
+    what: 'attendance, rosters and pay for shift teams in the uae · built at wokeworks',
     parts: [
       // the hero's live map, the weekly roster, the selfie check and the month-end report
       {
