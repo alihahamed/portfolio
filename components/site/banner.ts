@@ -92,13 +92,18 @@ const SIZE = 0.85 // half the plane's length
 const DEPTH = -5 // how far off it flies
 const SPEED = 18 // dots a second
 const ROPE = 16 // dots of towline
-const BIG = 2 // each dot of the font is this many dots across and down
+// Each dot of the font is two dots across and down, or one in a narrow sky (a phone's), where at two the line would
+// be more than twice as long as the sky is wide and never in view at once.
+const bigIn = (cols: number) => (cols < 200 ? 1 : 2)
 const PAD = 6 // dots of bare cloth at each end
-const TALL = 18 // the banner: a stripe, two clear, twelve of letters, two clear, a stripe
+// the banner: a stripe, two clear, the letters, two clear, a stripe
+const tallFor = (big: number) => 6 * big + 6
 
 export function banner(): Act {
   const text = spell(LINE)
-  const long = text[0].length * BIG + PAD * 2
+  let big = 2
+  let long = 0
+  let tall = 0
   const way = Math.random() < 0.5 ? 1 : -1
   const height = rand(0.2, 0.28) // where across the sky it flies, as a share of the sky's height
   let x = NaN
@@ -107,7 +112,13 @@ export function banner(): Act {
   return (dt, cols, rows, night, put) => {
     const dots = (CAMERA * rows) / 2 / (CAMERA - DEPTH) // dots per unit of length, at its distance
     const half = SIZE * dots
-    if (Number.isNaN(x)) x = way > 0 ? -half - 4 : cols + half + 4 // starts just off one side
+    if (Number.isNaN(x)) {
+      // sized once, for the sky it sets off across
+      big = bigIn(cols)
+      long = text[0].length * big + PAD * 2
+      tall = tallFor(big)
+      x = way > 0 ? -half - 4 : cols + half + 4 // starts just off one side
+    }
     x += way * SPEED * dt
     time += dt
     // done once the end of the banner has gone off the far side
@@ -117,7 +128,7 @@ export function banner(): Act {
     const y = rows * height + 1.2 * Math.sin(time * 0.6)
     const tail: [number, number] = [x - way * half, y]
     const pole = tail[0] - way * ROPE
-    const top = Math.round(y + 3 - TALL / 2) // the banner hangs a little below the line of the plane
+    const top = Math.round(y + 3 - tall / 2) // the banner hangs a little below the line of the plane
 
     // at night the cloth is moonlit: a little dimmer and bluer, but still the brightest thing up there after the moon
     const ink = (c: RGB, k: number): RGB => (night ? [c[0] * 0.8 * k, c[1] * 0.83 * k, c[2] * 0.95 * k] : [c[0] * k, c[1] * k, c[2] * k])
@@ -139,13 +150,13 @@ export function banner(): Act {
       const lift = reach * Math.sin(phase)
       // the letters read left to right whichever way it's going
       const column = (way > 0 ? long - 1 - u : u) - PAD
-      for (let r = 0; r < TALL; r++) {
+      for (let r = 0; r < tall; r++) {
         const row = r - 3
-        const letter = column >= 0 && row >= 0 && row < 6 * BIG && text[Math.floor(row / BIG)][Math.floor(column / BIG)]
-        cell(cx, top + r + lift, ink(r === 0 || r === TALL - 1 || letter ? red : cloth, k))
+        const letter = column >= 0 && row >= 0 && row < 6 * big && text[Math.floor(row / big)][Math.floor(column / big)]
+        cell(cx, top + r + lift, ink(r === 0 || r === tall - 1 || letter ? red : cloth, k))
       }
     }
-    for (let r = -1; r <= TALL; r++) cell(pole, top + r, ink([60, 62, 70], 1)) // the pole along its leading edge
+    for (let r = -1; r <= tall; r++) cell(pole, top + r, ink([60, 62, 70], 1)) // the pole along its leading edge
     outline(cells, night, put)
     cells.forEach(([r, g, b], key) => put(key % 4096, Math.floor(key / 4096), r, g, b))
 
@@ -155,9 +166,9 @@ export function banner(): Act {
       for (let n = 0; n <= steps; n++) put(ax + ((bx - ax) * n) / steps, ay + ((by - ay) * n) / steps, ...ink([70, 74, 86], 1))
     }
     const fork = pole + way * 5
-    line(tail[0], tail[1], fork, top + TALL / 2)
-    line(fork, top + TALL / 2, pole, top)
-    line(fork, top + TALL / 2, pole, top + TALL - 1)
+    line(tail[0], tail[1], fork, top + tall / 2)
+    line(fork, top + tall / 2, pole, top)
+    line(fork, top + tall / 2, pole, top + tall - 1)
 
     // Seen nearly side-on, only a little from above (the others lean further towards you), so it reads by its profile:
     // high wing, wheels, tail, the disc of the propeller.
