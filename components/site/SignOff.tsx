@@ -34,7 +34,7 @@ export default function SignOff() {
             <span aria-live="polite">{copied ? 'copied' : 'copy'}</span>
           </button>
         </div>
-        <Socials className="-mx-1" />
+        <Socials skip={['Email']} className="-mx-1" />
       </div>
     </Section>
   )
