@@ -26,9 +26,10 @@ export default function SignOff() {
           <button
             type="button"
             onClick={copy}
+            aria-label={copied ? 'Email address copied' : 'Copy email address'}
             className="cursor-pointer bg-fg px-2 py-1 text-label text-bg lowercase transition-[scale] duration-150 ease-soft active:scale-[0.97]"
           >
-            {copied ? 'copied' : 'copy'}
+            <span aria-live="polite">{copied ? 'copied' : 'copy'}</span>
           </button>
         </div>
       </div>
