@@ -105,6 +105,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       {
         name: 'website',
         where: 'opspro.ae',
+        stack: ['next.js', 'typescript', 'gsap'],
         shots: ['opspro-1', 'opspro-2', 'opspro-3', 'opspro-4'],
       },
     ],
