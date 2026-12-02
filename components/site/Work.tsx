@@ -99,7 +99,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       },
     ],
   },
-  // a WokeWorks client, listed on its own; no links to its work
+  // WokeWorks clients, each listed on its own with the credit in its line; no links to their work
   {
     name: 'opspro',
     what: 'attendance, rosters and pay for shift teams in the uae · built at wokeworks',
