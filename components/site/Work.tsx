@@ -129,6 +129,17 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
     ],
   },
   {
+    name: 'stafford',
+    what: 'a lead desk that brings dormant mba enquiries back to life',
+    parts: [
+      {
+        name: 'sales os',
+        where: 'for its sales reps',
+        shots: ['stafford-1'],
+      },
+    ],
+  },
+  {
     name: 'ourhive',
     what: 'a community app for schools, teams and neighbourhoods',
     parts: [
