@@ -1,12 +1,20 @@
 'use client'
 
+import { useState } from 'react'
 import Section from '@/components/site/Section'
 
 // The end of the page, in place of a contact section and a footer: when he'll reply, and his email.
 const EMAIL = 'aliahmedyus@gmail.com'
 
 export default function SignOff() {
-  const copy = () => navigator.clipboard.writeText(EMAIL)
+  const [copied, setCopied] = useState(false)
+  const copy = () =>
+    navigator.clipboard
+      .writeText(EMAIL)
+      .then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1600)
+      })
   return (
     <Section id="hi" label="Say hi">
       <p className="text-small text-muted lowercase">Replies within a day, usually much sooner.</p>
@@ -20,7 +28,7 @@ export default function SignOff() {
             onClick={copy}
             className="cursor-pointer bg-fg px-2 py-1 text-label text-bg lowercase transition-[scale] duration-150 ease-soft active:scale-[0.97]"
           >
-            copy
+            {copied ? 'copied' : 'copy'}
           </button>
         </div>
       </div>
