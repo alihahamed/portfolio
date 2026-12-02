@@ -132,6 +132,8 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
     name: 'stafford',
     what: 'a lead desk that brings dormant mba enquiries back to life',
     parts: [
+      // the morning view, the inbox of people nobody has answered, the assistant open beside it, and a lead's whatsapp
+      // thread (all demo data)
       {
         name: 'sales os',
         where: 'for its sales reps',
