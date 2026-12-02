@@ -286,11 +286,12 @@ function stalk(cat: HTMLButtonElement, setPose: (pose: Pose) => void) {
 // a heart of dots, in the pink of her nose
 const HEART = ['.#.#.', '#####', '.###.', '..#..']
 const PURR = 2600 // ms a purr lasts
+const BELLY = 1600 // ms she stays on her back
 
 // Asleep on the box. Goes inside the box (which must be `relative`), sitting on its top edge.
 export default function Cat({ className = '' }: { className?: string }) {
   const [pose, setPose] = useState<Pose>(SLEEP)
-  const [mood, setMood] = useState<'asleep' | 'purring'>('asleep') // being petted, on a touch screen
+  const [mood, setMood] = useState<'asleep' | 'purring' | 'belly'>('asleep') // being petted, on a touch screen
   const settle = useRef(0)
   const [touch, setTouch] = useState(false) // no hover: a touch screen
   const me = useRef<HTMLButtonElement>(null)
@@ -308,6 +309,15 @@ export default function Cat({ className = '' }: { className?: string }) {
 
   const pet = () => {
     clearTimeout(settle.current)
+    if (mood === 'purring') {
+      setMood('belly')
+      setPose(fallen())
+      settle.current = window.setTimeout(() => {
+        setPose(SLEEP)
+        setMood('asleep')
+      }, BELLY)
+      return
+    }
     setMood('purring')
     settle.current = window.setTimeout(() => setMood('asleep'), PURR)
   }
