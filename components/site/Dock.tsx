@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useInspect } from '@/components/site/Inspect'
 
-// The dock: the page's only navigation, fixed to the bottom centre so the sky stays clear. Section jumps, then the
+// The dock: the page's only navigation, fixed to the bottom centre so the sky stays clear. It slides down out of the way
+// while you scroll down the page and comes back up as soon as you scroll up; it stays near the top of the page, at the
+// very bottom (where the footer's labels sit either side of it), and while anything in it has focus. Section jumps, then the
 // switch for inspect mode (see Inspect.tsx), on screens with a pointer, and the theme switch.
 const LINKS = [
   ['Work', '#work'],
