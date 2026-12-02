@@ -132,6 +132,12 @@
     opacity: 1;
   }
 }
+/* the cat purring when she's petted (Cat.tsx): a fine tremble, a pixel at a time */
+@keyframes purr {
+  50% {
+    translate: 0 1px;
+  }
+}
 @keyframes snooze {
   15% {
     opacity: 1;
