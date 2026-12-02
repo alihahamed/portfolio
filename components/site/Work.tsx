@@ -32,6 +32,13 @@ const MARKS: Record<string, React.ReactNode> = {
       </g>
     </svg>
   ),
+  // its own two rings, the near one in the text colour and the far one in its teal
+  opspro: (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="size-5 shrink-0">
+      <circle cx="64" cy="50" r="23" fill="none" stroke="#00CCBC" strokeWidth="12" />
+      <circle cx="36" cy="50" r="23" fill="none" stroke="currentColor" strokeWidth="12" />
+    </svg>
+  ),
   // no logo of its own yet, so a square with its initial cut out, in the manner of the other two
   findmyatma: (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="size-5 shrink-0">
