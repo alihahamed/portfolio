@@ -102,6 +102,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
     name: 'opspro',
     what: 'attendance, rosters and pay for shift teams in the uae',
     parts: [
+      // the hero's live map, the weekly roster, the selfie check and the month-end report
       {
         name: 'website',
         where: 'opspro.ae',
