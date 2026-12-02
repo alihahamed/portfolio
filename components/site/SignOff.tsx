@@ -4,7 +4,9 @@ import { useState } from 'react'
 import Section from '@/components/site/Section'
 import Socials from '@/components/site/Socials'
 
-// The end of the page, in place of a contact section and a footer: when he'll reply, and his email.
+// The end of the page, just before the desk: when he'll reply, then his email at the size of his name in the intro,
+// so the page opens on his name and closes on his address, with a button beside it that copies it (clicking the
+// address itself opens a new mail), and his socials on the right, the same row as in the intro, less the email.
 const EMAIL = 'aliahmedyus@gmail.com'
 
 export default function SignOff() {
