@@ -110,8 +110,11 @@ export function GithubCalendar({
   }, [username, tries])
 
   const weeks = days ? toWeeks(days) : BLANK
-  // the year in one row, or in two halves (27 weeks over 26) on a narrow screen
-  const halves = room ? [weeks.slice(0, 27), weeks.slice(27)] : [weeks]
+  // the year in one row, or on a narrow screen in two halves, split at the first of the month nearest the middle so
+  // each row begins on a month
+  const starts = weeks.flatMap((week, w) => (w > 0 && week.some((d) => d.date.endsWith('-01')) ? [w] : []))
+  const split = starts.reduce((best, w) => (Math.abs(w - 26.5) < Math.abs(best - 26.5) ? w : best), starts[0] ?? 27)
+  const halves = room ? [weeks.slice(0, split), weeks.slice(split)] : [weeks]
   const small = room > 0
   // a day's block and the step from one to the next: 2 by 2 of 3px dots, spaced so the longer row fills the width
   const step = small ? Math.max(9, Math.floor((room - 7) / (Math.max(...halves.map((h) => h.length)) - 1))) : DAY
