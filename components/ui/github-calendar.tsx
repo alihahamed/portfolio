@@ -41,7 +41,7 @@ const BLANK = toWeeks(
   })),
 )
 
-function Block({ level, x, y, small = false }: { level: number; x: number; y: number; small?: boolean }) {
+function Block({ level, x, y, small }: { level: number; x: number; y: number; small: boolean }) {
   const dot = small ? 3 : DOT
   const gap = small ? 1 : GAP
   return (
@@ -75,7 +75,19 @@ export function GithubCalendar({
     y: number
   } | null>(null)
   const box = React.useRef<HTMLDivElement>(null)
-  const scroller = React.useRef<HTMLDivElement>(null)
+  // 0 while the full-size year fits in one row; otherwise the room there is for the year in two halves
+  const [room, setRoom] = React.useState(0)
+  React.useEffect(() => {
+    const el = box.current!
+    const fit = () => {
+      const room = el.clientWidth - 32 // inside the box's 16px padding
+      setRoom(room < 52 * DAY + BLOCK ? room : 0) // the year at full size is 686px
+    }
+    fit()
+    const watch = new ResizeObserver(fit)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
 
   React.useEffect(() => {
     let live = true
@@ -94,19 +106,22 @@ export function GithubCalendar({
     }
   }, [username, tries])
 
-  // on a narrow screen the year scrolls sideways; start at this week, not a year ago
-  React.useEffect(() => {
-    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth
-  }, [days])
-
   const weeks = days ? toWeeks(days) : BLANK
-  // each month's name over the week its first day falls in, leaving off one too close to the end to fit
-  const months = days
-    ? weeks.flatMap((week, w) => {
-        const first = week.find((d) => d.date.endsWith('-01'))
-        return first && w < weeks.length - 2 ? [{ w, name: label(first.date, { month: 'short' }) }] : []
-      })
-    : []
+  // the year in one row, or in two halves (27 weeks over 26) on a narrow screen
+  const halves = room ? [weeks.slice(0, 27), weeks.slice(27)] : [weeks]
+  const small = room > 0
+  // a day's block and the step from one to the next: 2 by 2 of 3px dots, spaced so the longer row fills the width
+  const step = small ? Math.max(9, Math.floor((room - 7) / (Math.max(...halves.map((h) => h.length)) - 1))) : DAY
+  const block = small ? 7 : BLOCK
+  // each month's name over the week its first day falls in, leaving off one too close to the end of its row to fit
+  const monthsIn = (row: Day[][]) => {
+    if (!days) return []
+    const names = row.flatMap((week, w) => {
+      const first = week.find((d) => d.date.endsWith('-01'))
+      return first && w < row.length - 2 ? [{ w, name: label(first.date, { month: 'short' }) }] : []
+    })
+    return names
+  }
   // the most days in a row with anything on them
   let streak = 0
   let run = 0
@@ -120,49 +135,51 @@ export function GithubCalendar({
         data-why="53 weeks at 13px each comes to 686px, which is exactly the space inside the box."
       >
         {children}
-        <div ref={scroller} className="overflow-x-auto [scrollbar-width:none]">
-          <div className="mx-auto w-max">
-            <div className="relative h-4 text-label text-muted lowercase">
-              {months.map(({ w, name }) => (
-                <span key={w} className="absolute top-0" style={{ left: w * DAY }}>
-                  {name}
-                </span>
-              ))}
+        <div className="mx-auto flex w-max flex-col gap-4">
+          {halves.map((row, half) => (
+            <div key={half}>
+              <div className="relative h-4 text-label text-muted lowercase">
+                {monthsIn(row).map(({ w, name }) => (
+                  <span key={w} className="absolute top-0" style={{ left: w * step }}>
+                    {name}
+                  </span>
+                ))}
+              </div>
+              <svg
+                width={(row.length - 1) * step + block}
+                height={6 * step + block}
+                className="mt-2 block"
+                role={half ? 'presentation' : 'img'}
+                aria-label={half ? undefined : days ? `${total} contributions on GitHub in the last year` : 'Loading GitHub contributions'}
+                onMouseLeave={() => setHovered(null)}
+              >
+                {row.map((week, w) =>
+                  week.map((day) => {
+                    const x = w * step
+                    const y = weekday(day.date) * step
+                    return (
+                      <g
+                        key={day.date}
+                        onMouseEnter={(e) => {
+                          if (!days || !box.current) return
+                          const r = e.currentTarget.getBoundingClientRect()
+                          const b = box.current.getBoundingClientRect()
+                          setHovered({
+                            day,
+                            x: r.left - b.left + block / 2,
+                            y: r.top - b.top,
+                          })
+                        }}
+                      >
+                        <rect x={x} y={y} width={step} height={step} fill="transparent" />
+                        <Block level={day.level} x={x} y={y} small={small} />
+                      </g>
+                    )
+                  }),
+                )}
+              </svg>
             </div>
-            <svg
-              width={(weeks.length - 1) * DAY + BLOCK}
-              height={6 * DAY + BLOCK}
-              className="mt-2 block"
-              role="img"
-              aria-label={days ? `${total} contributions on GitHub in the last year` : 'Loading GitHub contributions'}
-              onMouseLeave={() => setHovered(null)}
-            >
-              {weeks.map((week, w) =>
-                week.map((day) => {
-                  const x = w * DAY
-                  const y = weekday(day.date) * DAY
-                  return (
-                    <g
-                      key={day.date}
-                      onMouseEnter={(e) => {
-                        if (!days || !box.current) return
-                        const r = e.currentTarget.getBoundingClientRect()
-                        const b = box.current.getBoundingClientRect()
-                        setHovered({
-                          day,
-                          x: r.left - b.left + BLOCK / 2,
-                          y: r.top - b.top,
-                        })
-                      }}
-                    >
-                      <rect x={x} y={y} width={DAY} height={DAY} fill="transparent" />
-                      <Block level={day.level} x={x} y={y} />
-                    </g>
-                  )
-                }),
-              )}
-            </svg>
-          </div>
+          ))}
         </div>
 
         {/* the site's tooltip: the page turned inside out, 4px above the day. Outside the scroller, so it isn't clipped. */}
@@ -203,9 +220,9 @@ export function GithubCalendar({
           {/* the key: the five shades, none to most */}
           <span className="flex items-center gap-2">
             less
-            <svg width={4 * DAY + BLOCK} height={BLOCK} aria-hidden="true">
+            <svg width={4 * step + block} height={block} aria-hidden="true">
               {SHADES.map((_, level) => (
-                <Block key={level} level={level} x={level * DAY} y={0} />
+                <Block key={level} level={level} x={level * step} y={0} small={small} />
               ))}
             </svg>
             more
