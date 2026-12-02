@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Section from '@/components/site/Section'
+import Socials from '@/components/site/Socials'
 
 // The end of the page, in place of a contact section and a footer: when he'll reply, and his email.
 const EMAIL = 'aliahmedyus@gmail.com'
@@ -33,6 +34,7 @@ export default function SignOff() {
             <span aria-live="polite">{copied ? 'copied' : 'copy'}</span>
           </button>
         </div>
+        <Socials className="-mx-1" />
       </div>
     </Section>
   )
