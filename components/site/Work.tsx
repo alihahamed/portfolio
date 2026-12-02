@@ -105,7 +105,7 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       {
         name: 'website',
         where: 'opspro.ae',
-        shots: ['opspro-1'],
+        shots: ['opspro-1', 'opspro-2'],
       },
     ],
   },
