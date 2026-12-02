@@ -172,6 +172,18 @@ WORK.push({
     },
   ],
 })
+// A strip of screenshots fades out at whichever end has more to scroll to, over its last 40px, so the one peeking in
+// trails off instead of being cut off; once you've scrolled to an end, that end is sharp.
+// ponytail: worked out on open and on scroll, not on resize; a resize settles at the next scroll.
+const fade = (strip: HTMLElement | null) => {
+  if (!strip) return
+  const before = strip.scrollLeft > 2
+  const after = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2
+  const mask = `linear-gradient(to right, ${before ? 'transparent, #000 40px' : '#000'}, ${after ? '#000 calc(100% - 40px), transparent' : '#000'})`
+  strip.style.maskImage = mask
+  strip.style.webkitMaskImage = mask
+}
+
 const PARTS = WORK.flatMap((client) => client.parts.map((part) => ({ ...part, client: client.name })))
 
 // One screenshot in a strip. When its row opens it is drawn small, one pixel per dot, on a veil over itself, and the
@@ -383,7 +395,11 @@ export default function Work() {
                     className={`grid transition-[grid-template-rows] duration-200 ease-soft ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
                   >
                     <div className="overflow-hidden">
-                      <div className="flex snap-x gap-3 overflow-x-auto p-px pb-3 [scrollbar-width:none]">
+                      <div
+                        ref={fade}
+                        onScroll={(e) => fade(e.currentTarget)}
+                        className="flex snap-x gap-3 overflow-x-auto p-px pb-3 [scrollbar-width:none]"
+                      >
                         {part.shots.map((file, s) => (
                           <Tile
                             key={file}
