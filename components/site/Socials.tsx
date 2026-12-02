@@ -1,5 +1,9 @@
 import { TIP } from '@/components/site/Section'
 
+// Where to find him: a row of icons, each a 24px target round a 16px glyph, with a tooltip hanging under it that says
+// what it is and his handle there. It's in the intro, under his name, and again in Say hi at the end of the page.
+// `skip` leaves some out by name; `className` places the row.
+
 // [name, what the tooltip says, link, icon drawn on a 24 grid]
 const LINKS: [string, string, string, React.ReactNode][] = [
   [
