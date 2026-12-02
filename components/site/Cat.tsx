@@ -283,29 +283,48 @@ function stalk(cat: HTMLButtonElement, setPose: (pose: Pose) => void) {
   return { click, stop }
 }
 
+const PURR = 2600 // ms a purr lasts
+
 // Asleep on the box. Goes inside the box (which must be `relative`), sitting on its top edge.
 export default function Cat({ className = '' }: { className?: string }) {
   const [pose, setPose] = useState<Pose>(SLEEP)
+  const [mood, setMood] = useState<'asleep' | 'purring'>('asleep') // being petted, on a touch screen
+  const settle = useRef(0)
+  const [touch, setTouch] = useState(false) // no hover: a touch screen
   const me = useRef<HTMLButtonElement>(null)
   const cat = useRef<ReturnType<typeof stalk>>(null)
 
   useEffect(() => {
     if (!me.current) return
+    setTouch(matchMedia('(hover: none)').matches)
     const stalker = (cat.current = stalk(me.current, setPose))
-    return stalker.stop
+    return () => {
+      stalker.stop()
+      clearTimeout(settle.current)
+    }
   }, [])
+
+  const pet = () => {
+    clearTimeout(settle.current)
+    setMood('purring')
+    settle.current = window.setTimeout(() => setMood('asleep'), PURR)
+  }
 
   return (
     <button
       ref={me}
       type="button"
-      aria-label={pose === SLEEP ? 'Wake the cat' : 'Let the cat sleep'}
-      onClick={(e) => cat.current?.click(e)}
+      aria-label={touch ? 'Pet the cat' : pose === SLEEP ? 'Wake the cat' : 'Let the cat sleep'}
+      onClick={(e) => (touch ? pet() : cat.current?.click(e))}
       className={`cursor-pointer [[data-cat]_&]:invisible ${className}`}
     >
-      <Dots art={pose} inks={FUR} className="block" />
+      <Dots
+        art={pose}
+        inks={FUR}
+        className={`block ${mood === 'purring' ? 'animate-[purr_120ms_steps(1)_infinite] motion-reduce:animate-none' : ''}`}
+      />
       {/* two z's, one after the other, drifting up and away from her head */}
-      {pose === SLEEP &&
+      {pose === SLEEP && mood === 'asleep' &&
         [0, 1].map((n) => (
           <span
             key={n}
