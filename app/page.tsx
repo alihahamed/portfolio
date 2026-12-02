@@ -17,6 +17,9 @@ import { FallenCat } from '@/components/site/Cat'
 const DOTS =
   'pointer-events-none absolute border-line bg-line bg-[linear-gradient(to_right,var(--color-bg)_1px,transparent_1px),linear-gradient(var(--color-bg)_1px,transparent_1px)] bg-[length:4px_4px]'
 const BAND = `${DOTS} inset-y-0 w-3 sm:w-8`
+// On a phone the intro starts 64px up, over the bottom of the sky (see Sky.tsx), where the sky still covers the bands. So
+// there the bands get a 64px top of their own, over the sky, with the frame's outer hairline, fading in from nothing.
+const TOP = `${DOTS} top-[216px] h-16 w-[13px] border-x [mask-image:linear-gradient(transparent,#000)] sm:hidden`
 
 export default function Home() {
   return (
@@ -25,6 +28,8 @@ export default function Home() {
         <span aria-hidden="true" className={`${BAND} left-0 border-r`} />
         <span aria-hidden="true" className={`${BAND} right-0 border-l`} />
         <Sky />
+        <span aria-hidden="true" className={`${TOP} -left-px`} />
+        <span aria-hidden="true" className={`${TOP} -right-px`} />
         <Intro />
         <Now />
         <Work />
