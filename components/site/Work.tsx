@@ -97,6 +97,12 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       },
     ],
   },
+  // a WokeWorks client, listed on its own; no links to its work
+  {
+    name: 'opspro',
+    what: 'attendance, rosters and pay for shift teams in the uae',
+    parts: [],
+  },
   {
     name: 'ourhive',
     what: 'a community app for schools, teams and neighbourhoods',
