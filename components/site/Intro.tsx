@@ -31,6 +31,7 @@ export default function Intro() {
             Ali Ahmed
           </h1>
           <p className="mt-1 text-label text-muted lowercase">Dev &amp; designer</p>
+          {/* the row is pulled 4px left so its first glyph lines up with the name above it */}
           <Socials className="mt-3 -ml-1" />
         </div>
       </div>
