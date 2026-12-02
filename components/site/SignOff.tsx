@@ -10,11 +10,12 @@ export default function SignOff() {
   const [copied, setCopied] = useState(false)
   const copy = () =>
     navigator.clipboard
-      .writeText(EMAIL)
+      ?.writeText(EMAIL)
       .then(() => {
         setCopied(true)
         setTimeout(() => setCopied(false), 1600)
       })
+      .catch(() => {}) // no clipboard (an insecure page, or refused): the address is still there to select
   return (
     <Section id="hi" label="Say hi">
       <p className="text-small text-muted lowercase">Replies within a day, usually much sooner.</p>
