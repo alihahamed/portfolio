@@ -15,6 +15,10 @@ import { crouch, fallen, flail, leap, reach, standing, STEP, walking, type Look 
 // frame's pillars she goes to that end of the box and leaps after it, out over the pillar, doesn't make it, and drops
 // straight down to land on her back by the foot of the frame, fine. Click her there and she's back asleep up top.
 // Left alone for a while, or clicked again, she lies down where she is.
+//
+// A touch screen has no pointer for her to hunt, so there she's petted instead: tap her and she purrs, a fine tremble,
+// with two little hearts drifting up where her z's were; tap her again while she's purring and she rolls onto her back
+// for a moment, then curls up and goes back to sleep. She never leaves the box.
 // Whether she's fallen, and on which side, is `data-cat` on the page (like `data-theme`), so each copy of her can
 // show or hide itself with CSS.
 
