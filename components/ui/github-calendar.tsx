@@ -41,12 +41,14 @@ const BLANK = toWeeks(
   })),
 )
 
-function Block({ level, x, y }: { level: number; x: number; y: number }) {
+function Block({ level, x, y, small = false }: { level: number; x: number; y: number; small?: boolean }) {
+  const dot = small ? 3 : DOT
+  const gap = small ? 1 : GAP
   return (
     <g className={SHADES[level] ?? SHADES[0]}>
       {[0, 1].map((dx) =>
         [0, 1].map((dy) => (
-          <rect key={`${dx}${dy}`} x={x + dx * (DOT + GAP)} y={y + dy * (DOT + GAP)} width={DOT} height={DOT} />
+          <rect key={`${dx}${dy}`} x={x + dx * (dot + gap)} y={y + dy * (dot + gap)} width={dot} height={dot} />
         )),
       )}
     </g>
