@@ -202,7 +202,12 @@ export function GithubCalendar({
           </span>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-label text-muted lowercase">
+        {/* Under the year: how many, where it's from, and the key to the shades. On one line when the year is; on a
+            narrow screen the count gets a line of its own, and under it the key and the handle sit at the graph's two
+            edges. */}
+        <div
+          className={`mt-4 text-label text-muted lowercase ${small ? 'flex flex-col gap-2' : 'flex flex-wrap items-center justify-between gap-x-6 gap-y-2'}`}
+        >
           {failed ? (
             <span>
               couldn&apos;t reach github just now.{' '}
@@ -214,27 +219,30 @@ export function GithubCalendar({
                 try again
               </button>
             </span>
+          ) : small ? (
+            <span>{days ? `${total.toLocaleString('en')} contributions in the last year` : 'counting contributions…'}</span>
           ) : (
-            <a
-              href={`https://github.com/${username}`}
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors duration-150 hover:text-fg"
-            >
-              {days ? `${total.toLocaleString('en')} contributions in the last year` : 'counting contributions…'} · @
-              {username} ↗
+            <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className="transition-colors duration-150 hover:text-fg">
+              {days ? `${total.toLocaleString('en')} contributions in the last year` : 'counting contributions…'} · @{username} ↗
             </a>
           )}
-          {/* the key: the five shades, none to most */}
-          <span className="flex items-center gap-2">
-            less
-            <svg width={4 * step + block} height={block} aria-hidden="true">
-              {SHADES.map((_, level) => (
-                <Block key={level} level={level} x={level * step} y={0} small={small} />
-              ))}
-            </svg>
-            more
-          </span>
+          <div className="flex items-center justify-between gap-6">
+            {/* the key: the five shades, none to most */}
+            <span className="flex items-center gap-2">
+              less
+              <svg width={4 * step + block} height={block} aria-hidden="true">
+                {SHADES.map((_, level) => (
+                  <Block key={level} level={level} x={level * step} y={0} small={small} />
+                ))}
+              </svg>
+              more
+            </span>
+            {small && !failed ? (
+              <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className="transition-colors duration-150 hover:text-fg">
+                @{username} ↗
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
       {/* held invisible until the count is in, so nothing below moves */}
