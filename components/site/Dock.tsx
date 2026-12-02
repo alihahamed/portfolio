@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useInspect } from '@/components/site/Inspect'
 
 // The dock: the page's only navigation, fixed to the bottom centre so the sky stays clear. Section jumps, then the
@@ -23,12 +24,35 @@ const flip = () => {
 
 export default function Dock() {
   const inspect = useInspect()
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    let frame = 0
+    const look = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY
+        const moved = y - last
+        const end = window.innerHeight + y >= document.documentElement.scrollHeight - 2
+        if (y < 80 || end) setAway(false)
+        else if (moved > 6) setAway(true)
+        else if (moved < -6) setAway(false)
+        if (Math.abs(moved) > 6) last = y // small jitters, like a trackpad settling, don't count either way
+      })
+    }
+    window.addEventListener('scroll', look, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', look)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
   return (
     <>
       {inspect.overlay}
       <nav
         aria-label="Sections"
-        className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-4 border border-line bg-bg px-4 py-3 text-label lowercase"
+        onFocus={() => setAway(false)}
+        className={`fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-4 border border-line bg-bg px-4 py-3 text-label lowercase transition-[translate] duration-300 ease-soft motion-reduce:transition-none ${away ? 'translate-y-[calc(100%+1rem)]' : ''}`}
       >
         {LINKS.map(([label, href]) => (
           <a key={href} href={href} className={ITEM}>
