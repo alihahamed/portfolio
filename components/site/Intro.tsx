@@ -4,7 +4,8 @@ import Socials from '@/components/site/Socials'
 import Vine from '@/components/site/Vine'
 
 // Who this is: the portrait, the name, the role and where to find him on the left; his clock on the right. The vine
-// stands on the line below and trails into the next section.
+// stands on the line below and trails into the next section. On a phone it starts 64px up, over the sky's faded bottom
+// (see Sky.tsx), with no line above it, so more of it is in the first screen without the sky losing any height.
 
 export default function Intro() {
   return (
