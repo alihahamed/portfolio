@@ -101,7 +101,13 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
   {
     name: 'opspro',
     what: 'attendance, rosters and pay for shift teams in the uae',
-    parts: [],
+    parts: [
+      {
+        name: 'website',
+        where: 'opspro.ae',
+        shots: ['opspro-1'],
+      },
+    ],
   },
   {
     name: 'ourhive',
