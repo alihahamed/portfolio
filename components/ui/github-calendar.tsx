@@ -5,6 +5,9 @@ import * as React from 'react'
 // From componentry's github-calendar (shadcn registry), redrawn in dots. Each day is a 2 by 2 block of 4px dots, and
 // how busy it was is how dark the block is, in five steps of the text colour, the way GitHub shades it. The year sits
 // in a box, and a day's block is sized so 53 weeks of them fill it exactly (13px a day: 686px, the 718px column less 16px padding each side; the box is an inset ring so it takes no room).
+// In a box too narrow for that (a phone's), the year is split in two, the older half above the newer, so each half has
+// the box's whole width and a day can be big enough to read: the same 2 by 2 block, of 3px dots with a pixel between,
+// spaced to fill the width. Each half has its own month names.
 
 type Day = { date: string; count: number; level: number }
 
@@ -132,7 +135,7 @@ export function GithubCalendar({
       <div
         ref={box}
         className="relative p-4 ring-1 ring-line ring-inset"
-        data-why="53 weeks at 13px each comes to 686px, which is exactly the space inside the box."
+        data-why="53 weeks at 13px each comes to 686px, which is exactly the space inside the box. narrower than that, the year is split into two rows of half a year, each filling the width."
       >
         {children}
         <div className="mx-auto flex w-max flex-col gap-4">
