@@ -300,9 +300,11 @@ export default function Sky() {
         <span className="gaps" />
         <canvas ref={canvas} className="dots absolute top-0 left-0" />
       </div>
-      <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-px w-screen -translate-x-1/2 bg-line" />
-      <span aria-hidden="true" className="absolute -bottom-0.5 -left-[3px] size-[5px] bg-fg" />
-      <span aria-hidden="true" className="absolute -right-[3px] -bottom-0.5 size-[5px] bg-fg" />
+      {/* the line the intro starts on, with a node where it crosses each rail. Not on a phone: there the intro comes 64px
+          up into the sky's faded bottom and the rails fade in beside it, so there's no edge to mark. */}
+      <span aria-hidden="true" className="absolute bottom-0 left-1/2 hidden h-px w-screen -translate-x-1/2 bg-line sm:block" />
+      <span aria-hidden="true" className="absolute -bottom-0.5 -left-[3px] hidden size-[5px] bg-fg sm:block" />
+      <span aria-hidden="true" className="absolute -right-[3px] -bottom-0.5 hidden size-[5px] bg-fg sm:block" />
     </div>
   )
 }
