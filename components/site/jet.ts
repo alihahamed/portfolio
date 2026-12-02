@@ -202,7 +202,10 @@ export const shade =
     return night ? [r * 0.5, g * 0.55, b * 0.72] : [r, g, b]
   }
 
-const SIZE = 0.85 // half the airliner's length
+const SIZE = 0.85 // half the airliner's length, in a wide sky
+// In a narrow sky (a phone's) the plane is drawn smaller, down to half size, so that it still starts as a speck far off
+// and grows as it comes in, the way it does across a wide one, instead of filling the sky from the start.
+export const narrow = (cols: number, rows: number) => Math.min(1, Math.max(0.5, cols / rows / 4))
 const LEAN = 20 // how readily it banks into a turn
 const STEEPEST = 0.95 // and the most it will bank, in radians (about 55 degrees)
 const FLIGHT = 26 // seconds for one crossing
@@ -236,7 +239,7 @@ export function jet(t: number, route: number, flip: number, lift: number, cols: 
     right: add(mul(level, Math.cos(bank)), mul(up0, -Math.sin(bank))),
     up: add(mul(up0, Math.cos(bank)), mul(level, Math.sin(bank))),
   }
-  const onto = render(MODEL, shade(INKS, night, GLOWS, { pane: [232, 190, 104] }), SIZE, here, pose, cols, rows, night, put)
+  const onto = render(MODEL, shade(INKS, night, GLOWS, { pane: [232, 190, 104] }), SIZE * narrow(cols, rows), here, pose, cols, rows, night, put)
   return onto([-1, 0, 0])
 }
 
