@@ -283,6 +283,8 @@ function stalk(cat: HTMLButtonElement, setPose: (pose: Pose) => void) {
   return { click, stop }
 }
 
+// a heart of dots, in the pink of her nose
+const HEART = ['.#.#.', '#####', '.###.', '..#..']
 const PURR = 2600 // ms a purr lasts
 
 // Asleep on the box. Goes inside the box (which must be `relative`), sitting on its top edge.
@@ -323,6 +325,18 @@ export default function Cat({ className = '' }: { className?: string }) {
         inks={FUR}
         className={`block ${mood === 'purring' ? 'animate-[purr_120ms_steps(1)_infinite] motion-reduce:animate-none' : ''}`}
       />
+      {/* while she's petted, two hearts drift up where her z's were */}
+      {mood !== 'asleep' &&
+        [0, 1].map((n) => (
+          <span
+            key={`${mood}${n}`}
+            aria-hidden="true"
+            className="absolute -top-3 right-1 animate-[snooze_1.6s_ease-out_both] opacity-0 motion-reduce:hidden"
+            style={{ animationDelay: `${n * 450}ms` }}
+          >
+            <Dots art={HEART} inks={{ '#': FUR.P }} />
+          </span>
+        ))}
       {/* two z's, one after the other, drifting up and away from her head */}
       {pose === SLEEP && mood === 'asleep' &&
         [0, 1].map((n) => (
