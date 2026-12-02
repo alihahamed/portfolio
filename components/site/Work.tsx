@@ -39,6 +39,15 @@ const MARKS: Record<string, React.ReactNode> = {
       <circle cx="36" cy="50" r="23" fill="none" stroke="currentColor" strokeWidth="12" />
     </svg>
   ),
+  // a square with its initial cut out, like FindMyAtma's: its crest is too detailed to draw this small
+  stafford: (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="size-5 shrink-0">
+      <path fill="currentColor" d="M0 0h100v100H0z" />
+      <text x="50" y="74" textAnchor="middle" fontSize="68" fontWeight="700" fill="var(--bg)">
+        S
+      </text>
+    </svg>
+  ),
   // no logo of its own yet, so a square with its initial cut out, in the manner of the other two
   findmyatma: (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="size-5 shrink-0">
