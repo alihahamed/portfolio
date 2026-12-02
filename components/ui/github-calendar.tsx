@@ -117,13 +117,15 @@ export function GithubCalendar({
   const step = small ? Math.max(9, Math.floor((room - 7) / (Math.max(...halves.map((h) => h.length)) - 1))) : DAY
   const block = small ? 7 : BLOCK
   // each month's name over the week its first day falls in, leaving off one too close to the end of its row to fit
+  // A row that starts partway through a month (the first, a year back from today) is named from its first week too,
+  // when the next name is far enough off not to crowd it.
   const monthsIn = (row: Day[][]) => {
     if (!days) return []
     const names = row.flatMap((week, w) => {
       const first = week.find((d) => d.date.endsWith('-01'))
       return first && w < row.length - 2 ? [{ w, name: label(first.date, { month: 'short' }) }] : []
     })
-    return names
+    return (names[0]?.w ?? row.length) > 3 ? [{ w: 0, name: label(row[0][0].date, { month: 'short' }) }, ...names] : names
   }
   // the most days in a row with anything on them
   let streak = 0
