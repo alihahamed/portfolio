@@ -1,11 +1,11 @@
 import { TIP } from '@/components/site/Section'
 
 // Where to find him: a row of icons, each a 24px target round a 16px glyph, with a tooltip hanging under it that says
-// what it is and his handle there. It's in the intro, under his name, and again in Say hi at the end of the page.
-// `skip` leaves some out by name; `className` places the row.
+// what it is and his handle there. It's in the intro, under his name; Say hi lays the same links out as a row of cells.
+// `className` places the row.
 
 // [name, what the tooltip says, link, icon drawn on a 24 grid]
-const LINKS: [string, string, string, React.ReactNode][] = [
+export const LINKS: [string, string, string, React.ReactNode][] = [
   [
     'GitHub',
     'alihahamed',
@@ -54,10 +54,10 @@ const LINKS: [string, string, string, React.ReactNode][] = [
   ],
 ]
 
-export default function Socials({ skip = [], className = '' }: { skip?: string[]; className?: string }) {
+export default function Socials({ className = '' }: { className?: string }) {
   return (
     <ul className={`flex gap-1 text-muted ${className}`} data-why="each icon is a 24px target with a 16px icon in it.">
-      {LINKS.filter(([label]) => !skip.includes(label)).map(([label, handle, href, icon]) => (
+      {LINKS.map(([label, handle, href, icon]) => (
         <li key={label}>
           <a
             href={href}
