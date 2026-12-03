@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { type Act, airliner } from '@/components/site/jet'
 import { banner } from '@/components/site/banner'
+import { face, front } from '@/components/site/flip'
 
 // The sky is one display of small square dots (3px on a 4px grid), and everything in it is those dots lit in different
 // colours: the blue or the night, the sun or the moon and its glow, stars, clouds that form out of the sky itself,
@@ -76,25 +77,57 @@ export default function Sky() {
     let shown = NaN
 
     // The colours come from the page's theme, and are read again whenever the theme is switched (see the dock).
-    let night = false
-    let [high, low, cloud, shade, orb, dusk] = [] as RGB[]
-    const tint = () => {
-      night = page.dataset.theme === 'night'
-      high = tone('--sky-top')
-      low = tone('--sky-bottom')
-      cloud = tone('--cloud')
-      shade = tone('--cloud-shade')
-      orb = tone('--orb')
-      dusk = tone('--orb-shade', orb) // the moon's dark side; the sun has none
-      shown = NaN
+    type Palette = { night: boolean; high: RGB; low: RGB; cloud: RGB; shade: RGB; orb: RGB; dusk: RGB }
+    const tones = (): Palette => {
+      const orb = tone('--orb')
+      return {
+        night: page.dataset.theme === 'night',
+        high: tone('--sky-top'),
+        low: tone('--sky-bottom'),
+        cloud: tone('--cloud'),
+        shade: tone('--cloud-shade'),
+        orb,
+        dusk: tone('--orb-shade', orb), // the moon's dark side; the sun has none
+      }
     }
-    tint()
-    const themes = new MutationObserver(tint)
+    let pal = tones()
+    // While the flip-dot wave crosses the sky (see flip.ts) it's drawn in both themes, the old one in `past`, and each
+    // dot is taken from one or the other, or neither, by where the wave is. The page's picture of the sky would stand
+    // still, so the sky is left out of it (see `.turn` in globals.css) and stays live.
+    let was: Palette | null = null
+    let past = new Uint8ClampedArray(0)
+
+    // When the theme is switched (see the dock) the sun or moon sets first, sinking below the sky's faded bottom, faster
+    // as it goes; the page turns over; and the new one rises back to its place, slowing as it gets there. `low` is
+    // how far down it is, 0 in its place and 1 out of sight. While it moves the sky is drawn every frame, not 20 times
+    // a second, so it moves smoothly.
+    const SET = 0.45 // seconds to set: the dock waits this long before it turns the page
+    const RISE = 0.9 // seconds to rise again
+    let moving: 'down' | 'up' | null = null
+    let along = 0 // how far through setting or rising, 0 to 1
+    let sunk = 0
+    const sunset = () => {
+      moving = 'down'
+      along = 0
+    }
+    addEventListener('sunset', sunset)
+    const retint = () => {
+      if (!Number.isNaN(front())) was = pal
+      pal = tones()
+      shown = NaN
+      if (moving) {
+        moving = 'up'
+        along = 0
+      }
+    }
+    const themes = new MutationObserver(retint)
     themes.observe(page, { attributeFilter: ['data-theme'] })
 
-    const backdrop = (shift: number, time: number) => {
+    // the sky without the things that move fast, in a theme, into `to`; `sunk` is how far its sun or moon has set
+    const backdrop = (shift: number, time: number, { night, high, low, cloud, shade, orb, dusk }: Palette, to: Uint8ClampedArray, sunk: number) => {
       const sunX = cols * (0.08 + arc * 0.84)
-      const sunY = rows * (0.5 - Math.sin(arc * Math.PI) * 0.38)
+      const place = rows * (0.5 - Math.sin(arc * Math.PI) * 0.38)
+      const sunY = place + sunk * (rows + 8 - place)
       const reach = night ? 9 : 14 // how far the glow spreads, in dots
 
       // Where the clouds are. They can form anywhere in the upper half and a bit, thinning out at the very top and
@@ -127,7 +160,7 @@ export default function Sky() {
           const k = (j * cols + i) * 4
           const grain = SCREEN[(i & 3) + (j & 3) * 4]
           if (there <= hash(i * 11 + 5, j * 13 + 7) * 0.7) {
-            base[k + 3] = 0
+            to[k + 3] = 0
             continue
           }
           let r = high[0] + (low[0] - high[0]) * depth
@@ -163,10 +196,10 @@ export default function Sky() {
             if (facing < -0.1) mix(high, (night ? 0.35 : 0.2) * haze) // deepest shade
             else if (facing >= -0.03) mix(orb, glow * 0.4) // lit cloud near the sun takes its colour
           }
-          base[k] = r
-          base[k + 1] = g
-          base[k + 2] = b
-          base[k + 3] = 255 * Math.min(1, there * 1.5)
+          to[k] = r
+          to[k + 1] = g
+          to[k + 2] = b
+          to[k + 3] = 255 * Math.min(1, there * 1.5)
         }
       }
     }
@@ -183,6 +216,7 @@ export default function Sky() {
       el.style.width = `${cols * CELL}px`
       el.style.height = `${rows * CELL}px`
       base = new Uint8ClampedArray(cols * rows * 4)
+      past = new Uint8ClampedArray(cols * rows * 4)
       image = pen.createImageData(cols, rows)
       shown = NaN
     }
@@ -220,14 +254,32 @@ export default function Sky() {
       if (!cols) return // nothing to draw on yet
       const shift = Math.floor(time * DRIFT)
       if (shift !== shown) {
-        backdrop(shift, time)
+        backdrop(shift, time, pal, base, sunk)
+        if (was) backdrop(shift, time, was, past, 1) // the old sun or moon has set
         shown = shift
       }
       image.data.set(base)
+      if (was) {
+        const f = front()
+        if (Number.isNaN(f)) {
+          was = null // the wave has passed
+        } else {
+          const box = el.getBoundingClientRect()
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const side = face(f, box.left + i * CELL + 1.5, box.top + j * CELL + 1.5)
+              if (side === -1) continue
+              const k = (j * cols + i) * 4
+              const from = side > 0 ? past : base
+              image.data.set(from.subarray(k, k + 3), k)
+              image.data[k + 3] = from[k + 3] * Math.abs(side)
+            }
+        }
+      }
 
       trail = trail.filter((puff) => (puff.age += dt) < 7)
       for (const { x, y, age } of trail)
-        if ((1 - age / 7) * 0.9 > SCREEN[(Math.round(x) & 3) + (Math.round(y) & 3) * 4]) put(x, y, ...cloud)
+        if ((1 - age / 7) * 0.9 > SCREEN[(Math.round(x) & 3) + (Math.round(y) & 3) * 4]) put(x, y, ...pal.cloud)
 
       if (flock.wait > 0) {
         if ((flock.wait -= dt) <= 0) {
@@ -247,13 +299,13 @@ export default function Sky() {
           const up = Math.floor(time * 4 + beat) % 2 ? 1 : -1
           const y = flock.y + dy + Math.sin(time * 0.7 + beat) * 0.9
           for (const wing of BIRD)
-            put(flock.x + dx + wing, y + (Math.abs(wing) === 2 ? up : 0), ...((night ? [104, 116, 150] : [62, 74, 98]) as RGB))
+            put(flock.x + dx + wing, y + (Math.abs(wing) === 2 ? up : 0), ...((pal.night ? [104, 116, 150] : [62, 74, 98]) as RGB))
         }
       }
 
       if (!act) {
         if ((wait -= dt) <= 0) act = pick()
-      } else if (!act(dt, cols, rows, night, put, smoke)) {
+      } else if (!act(dt, cols, rows, pal.night, put, smoke)) {
         act = null
         wait = rand(4, 10)
       }
@@ -268,18 +320,26 @@ export default function Sky() {
       return () => {
         watch.disconnect()
         themes.disconnect()
+        removeEventListener('sunset', sunset)
       }
     }
     let last = 0
-    let due = 0
+    let owed = 0 // time since the last drawing
     let raf = 0
     const frame = (now: number) => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
       last = now
       time += dt
-      if ((due -= dt) <= 0) {
-        draw(REFRESH - due)
-        due = REFRESH
+      owed += dt
+      if (moving) {
+        along = Math.min(1, along + dt / (moving === 'down' ? SET : RISE))
+        sunk = moving === 'down' ? along * along : (1 - along) * (1 - along)
+        if (moving === 'up' && along === 1) moving = null
+        shown = NaN // the sky behind it is redrawn too
+      }
+      if (moving || was || owed >= REFRESH) {
+        draw(owed)
+        owed = 0
       }
       raf = requestAnimationFrame(frame)
     }
@@ -288,17 +348,18 @@ export default function Sky() {
       cancelAnimationFrame(raf)
       watch.disconnect()
       themes.disconnect()
+      removeEventListener('sunset', sunset)
     }
   }, [])
 
   return (
-    <div className="relative h-70">
+    <div data-sky className="relative h-70">
       <div
         aria-hidden="true"
         className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-linear-to-b from-sky-top via-sky-bottom to-bg"
       >
         <span className="gaps" />
-        <canvas ref={canvas} className="dots absolute top-0 left-0" />
+        <canvas ref={canvas} className="dots absolute top-0 left-0 [view-transition-name:sky]" />
       </div>
       {/* the line the intro starts on, with a node where it crosses each rail. Not on a phone: there the intro comes 64px
           up into the sky's faded bottom and the rails fade in beside it, so there's no edge to mark. */}

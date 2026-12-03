@@ -126,6 +126,84 @@
   mask-composite: add, intersect, intersect, intersect;
 }
 
+/* Day to night and back (the dock's theme switch): a flip-dot wave, like the dot signs on old buses. A band crosses the
+   page from top left to bottom right, and as it passes, the page breaks into its 4px dots and each one turns over: the
+   old page's dots narrow, like discs turning on their upright axis, from 3px across to a 1px sliver, and vanish edge
+   on; then the new page's open out the same way, and the new page is whole again behind the band. `--flip` is where the band's middle is, along the diagonal. Each page is a
+   mask of solid, then 3px dots, then 1px slivers, built from the bottom up, each layer added to or cut by what's
+   under it; each sliver runs down the middle of its dot, so the dot narrows on its own centre. */
+@property --flip {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+@keyframes flip {
+  from {
+    --flip: calc(0% - 64px);
+  }
+  to {
+    --flip: calc(100% + 64px);
+  }
+}
+.turn::view-transition-old(root),
+.turn::view-transition-new(root) {
+  --way: 135deg;
+  animation: flip 1s linear(0, 0.028, 0.104, 0.216, 0.352, 0.5, 0.648, 0.784, 0.896, 0.972, 1) both; /* smoothstep, as in flip.ts */
+  mix-blend-mode: normal;
+  mask-size:
+    100% 100%,
+    4px 4px,
+    100% 100%,
+    4px 4px,
+    100% 100%;
+  mask-position: 0 0, 0 0, 0 0, 1px 0, 0 0;
+  mask-repeat: no-repeat, repeat, no-repeat, repeat, no-repeat;
+  mask-composite: add, intersect, add, intersect;
+}
+.turn::view-transition-old(root) {
+  mask-image:
+    linear-gradient(var(--way), #0000 calc(var(--flip) + 48px), #000 0),
+    conic-gradient(from 270deg at 3px 3px, #000 25%, #0000 0),
+    linear-gradient(var(--way), #0000 calc(var(--flip) + 24px), #000 0),
+    conic-gradient(from 270deg at 1px 3px, #000 25%, #0000 0),
+    linear-gradient(var(--way), #0000 calc(var(--flip) + 8px), #000 0);
+}
+.turn::view-transition-new(root) {
+  mask-image:
+    linear-gradient(var(--way), #000 calc(var(--flip) - 48px), #0000 0),
+    conic-gradient(from 270deg at 3px 3px, #000 25%, #0000 0),
+    linear-gradient(var(--way), #000 calc(var(--flip) - 24px), #0000 0),
+    conic-gradient(from 270deg at 1px 3px, #000 25%, #0000 0),
+    linear-gradient(var(--way), #000 calc(var(--flip) - 8px), #0000 0);
+}
+
+/* The sky and the desk keep moving through the wave: each is its own layer, drawn live in the new theme with no mask
+   (they draw the wave themselves), while the picture of their old selves is dropped. The dock and the desk's labels
+   are layers of their own too, so they stay on top of the two, and each swaps theme as the wave reaches it. */
+.turn::view-transition-group(sky),
+.turn::view-transition-group(desk),
+.turn::view-transition-image-pair(sky),
+.turn::view-transition-image-pair(desk),
+.turn::view-transition-new(sky),
+.turn::view-transition-new(desk) {
+  animation: none;
+}
+.turn::view-transition-old(sky),
+.turn::view-transition-old(desk) {
+  display: none;
+}
+
+.turn::view-transition-old(dock),
+.turn::view-transition-new(dock) {
+  animation-duration: 120ms;
+  animation-delay: var(--dock-in, 0ms);
+}
+.turn::view-transition-old(desk-tags),
+.turn::view-transition-new(desk-tags) {
+  animation-duration: 120ms;
+  animation-delay: var(--tags-in, 0ms);
+}
+
 /* The cat (Cat.tsx): her back up a dot for half of each breath, and a z that rises, drifts and fades. */
 @keyframes breathe {
   50% {
