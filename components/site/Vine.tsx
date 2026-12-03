@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { front, reach } from '@/components/site/flip'
 
 // A potted vine standing on the line under the intro, as if on a shelf, spilling over the rim and trailing into the
 // section below. It sways in the wind, swings when the cursor brushes past, and grows a little each time someone
@@ -130,9 +131,22 @@ export default function Vine() {
     let grown = 0 // links gained from watering, up to GROWTH
     let rain = 0 // seconds of rain left
     let drops: [number, number][] = []
+    // The theme it's drawn in. When the theme is switched it keeps to the old one until the flip-dot wave (see flip.ts)
+    // reaches its middle: some browsers (Safari) show a canvas live even in the page's picture of how it was before, so
+    // drawing the new theme at once would change it ahead of the wave.
+    let theme = page.dataset.theme
+    let swap = 0
+    const themes = new MutationObserver(() => {
+      const box = canvas.getBoundingClientRect()
+      clearTimeout(swap)
+      swap = window.setTimeout(
+        () => (theme = page.dataset.theme),
+        Number.isNaN(front()) ? 0 : reach(box.left + box.width / 2, box.top + box.height / 2),
+      )
+    })
 
     const draw = (time: number) => {
-      ink = page.dataset.theme === 'night' ? NIGHT : DAY
+      ink = theme === 'night' ? NIGHT : DAY
       frame.data.fill(0)
 
       // the pot: a rim one dot wider each side, then a body that narrows, lit on the left and shaded on the right
@@ -179,7 +193,10 @@ export default function Vine() {
         draw(0)
       }
       draw(0)
-      const watch = new MutationObserver(() => draw(0))
+      const watch = new MutationObserver(() => {
+        theme = page.dataset.theme // no wave with motion turned down
+        draw(0)
+      })
       watch.observe(page, { attributes: true, attributeFilter: ['data-theme'] })
       return () => watch.disconnect()
     }
@@ -191,6 +208,7 @@ export default function Vine() {
       swing = Math.max(-3, Math.min(3, swing + e.movementX * 0.01))
     }
     addEventListener('pointermove', brush)
+    themes.observe(page, { attributeFilter: ['data-theme'] })
 
     let last = performance.now()
     let wait = 0
@@ -217,6 +235,8 @@ export default function Vine() {
     return () => {
       cancelAnimationFrame(id)
       removeEventListener('pointermove', brush)
+      themes.disconnect()
+      clearTimeout(swap)
     }
   }, [])
 

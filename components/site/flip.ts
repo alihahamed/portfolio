@@ -5,13 +5,16 @@ export const WAVE = 1000 // ms it takes to cross the screen: `.turn`'s animation
 
 // The wave's own animation (`.turn`'s), whose clock the pictures read, so they keep exactly in step with the rest of
 // the page. It's looked for from the moment the theme flips until it turns up (the browser makes it a frame or so
-// later); until then the old theme shows everywhere.
+// later); until then the old theme shows everywhere. A browser that doesn't list it (Safari may not) gets a clock
+// started at the flip instead, a little behind the real wave but close.
 let on = false
 let running: Animation | null = null
+let since = 0
 export const wave = {
   start: () => {
     on = true
     running = null
+    since = performance.now()
   },
   done: () => {
     on = false
@@ -25,8 +28,9 @@ export const wave = {
 export function front() {
   if (!on) return NaN
   running ??= document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'flip') ?? null
-  if (!running) return -Infinity
-  const t = Number(running.currentTime ?? 0) / WAVE
+  const late = performance.now() - since
+  if (!running && late < 100) return -Infinity
+  const t = (running ? Number(running.currentTime ?? 0) : late) / WAVE
   return t >= 1 ? NaN : -64 + t * t * (3 - 2 * t) * (along() + 128)
 }
 const along = () => (innerWidth + innerHeight) / Math.SQRT2 // the length of the diagonal it crosses
