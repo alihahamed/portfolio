@@ -250,6 +250,41 @@ export default function Sky() {
     const flock = { x: 0, y: 0, v: 0, wait: rand(4, 10), birds: [] as { dx: number; dy: number; beat: number }[] }
 
     let time = 0
+    // the vapour trail, the flock and whatever's flying, moved on by `dt` and drawn in a theme's colours with `put`
+    const movers = (dt: number, p: Palette, put: (x: number, y: number, r: number, g: number, b: number) => void, trailing: typeof smoke) => {
+      trail = trail.filter((puff) => (puff.age += dt) < 7)
+      for (const { x, y, age } of trail)
+        if ((1 - age / 7) * 0.9 > SCREEN[(Math.round(x) & 3) + (Math.round(y) & 3) * 4]) put(x, y, ...p.cloud)
+
+      if (flock.wait > 0) {
+        if ((flock.wait -= dt) <= 0) {
+          const way = Math.random() < 0.5 ? 1 : -1
+          flock.v = way * rand(8, 11)
+          flock.x = way > 0 ? -30 : cols + 30
+          flock.y = rand(8, rows * 0.4)
+          flock.birds = Array.from({ length: 5 + Math.floor(Math.random() * 5) }, (_, n) => {
+            const rank = Math.ceil(n / 2)
+            return { dx: -way * rank * 4 + rand(-1, 1), dy: (n % 2 ? 1 : -1) * rank * 2 + rand(-0.7, 0.7), beat: rand(0, 6) }
+          })
+        }
+      } else {
+        flock.x += flock.v * dt
+        if (flock.x < -40 || flock.x > cols + 40) flock.wait = rand(14, 38)
+        for (const { dx, dy, beat } of flock.birds) {
+          const up = Math.floor(time * 4 + beat) % 2 ? 1 : -1
+          const y = flock.y + dy + Math.sin(time * 0.7 + beat) * 0.9
+          for (const wing of BIRD)
+            put(flock.x + dx + wing, y + (Math.abs(wing) === 2 ? up : 0), ...((p.night ? [104, 116, 150] : [62, 74, 98]) as RGB))
+        }
+      }
+
+      if (!act) {
+        if ((wait -= dt) <= 0) act = pick()
+      } else if (!act(dt, cols, rows, p.night, put, trailing)) {
+        act = null
+        wait = rand(4, 10)
+      }
+    }
     const draw = (dt: number) => {
       if (!cols) return // nothing to draw on yet
       const shift = Math.floor(time * DRIFT)
@@ -277,38 +312,22 @@ export default function Sky() {
         }
       }
 
-      trail = trail.filter((puff) => (puff.age += dt) < 7)
-      for (const { x, y, age } of trail)
-        if ((1 - age / 7) * 0.9 > SCREEN[(Math.round(x) & 3) + (Math.round(y) & 3) * 4]) put(x, y, ...pal.cloud)
-
-      if (flock.wait > 0) {
-        if ((flock.wait -= dt) <= 0) {
-          const way = Math.random() < 0.5 ? 1 : -1
-          flock.v = way * rand(8, 11)
-          flock.x = way > 0 ? -30 : cols + 30
-          flock.y = rand(8, rows * 0.4)
-          flock.birds = Array.from({ length: 5 + Math.floor(Math.random() * 5) }, (_, n) => {
-            const rank = Math.ceil(n / 2)
-            return { dx: -way * rank * 4 + rand(-1, 1), dy: (n % 2 ? 1 : -1) * rank * 2 + rand(-0.7, 0.7), beat: rand(0, 6) }
-          })
+      // the things that move across it, over the top. While the wave crosses, they're drawn twice, in each theme, and
+      // each dot of them is kept only on its theme's side of the wave (a second drawing, with no time passing, draws
+      // them where they already are, and leaves no smoke).
+      if (was) {
+        const f = front()
+        const box = el.getBoundingClientRect()
+        const side = (keep: number) => (x: number, y: number, r: number, g: number, b: number) => {
+          const i = Math.round(x)
+          const j = Math.round(y)
+          if (i < 0 || i >= cols || j < 0 || j >= rows) return
+          const on = face(f, box.left + i * CELL + 1.5, box.top + j * CELL + 1.5)
+          if (Math.sign(on) === keep) image.data.set([r, g, b, 255 * Math.abs(on)], (j * cols + i) * 4)
         }
-      } else {
-        flock.x += flock.v * dt
-        if (flock.x < -40 || flock.x > cols + 40) flock.wait = rand(14, 38)
-        for (const { dx, dy, beat } of flock.birds) {
-          const up = Math.floor(time * 4 + beat) % 2 ? 1 : -1
-          const y = flock.y + dy + Math.sin(time * 0.7 + beat) * 0.9
-          for (const wing of BIRD)
-            put(flock.x + dx + wing, y + (Math.abs(wing) === 2 ? up : 0), ...((pal.night ? [104, 116, 150] : [62, 74, 98]) as RGB))
-        }
-      }
-
-      if (!act) {
-        if ((wait -= dt) <= 0) act = pick()
-      } else if (!act(dt, cols, rows, pal.night, put, smoke)) {
-        act = null
-        wait = rand(4, 10)
-      }
+        movers(dt, pal, side(-1), smoke)
+        movers(0, was, side(1), () => 0)
+      } else movers(dt, pal, put, smoke)
       pen.putImageData(image, 0, 0)
     }
 
