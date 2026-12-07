@@ -67,13 +67,13 @@ export default function Now() {
   return (
     <Section id="now" label="About & now">
       <p
-        className="max-w-lg text-body"
+        className="rise max-w-lg text-body [--i:7]"
         data-why="512px wide, which keeps a line to about 70 characters. any wider and it gets hard to find the start of the next line."
       >
         fourth year cs student. i love design and i love code, and a design engineer gets to do both, so that&apos;s the
         plan. until then i&apos;m learning design by doing it, on client projects.
       </p>
-      <ul className="mt-6 grid sm:grid-cols-6">
+      <ul className="rise mt-6 grid sm:grid-cols-6 [--i:9]">
         <Cell label="Learning" className={`sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-t`}>
           self-taught in design, which so far means pinterest, x and{' '}
           <a
