@@ -5,7 +5,7 @@
 export const COLS = 60
 export const LINE = 40
 export const ROWS = LINE + 9
-export const CHANNELS = 1 // and after the last, off
+export const CHANNELS = 2 // and after the last, off
 
 type RGB = [number, number, number]
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -29,6 +29,28 @@ const glass = (x: number, y: number) => {
 
 // What's on: what Ali's into, a channel each. What a dot of the screen shows, at a time in seconds.
 function picture(channel: number, x: number, y: number, t: number): RGB {
+  if (channel === 0) {
+    // games: an old racing game, a red car on a winding road into the sunset
+    const bend = Math.sin(t * 0.55) * 5
+    if (y < 7) {
+      if (round(x, y, 12 - bend * 0.3, 5.5, 3.3)) return [255, 244, 176]
+      if (y >= 6 - Math.round(1.4 * Math.sin((x + bend * 0.5) * 0.55) ** 2)) return [128, 70, 138]
+      return mix([252, 104, 118], [255, 196, 112], y / 6)
+    }
+    const near = y - 6 // rows below the horizon: the lower, the nearer
+    const mid = 11.5 + bend * ((16 - y) / 10) ** 2
+    const half = 0.6 + near * 0.95
+    const stripe = Math.floor(26 / near + t * 7) % 2
+    const car = x - Math.round(11.5 + Math.sin(t * 0.8) * 2.5)
+    if (y === 12 && Math.abs(car) <= 1) return [96, 168, 214]
+    if (y === 13 && Math.abs(car) <= 2) return Math.abs(car) < 2 ? [60, 104, 150] : [214, 48, 48]
+    if (y === 14 && Math.abs(car) <= 3) return Math.abs(car) === 3 ? [255, 226, 120] : [236, 62, 58]
+    if (y === 15 && Math.abs(car) <= 3) return Math.abs(car) >= 2 ? [26, 24, 32] : [176, 36, 42]
+    const out = Math.abs(x - mid)
+    if (out < 0.5 && stripe) return [244, 238, 222]
+    if (out <= half) return out > half - 1 ? (stripe ? [244, 238, 222] : [222, 66, 60]) : [86, 84, 102]
+    return stripe ? [86, 178, 96] : [104, 198, 108]
+  }
   // chai: a glass of it being poured, from high up, and steaming
   const turn = t % 7
   const full = Math.min(1, turn / 2.6)
