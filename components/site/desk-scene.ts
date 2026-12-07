@@ -540,6 +540,7 @@ function paned(x: number, y: number) {
 //  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
 //  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
+//  - The moon, through the window: the sun's patch on the desk again, faint, across the lamp's pool, with the things in its way leaving their shadows in it.
 export function scene(theme: Theme, t: number): Dots {
   const { g, what, mx, lidTop, lidHalf, monEdge, monMid, monX, lamp } = draw(theme, t, true)
   // whether something stands on the desk there, in the way of the window's light
@@ -584,6 +585,7 @@ export function scene(theme: Theme, t: number): Dots {
     // fading out smoothly every way, further along the desk than across it
     const warm = ![2, 7, 8].includes(w) || own ? 0 : 0.9 * Math.exp(-(((x - lamp[0]) / 21) ** 2) - ((y - lamp[1]) / 7.5) ** 2)
     if (warm > 0.01 && lit) for (let c = 0; c < 3; c++) d[c] += (lit[c] * [1, 0.86, 0.62][c] - d[c]) * warm
+    if (w === 2 && paned(x, y) && ![1, 2, 3].some((n) => stands(x + n, y - n))) for (let c = 0; c < 3; c++) d[c] = d[c] * 1.35 + [6, 9, 18][c] // the moon
   }
   return g
 }
