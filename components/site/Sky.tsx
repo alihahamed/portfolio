@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { type Act, airliner } from '@/components/site/jet'
 import { banner } from '@/components/site/banner'
 import { face, front } from '@/components/site/flip'
+import Hello from '@/components/site/Hello'
 
 // The sky is one display of small square dots (3px on a 4px grid), and everything in it is those dots lit in different
 // colours: the blue or the night, the sun or the moon and its glow, stars, clouds that form out of the sky itself,
@@ -375,10 +376,14 @@ export default function Sky() {
     <div data-sky className="relative h-70">
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-linear-to-b from-sky-top via-sky-bottom to-bg"
+        className="lift absolute top-0 left-1/2 h-full w-screen -translate-x-1/2 overflow-hidden bg-linear-to-b from-sky-top via-sky-bottom to-bg"
       >
         <span className="gaps" />
-        <canvas ref={canvas} className="dots absolute top-0 left-0 [view-transition-name:sky]" />
+        <span className="grid-lines" />
+        <div className="appear absolute inset-x-0 top-0 h-70">
+          <canvas ref={canvas} className="dots absolute top-0 left-0 [view-transition-name:sky]" />
+        </div>
+        <Hello />
       </div>
       {/* the line the intro starts on, with a node where it crosses each rail. Not on a phone: there the intro comes 64px
           up into the sky's faded bottom and the rails fade in beside it, so there's no edge to mark. */}
