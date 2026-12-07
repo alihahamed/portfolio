@@ -376,19 +376,15 @@ function draw(theme: Theme, t: number, final = false) {
   const kAt = (x: number) => 1 - (0.07 * (MN - x)) / (MN - MF) // how big things are in this column, against the near end
   const topAt = (x: number) => Math.round(HZ + kAt(x)), botAt = (x: number) => Math.round(HZ + 40 * kAt(x))
   const COL = 40 // the left column of the stand's column, which is six dots wide
-  // The foot: a flat plate lying on the desk, mostly on the far side of the column, under the screen's weight. It's
-  // turned the way the screen is: its long edges run off towards the screen's far point, a row up every four or five
-  // columns, and its short edges come towards us and to the left. Its corners are (40, 78) and (62, 83) at the back,
-  // (28, 83) and (50, 88) at the front. `a` is how far along it a dot is, `b` how far across it from its far edge. It's
-  // lit along its far edge, dark along its front edge, and being flat it throws no more shadow than a line under that.
+  // The foot: a round plate lying flat on the desk, lit along its far edge, dark along its near one, and being flat it
+  // throws no more shadow than a line under that.
   part = 9
-  for (let y = 76; y <= 91; y++) for (let x = 26; x <= 63; x++) {
-    const a = (5 * (x - 40) + 12 * (y - 78)) / 170, b = (22 * (y - 78) - 5 * (x - 40)) / 170
-    if (a < 0 || a > 1 || b < 0 || b > 1.26) continue
+  const onFoot = (x: number, y: number) => ell(x, y, COL + 2.5, 83, 12.6, 3.3)
+  for (let y = 79; y <= 88; y++) for (let x = COL - 11; x <= COL + 16; x++) {
     const i = y * SW + x + OX, under = g[i]
-    if (b <= 1) put(x, y, b < 0.13 ? P.standL : P.footL)
-    else if (b <= 1.13) put(x, y, P.foot)
-    else if (under && what[i] === 2) g[i] = night ? [...P.woodS, 255] : [under[0] * 0.6, under[1] * 0.6, under[2] * 0.6, 255]
+    if (onFoot(x, y)) put(x, y, onFoot(x, y - 1) ? P.footL : P.standL)
+    else if (onFoot(x, y - 1)) put(x, y, P.foot)
+    else if (onFoot(x, y - 2) && under && what[i] === 2) g[i] = night ? [...P.woodS, 255] : [under[0] * 0.6, under[1] * 0.6, under[2] * 0.6, 255]
   }
   part = 3
   for (let x = MF; x <= MN; x++) {
