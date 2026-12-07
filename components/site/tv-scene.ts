@@ -5,7 +5,7 @@
 export const COLS = 60
 export const LINE = 40
 export const ROWS = LINE + 9
-export const CHANNELS = 3 // and after the last, off
+export const CHANNELS = 4 // and after the last, off
 
 type RGB = [number, number, number]
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -28,6 +28,10 @@ const glass = (x: number, y: number) => {
 }
 
 // What's on: what Ali's into, a channel each. What a dot of the screen shows, at a time in seconds.
+const ease = (x1: number, y1: number, x2: number, y2: number, u: number): [number, number] => {
+  const at = (a: number, b: number) => 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u * u * b + u ** 3
+  return [at(x1, x2), at(y1, y2)]
+}
 function picture(channel: number, x: number, y: number, t: number): RGB {
   if (channel === 0) {
     // games: an old racing game, a red car on a winding road into the sunset
@@ -83,6 +87,22 @@ function picture(channel: number, x: number, y: number, t: number): RGB {
     if (y === 6 && x === 13) c = Math.sin(t * 1.6) > 0 ? [255, 130, 50] : [170, 70, 44] // the end of his cigarette, and its smoke
     if (inside(y, 0, 5) && x === 13 + Math.round(Math.sin(t * 2 + y * 0.9) * 0.9) && Math.abs(y - 4) > 0) c = mix(c, [226, 230, 240], 0.4)
     return c
+  }
+  if (channel === 2) {
+    // design: someone fussing over an easing curve, and the dot that moves by it
+    const y1 = 1 + 0.18 * Math.sin(t * 0.9)
+    const at = ([u, v]: [number, number]): [number, number] => [3 + Math.round(u * 17), 11 - Math.round(v * 7)]
+    const is = ([a, b]: [number, number]) => a === x && b === y
+    const p = Math.min(1, (t % 2.2) / 1.4)
+    let u = 0
+    while (u < 1 && ease(0.22, y1, 0.36, 1, u)[0] < p) u += 0.02
+    const [, gone] = ease(0.22, y1, 0.36, 1, u)
+    if (y >= 13 && y <= 14 && Math.abs(x - (4 + gone * 15) + 0.5) < 1) return [255, 150, 70]
+    if (is(at([0.22, y1])) || is(at([0.36, 1]))) return [255, 132, 190]
+    if (is(at([0, 0])) || is(at([1, 1]))) return [255, 255, 255]
+    for (let k = 0; k <= 1; k += 0.02) if (is(at(ease(0.22, y1, 0.36, 1, k)))) return [150, 214, 255]
+    for (let k = 0; k <= 1; k += 0.1) if (is(at([0.22 * k, y1 * k])) || is(at([1 - 0.64 * k, 1]))) return [176, 96, 158]
+    return (x % 4 === 3 && y % 4 === 3) || y === 12 ? [92, 82, 158] : [62, 52, 120]
   }
   // chai: a glass of it being poured, from high up, and steaming
   const turn = t % 7
