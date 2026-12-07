@@ -5,7 +5,7 @@
 export const COLS = 60
 export const LINE = 40
 export const ROWS = LINE + 9
-export const CHANNELS = 4 // and after the last, off
+export const CHANNELS = 5 // and after the last, off
 
 type RGB = [number, number, number]
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -32,6 +32,18 @@ const ease = (x1: number, y1: number, x2: number, y2: number, u: number): [numbe
   const at = (a: number, b: number) => 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u * u * b + u ** 3
   return [at(x1, x2), at(y1, y2)]
 }
+// the code's lines: how far in each starts, and its words, as how long and which colour
+const CODE: [number, [number, number][]][] = [
+  [0, [[3, 0], [5, 1], [2, 4]]],
+  [2, [[4, 2], [1, 4], [6, 3]]],
+  [2, [[2, 0], [7, 4], [3, 1]]],
+  [4, [[5, 3], [4, 2]]],
+  [4, [[3, 1], [3, 4], [4, 2]]],
+  [2, [[6, 0], [2, 4]]],
+  [0, [[1, 4]]],
+]
+const WORDS: RGB[] = [[240, 120, 168], [110, 190, 255], [255, 206, 110], [132, 220, 140], [176, 182, 208]]
+
 function picture(channel: number, x: number, y: number, t: number): RGB {
   if (channel === 0) {
     // games: an old racing game, a red car on a winding road into the sunset
@@ -103,6 +115,23 @@ function picture(channel: number, x: number, y: number, t: number): RGB {
     for (let k = 0; k <= 1; k += 0.02) if (is(at(ease(0.22, y1, 0.36, 1, k)))) return [150, 214, 255]
     for (let k = 0; k <= 1; k += 0.1) if (is(at([0.22 * k, y1 * k])) || is(at([1 - 0.64 * k, 1]))) return [176, 96, 158]
     return (x % 4 === 3 && y % 4 === 3) || y === 12 ? [92, 82, 158] : [62, 52, 120]
+  }
+  if (channel === 3) {
+    // code: an editor, typing itself out
+    let left = Math.floor(t * 11) % 130 // how much has been typed
+    const row = (y - 2) / 2
+    if (x < 2) return Number.isInteger(row) && row >= 0 && row < 7 && x === 1 ? [84, 92, 132] : [34, 38, 64]
+    for (let n = 0; n < CODE.length; n++) {
+      const [indent, words] = CODE[n]
+      let from = 3 + indent
+      for (const [long, ink] of words) {
+        if (row === n && x >= from && x < from + Math.min(long, left)) return WORDS[ink]
+        if (left > 0 && left <= long && row === n && x === from + left && t % 0.6 < 0.4) return [255, 255, 255] // the cursor
+        left -= long
+        from += long + 1
+      }
+    }
+    return [40, 44, 74]
   }
   // chai: a glass of it being poured, from high up, and steaming
   const turn = t % 7
