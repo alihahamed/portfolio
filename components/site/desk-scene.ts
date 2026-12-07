@@ -404,7 +404,7 @@ function draw(theme: Theme, t: number, final = false) {
   for (let e = 1; e <= 2; e++) for (let y = topAt(MN) + (e === 2 ? 1 : 0); y <= botAt(MN) - (e === 2 ? 1 : 0); y++) put(MN + e, y, e === 1 ? P.backT : P.labelD) // the edge of its near end
   for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 20 * kAt(x)); y <= 84; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.backS : P.back3) // the column
   for (let x = COL - 1; x < COL + 5; x++) put(x, 85, P.standD) // its shadow on the foot
-  for (let y = 73; y <= 75; y++) for (const x of [COL + 2, COL + 3]) { g[y * SW + x + OX] = night ? null : [...WALL, 255]; what[y * SW + x + OX] = 0 } // the hole in it: you see the wall through it
+  rect(COL + 2, 73, COL + 3, 75, P.bay) // the hole in it, for the leads
 
   // The laptop, in front of him, from behind. Its lid leans back towards us, so it's wider at the top than at the
   // hinge, two dots each side, narrowing evenly. We look down on it, so the top of its thickness shows as a light
