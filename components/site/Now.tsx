@@ -73,6 +73,10 @@ export default function Now() {
         fourth year cs student. i love design and i love code, and a design engineer gets to do both, so that&apos;s the
         plan. until then i&apos;m learning design by doing it, on client projects.
       </p>
+      {/* the note in the intro's margin, where the screen has no margin */}
+      <p className="rise mt-3 font-hand text-note text-muted [--i:8] xl:hidden">
+        yes, i know. another “design engineer” with an a4 layout.
+      </p>
       <ul className="rise mt-6 grid sm:grid-cols-6 [--i:9]">
         <Cell label="Learning" className={`sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-t`}>
           self-taught in design, which so far means pinterest, x and{' '}
