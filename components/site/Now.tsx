@@ -1,58 +1,14 @@
 import Image from 'next/image'
-import Section, { Cell, Dots } from '@/components/site/Section'
+import Section, { Cell } from '@/components/site/Section'
 import NowPlaying from '@/components/site/NowPlaying'
+import TV from '@/components/site/TV'
 
 // Who Ali is in a few sentences, then what he's up to at the moment as a compact bento of plain text, with one picture
-// in dots: the shelf. The paragraph keeps to the left two thirds of the frame; the vine hangs into the space on the right.
-
-// A wooden shelf hung by two ropes from the divider line above its compartment, the ropes passing through the plank and
-// knotted underneath. On it is a packed row of cases in different heights and colours, the last one leaning on the
-// rest, and a cactus: what Ali spends time on away from work. Coloured like the vine, and dimmer at night.
-const SHELF = [
-  '..|............................|..',
-  '..|............................|..',
-  '..|............................|..',
-  '..|............................|..',
-  '..|.rrR.....tT............g....|..',
-  '..|.rrRnN...tTccC.......g.g....|..',
-  '..|.rwRnNyyYtTccCmMkK...ggg.g..|..',
-  '..|.rwRnNyyYtTnnNmMkK.....ggg..|..',
-  '..|.rrRnNyyYtTccCmM.kK....G....|..',
-  '..|.rrRnNyyYtTccCmM.kK..ppppP..|..',
-  '..|.rrRnNyyYtTccCmM..kK..ppP...|..',
-  '..|.rrRnNyyYtTccCmM..kK..ppP...|..',
-  '==================================',
-  '----------------------------------',
-  '..|............................|..',
-]
-// each thing in two tones, lit and in shade, by day and by night
-const WOOD: Record<string, string> = {
-  '|': 'fill-[#b89b6a] [[data-theme=night]_&]:fill-[#6b5c44]', // rope
-  '=': 'fill-[#c9a26b] [[data-theme=night]_&]:fill-[#74603f]', // the plank
-  '-': 'fill-[#a07c4c] [[data-theme=night]_&]:fill-[#564630]',
-  r: 'fill-[#d8483c] [[data-theme=night]_&]:fill-[#8c3a38]', // the cases: red, with a label
-  R: 'fill-[#a8322c] [[data-theme=night]_&]:fill-[#6a2a2c]',
-  w: 'fill-[#f4ece0] [[data-theme=night]_&]:fill-[#b8b4b0]',
-  n: 'fill-[#3d4f8a] [[data-theme=night]_&]:fill-[#46548a]', // navy
-  N: 'fill-[#2c3a6b] [[data-theme=night]_&]:fill-[#333f6c]',
-  y: 'fill-[#e0b040] [[data-theme=night]_&]:fill-[#8f743a]', // mustard
-  Y: 'fill-[#b88a2c] [[data-theme=night]_&]:fill-[#6c582e]',
-  t: 'fill-[#3f9a8c] [[data-theme=night]_&]:fill-[#356e6a]', // teal
-  T: 'fill-[#2c7468] [[data-theme=night]_&]:fill-[#27524f]',
-  c: 'fill-[#efe6d2] [[data-theme=night]_&]:fill-[#a8a294]', // cream, with a navy band
-  C: 'fill-[#cfc4ac] [[data-theme=night]_&]:fill-[#7e796e]',
-  m: 'fill-[#8a4a7c] [[data-theme=night]_&]:fill-[#6a4266]', // plum
-  M: 'fill-[#683660] [[data-theme=night]_&]:fill-[#4e3050]',
-  k: 'fill-[#4a4e5a] [[data-theme=night]_&]:fill-[#5a6078]', // and the grey one that leans
-  K: 'fill-[#8a90a0] [[data-theme=night]_&]:fill-[#8a92b0]',
-  g: 'fill-[#6aa35a] [[data-theme=night]_&]:fill-[#3f6a4c]', // the cactus
-  G: 'fill-[#46803f] [[data-theme=night]_&]:fill-[#2f5040]',
-  p: 'fill-[#c46e48] [[data-theme=night]_&]:fill-[#7a4a3c]', // and its pot
-  P: 'fill-[#9c5438] [[data-theme=night]_&]:fill-[#5c382e]',
-}
+// in dots: the television, which stands on the line at the end of the section, so the section has no space under it.
+// The paragraph keeps to the left two thirds of the frame; the vine hangs into the space on the right.
 
 // The bento: two rows of two compartments, each row split two thirds to one third so the divider between them is in the
-// same place in both. Every compartment is 92px tall with a 24px gutter either side of that divider.
+// same place in both. They have a 24px gutter either side of that divider.
 // Its dividers don't close into boxes: each is solid where it meets another and fades away before its far end. One runs
 // across between the rows, one up from it and one down from it. On a phone, where the compartments stack, each just
 // has a fading line above it.
@@ -65,7 +21,7 @@ const BESIDE =
 
 export default function Now() {
   return (
-    <Section id="now" label="About & now">
+    <Section id="now" label="About & now" end="">
       <p
         className="rise max-w-lg text-body [--i:7]"
         data-why="512px wide, which keeps a line to about 70 characters. any wider and it gets hard to find the start of the next line."
@@ -111,26 +67,18 @@ export default function Now() {
             />
           </a>
         </li>
+        <NowPlaying className={`sm:col-span-6 ${ABOVE}`} />
         <li
           role="presentation"
           className="col-span-full hidden h-px bg-linear-to-r from-line from-55% to-transparent sm:block"
         />
-        {/* No padding above this one, so the shelf's ropes start right at the line it hangs from. */}
-        <li
-          className={`relative flex items-center gap-4 pb-4 sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-b`}
-        >
-          <Dots art={SHELF} inks={WOOD} className="self-start" />
-          {/* top-aligned with the books, 16px down, so its label lines up with "open to" beside it */}
-          <p className="min-w-0 self-start pt-4 text-small">
-            <span className="mb-1 block text-label text-muted lowercase">Off the clock</span>
-            tv shows and games.{' '}
-            <span className="text-muted">right now, red dead redemption 2 for the second time.</span>
-          </p>
+        {/* On a phone, last, so that it's still what stands on the line. Its caption is above it there, and 12px clear. */}
+        <li className={`relative max-sm:order-last sm:col-span-4 sm:pr-6 ${ABOVE_STACKED} ${BESIDE} sm:after:bg-linear-to-b`}>
+          <TV className="max-sm:flex-col-reverse max-sm:gap-y-3 max-sm:[&>button]:self-start sm:[&>button]:mt-3" />
         </li>
         <Cell label="Open to" className={`sm:col-span-2 sm:items-start sm:pl-6 ${ABOVE_STACKED}`}>
           freelance projects <span className="text-muted">and</span> full-time design engineer roles
         </Cell>
-        <NowPlaying className={`sm:col-span-6 ${ABOVE}`} />
       </ul>
     </Section>
   )
