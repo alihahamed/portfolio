@@ -542,12 +542,12 @@ function paned(x: number, y: number) {
 //  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
 export function scene(theme: Theme, t: number): Dots {
   const { g, what, mx, lidTop, lidHalf, monEdge, monMid, monX, lamp } = draw(theme, t, true)
+  // whether something stands on the desk there, in the way of the window's light
+  const stands = (x: number, y: number) => x < SW && [3, 4, 8].includes(what[y * SW + x])
   if (theme !== 'night') {
     // By day the light is the window, behind him on our right, so things on the desk throw short shadows towards us
     // and to our left: three rows of darker wood, fading. And the sun through the window lies on the desk at that
-    // end: a patch of brighter wood the shape of the window, slanting towards us the way the shadows fall, with the
-    // window's upright as a dark bar down it.
-    const stands = (x: number, y: number) => x < SW && [3, 4, 8].includes(what[y * SW + x])
+    // end, as a patch of brighter wood.
     for (let y = DESK_FAR + 1; y <= DESK_NEAR; y++) for (let x = 0; x < SW; x++) {
       const d = g[y * SW + x], k = what[y * SW + x] !== 2 ? 1 : stands(x + 1, y - 1) ? 0.64 : stands(x + 2, y - 2) ? 0.76 : stands(x + 3, y - 3) ? 0.88 : 1
       if (d && k < 1) for (let c = 0; c < 3; c++) d[c] *= k
