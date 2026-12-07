@@ -17,7 +17,7 @@ export default function Intro() {
           bottom of the photo. */}
       <div className="flex items-end gap-6">
         {/* The portrait sits in a porthole: an outer hairline ring, 160px across, with the photo inset 12px inside it. */}
-        <div className="relative size-40 shrink-0 rounded-full border border-line">
+        <div className="rise relative [--i:0] size-40 shrink-0 rounded-full border border-line">
           <Image
             src="/portrait.jpg"
             alt="" // the name sits right beside it
@@ -28,12 +28,12 @@ export default function Intro() {
           />
         </div>
         <div className="pb-3">
-          <h1 id="name" className="text-name">
+          <h1 id="name" className="rise text-name [--i:1]">
             Ali Ahmed
           </h1>
-          <p className="mt-1 text-label text-muted lowercase">Dev &amp; designer</p>
+          <p className="rise mt-1 text-label text-muted lowercase [--i:2]">Dev &amp; designer</p>
           {/* the row is pulled 4px left so its first glyph lines up with the name above it */}
-          <Socials className="mt-3 -ml-1" />
+          <Socials className="rise mt-3 -ml-1 [--i:3]" />
         </div>
       </div>
       <Clock />
