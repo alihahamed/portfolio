@@ -257,7 +257,7 @@ const PAL = Object.fromEntries(Object.entries({
 // pushed further apart for it: richer wood, a darker window frame against a brighter sill, darker glass, and more
 // between the parts of the monitor's back. Night is untouched by these.
 const SUNLIT = Object.fromEntries(Object.entries({
-  wood: '#a67e55', woodF: '#bb946a', woodN: '#8e6a4a', woodL: '#e2c39c', lip: '#d2b089', front: '#5a4434',
+  wood: '#c39a6a', woodF: '#d2aa7a', woodN: '#b18a5b', woodL: '#ebd0a6', lip: '#e1be8d', front: '#94704c',
   sash: '#676a75', sill: '#676a75', sillT: '#f6f5f1', blind: '#f4f0e6', blindD: '#b9b3a3', glassW: '#515b66', glassB: '#eeeae0',
   back1: '#666975', backS: '#9396a1', backL: '#8a8d98', stand: '#a3a6b0', lampB: '#25272d', lampL: '#7a7d89',
 }).map(([k, v]) => [k, hex(v)]))
