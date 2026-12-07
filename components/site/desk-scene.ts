@@ -488,7 +488,7 @@ function draw(theme: Theme, t: number, final = false) {
   if (night) rect(SHADE[0] - 3, SHADE[1] + 6, SHADE[0] + 3, SHADE[1] + 6, [255, 214, 120]) // the light in it, on at night only
   // Cutting chai, under the lamp: a glass of it, steaming, and an empty one. The glasses are small and ribbed, wider at
   // the top, with a white rim, grey walls, a thick base and dark tea. `tea` is the row the tea comes up to: 2 in
-  // a full one, 7 for dregs.
+  // a full one, 7 for dregs. By night there have been more: a stack of three empties and two not quite finished. (They're in the day drawing the night's light is worked out from, too.)
   const glass = (x: number, y: number, tea: number) => {
     for (let r = 0; r < 9; r++) for (let c = r > 5 ? 1 : 0; c < (r > 5 ? 6 : 7); c++) {
       const wall = c === (r > 5 ? 1 : 0) || c === (r > 5 ? 5 : 6)
@@ -501,8 +501,10 @@ function draw(theme: Theme, t: number, final = false) {
       glass(137, DESK_FAR + 6 - up, 7) // the stack: each one's top shows over the one it's in, a dark line between them
       if (up) rect(137, DESK_FAR + 8 - up, 143, DESK_FAR + 8 - up, P.glassW)
     }
+    glass(174, DESK_FAR + 5, 4)
   }
   glass(146, DESK_FAR + 4, 2); glass(155, DESK_FAR + 7, 7)
+  if (night || !final) glass(165, DESK_FAR + 9, 5)
   for (let i = 0; i < 4; i++) {
     const p = (t * 0.28 + i / 4) % 1, x = OX + Math.round(149 + Math.sin(p * 6 + i * 2) * 1.4), y = Math.round(DESK_FAR + 2 - p * 13)
     for (const dx of [0, 1]) if (![1, 4].includes(what[y * SW + x + dx])) g[y * SW + x + dx] = night ? [202, 163, 106, 255 * (1 - p) * 0.7] : [...mixc(g[y * SW + x + dx] ?? WALL, [255, 255, 255], (1 - p) * 0.8), 255]
