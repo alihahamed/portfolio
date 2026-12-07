@@ -22,6 +22,8 @@ import { face, front as wavefront } from '@/components/site/flip'
 // The canvas holds one pixel per dot and is scaled up four times; `.dots` cuts the gaps between them. The picture is
 // 764px wide, the space between the rails on a desktop. On a narrower screen it isn't scaled, so its dots stay the
 // page's dots: it's cropped to him and his laptop, shifted by whole dots, in a box a whole number of dots wide.
+// By day a second canvas under it fills the gaps with what's behind the dots, the wall or the desk, as the sky shows
+// between its clouds' dots: the white page there would wash the picture out. At night the dark page is right.
 //
 // When the theme is switched, the flip-dot wave (see flip.ts) crosses it like the rest of the page, but drawn here, dot
 // by dot from the scene in both themes, so he keeps moving through it (the page's own picture of him would stand still;
@@ -34,12 +36,15 @@ const EDGE = 10 // rows of the rolling edge, where the dots come in scattered
 
 export default function Desk() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const under = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const el = canvas.current!
     const box = el.parentElement!
     const pen = el.getContext('2d')!
     const image = pen.createImageData(SW, SH)
+    const gapPen = under.current!.getContext('2d')!
+    const gaps = gapPen.createImageData(SW, SH)
     const page = document.documentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const themed = (): Theme => (page.dataset.theme === 'night' ? 'night' : 'day')
@@ -62,8 +67,12 @@ export default function Desk() {
           const d = there ? (side > 0 ? before[i] : dots[i]) : null
           for (let c = 0; c < 3; c++) image.data[i * 4 + c] = d ? d[c] : 0
           image.data[i * 4 + 3] = d ? d[3] * Math.abs(side) : 0
+          for (let c = 0; c < 3; c++) gaps.data[i * 4 + c] = d ? d[4 + c] : 0
+          const filled = (side > 0 ? old : theme) === 'day' && Math.abs(side) === 1 // not while it's turning over
+          gaps.data[i * 4 + 3] = d && filled ? d[3] ** 2 / 255 : 0 // fainter still where the dots are faint
         }
       pen.putImageData(image, 0, 0)
+      gapPen.putImageData(gaps, 0, 0)
     }
     const draw = () => {
       const t = still ? STILL : performance.now() / 1000
@@ -121,6 +130,7 @@ export default function Desk() {
       className="group relative mx-auto overflow-hidden [view-transition-name:desk]"
       style={{ height: SH * 4, width: 'round(down, 100%, 4px)' }}
     >
+      <canvas ref={under} width={SW} height={SH} aria-hidden="true" className="absolute top-0 max-w-none [image-rendering:pixelated]" style={PLACE} />
       <canvas
         ref={canvas}
         width={SW}
