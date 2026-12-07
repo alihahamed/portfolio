@@ -37,9 +37,9 @@ const SLEEP = [
 // The cream is warmer than the page so she shows on it by day. `k` and `o` are the top of her back when she breathes in.
 const BREATHE = 'animate-[breathe_3.6s_step-end_infinite] opacity-0 motion-reduce:hidden'
 const FUR: Record<string, string> = {
-  W: 'fill-[#e9dcc2] [[data-theme=night]_&]:fill-[#a9a397]', // cream
-  w: 'fill-[#cbb894] [[data-theme=night]_&]:fill-[#7c776d]', // in shade, and the line between her head and her back
-  v: 'fill-[#b3a080] [[data-theme=night]_&]:fill-[#615d55]', // her far legs, deeper in shade
+  W: 'fill-[#dfc59a] [[data-theme=night]_&]:fill-[#a9a397]', // cream
+  w: 'fill-[#b8966a] [[data-theme=night]_&]:fill-[#7c776d]', // in shade, and the line between her head and her back
+  v: 'fill-[#98774f] [[data-theme=night]_&]:fill-[#615d55]', // her far legs, deeper in shade
   O: 'fill-[#e08a3c] [[data-theme=night]_&]:fill-[#9a6236]', // ginger
   K: 'fill-[#2e2926] [[data-theme=night]_&]:fill-[#544c48]', // black, lifted at night so it shows on the dark page
   E: 'fill-[#2e2926] [[data-theme=night]_&]:fill-[#1f1b1a]', // her pupils
