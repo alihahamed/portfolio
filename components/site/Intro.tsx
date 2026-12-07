@@ -5,13 +5,14 @@ import Vine from '@/components/site/Vine'
 
 // Who this is: the portrait, the name, the role and where to find him on the left; his clock on the right. The vine
 // stands on the line below and trails into the next section. On a phone it starts 64px up, over the sky's faded bottom
-// (see Sky.tsx), with no line above it, so more of it is in the first screen without the sky losing any height.
+// (see Sky.tsx), with no line above it, so more of it is in the first screen without the sky losing any height. It's above the sky, which
+// covers everything else until it has lifted (`.lift` in globals.css).
 
 export default function Intro() {
   return (
     <section
       aria-labelledby="name"
-      className="relative -mt-16 flex flex-wrap items-start justify-between gap-x-8 gap-y-6 px-4 py-3 sm:mt-0 sm:px-6"
+      className="relative z-40 -mt-16 flex flex-wrap items-start justify-between gap-x-8 gap-y-6 px-4 py-3 sm:mt-0 sm:px-6"
     >
       {/* The portrait is the big thing here and the name sits small beside it, low down, its last line level with the
           bottom of the photo. */}
