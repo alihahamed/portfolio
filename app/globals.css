@@ -209,10 +209,45 @@
    its place at the top; its sun rises and its clouds grow there (Sky.tsx); and under it the page comes in a piece at a
    time, each rising 10px out of a blur, `--i` being its place in the line, the dock last. All of it starts at the
    first paint and waits for no script. With motion turned down none of it happens. */
+.hello {
+  position: absolute;
+  top: calc(50svh - 36px);
+  left: 50%;
+  overflow: hidden;
+  visibility: hidden;
+  mask-image: linear-gradient(to right, #000 2px, transparent 2px), linear-gradient(to bottom, #000 2px, transparent 2px);
+  mask-size: 3px 3px;
+  mask-composite: intersect;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .hello {
+    animation: hello 1s both;
+  }
+  .hello svg {
+    animation: gait 0.64s steps(8) 2;
+  }
   .rise,
   #now > h2 {
     animation: rise 0.8s var(--ease-soft) calc(1.6s + var(--i, 6) * 60ms) backwards;
+  }
+}
+@keyframes hello {
+  0% {
+    opacity: 0;
+    visibility: visible;
+  }
+  15%,
+  80% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gait {
+  to {
+    transform: translateX(-100%);
   }
 }
 @keyframes rise {
