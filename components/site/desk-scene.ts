@@ -523,6 +523,13 @@ function draw(theme: Theme, t: number, final = false) {
   return { g, what, mx: OX + LX + LW / 2, lidTop: LY, lidHalf: LW / 2 + 2, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
 }
 
+// Whether a dot of the desk is where the window's light lands: a patch the shape of the window, slanting towards us the
+// way the day's shadows fall, with the window's upright as a dark bar down it.
+function paned(x: number, y: number) {
+  const sx = x + Math.round((y - DESK_FAR) * 0.8) // the column of the window this dot's light came through
+  return inside(y, DESK_FAR + 3, DESK_NEAR - 3) && inside(sx, OX + 142, OX + 172) && sx !== OX + 157
+}
+
 // The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
 // never see a screen: they face him. So there's no glow in the air and nothing round the screens' edges; the light
 // shows only where it lands. Each dot that's lit is taken from its night colour towards its day colour (seen in cool
@@ -544,8 +551,7 @@ export function scene(theme: Theme, t: number): Dots {
     for (let y = DESK_FAR + 1; y <= DESK_NEAR; y++) for (let x = 0; x < SW; x++) {
       const d = g[y * SW + x], k = what[y * SW + x] !== 2 ? 1 : stands(x + 1, y - 1) ? 0.64 : stands(x + 2, y - 2) ? 0.76 : stands(x + 3, y - 3) ? 0.88 : 1
       if (d && k < 1) for (let c = 0; c < 3; c++) d[c] *= k
-      const sx = x + Math.round((y - DESK_FAR) * 0.8) // the column of the window this dot's light came through
-      if (d && k === 1 && what[y * SW + x] === 2 && inside(y, DESK_FAR + 3, DESK_NEAR - 3) && inside(sx, OX + 142, OX + 172) && sx !== OX + 157) for (let c = 0; c < 3; c++) d[c] += ([255, 240, 204][c] - d[c]) * 0.45
+      if (d && k === 1 && what[y * SW + x] === 2 && paned(x, y)) for (let c = 0; c < 3; c++) d[c] += ([255, 240, 204][c] - d[c]) * 0.45
     }
     return g
   }
