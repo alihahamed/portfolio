@@ -28,6 +28,7 @@ import { face, front as wavefront } from '@/components/site/flip'
 // see `.turn` in globals.css).
 const STILL = 2 * FRAME // the moment shown when motion is turned down
 const TAG = 'bg-bg px-2 py-1' // a label: 24px tall, six dots
+const PLACE = { width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }
 const ROLL = 1200 // ms the picture takes to roll out
 const EDGE = 10 // rows of the rolling edge, where the dots come in scattered
 
@@ -127,7 +128,7 @@ export default function Desk() {
         role="img"
         aria-label="Ali at his desk, seen from behind his laptop, in a hoodie with headphones on, a second monitor beside him."
         className="dots absolute top-0 max-w-none"
-        style={{ width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }}
+        style={PLACE}
       />
       <footer data-tags className="absolute inset-x-4 [view-transition-name:desk-tags] bottom-[72px] flex justify-between text-label text-fg lowercase opacity-0 transition-opacity duration-300 group-data-in:opacity-100 sm:inset-x-6 md:bottom-6">
         <span className={TAG}>ali ahmed, 2026</span>
