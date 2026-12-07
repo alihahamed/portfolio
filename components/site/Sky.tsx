@@ -107,6 +107,14 @@ export default function Sky() {
     let moving: 'down' | 'up' | null = null
     let along = 0 // how far through setting or rising, 0 to 1
     let sunk = 0
+    // When the page opens (see `.lift` in globals.css) the sky is empty until it has lifted into place; then the sun or
+    // moon rises and the clouds grow out of it, dot by dot. `grown` is how far they have, `due` when they start.
+    const GROW = 1400 // ms the clouds take
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lift = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'lift')
+    const due = performance.now() + Math.max(0, 1500 - Number(lift?.currentTime ?? 1500))
+    let grown = still ? 1 : 0
+    if (!still) sunk = 1
     const sunset = () => {
       moving = 'down'
       along = 0
@@ -144,7 +152,7 @@ export default function Sky() {
         for (let i = 0; i < cols; i++) {
           const at = j * cols + i
           field[at] = billow((i - shift) / ACROSS, j / DOWN + time * 0.003) + (room - 1) * 0.5
-          rough[at] = +(field[at] > CLOUDY)
+          rough[at] = +(field[at] > CLOUDY + (1 - grown) * 0.3)
         }
       }
       const cloudy = rough.map((on, at) => {
@@ -333,7 +341,7 @@ export default function Sky() {
     }
 
     // With motion turned down the sky is drawn once and left: the airliner part of the way across, no birds.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (still) {
       act = airliner(0.45)
       flock.wait = Infinity
       draw(0)
@@ -351,13 +359,21 @@ export default function Sky() {
       last = now
       time += dt
       owed += dt
+      if (grown < 1 && now >= due) {
+        if (!grown && !moving) {
+          moving = 'up'
+          along = 0
+        }
+        grown = smooth(0, 1, (now - due) / GROW)
+        shown = NaN
+      }
       if (moving) {
         along = Math.min(1, along + dt / (moving === 'down' ? SET : RISE))
         sunk = moving === 'down' ? along * along : (1 - along) * (1 - along)
         if (moving === 'up' && along === 1) moving = null
         shown = NaN // the sky behind it is redrawn too
       }
-      if (moving || was || owed >= REFRESH) {
+      if (moving || was || (grown && grown < 1) || owed >= REFRESH) {
         draw(owed)
         owed = 0
       }
