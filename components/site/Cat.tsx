@@ -40,14 +40,14 @@ const FUR: Record<string, string> = {
   W: 'fill-[#dfc59a] [[data-theme=night]_&]:fill-[#a9a397]', // cream
   w: 'fill-[#b8966a] [[data-theme=night]_&]:fill-[#7c776d]', // in shade, and the line between her head and her back
   v: 'fill-[#98774f] [[data-theme=night]_&]:fill-[#615d55]', // her far legs, deeper in shade
-  O: 'fill-[#e08a3c] [[data-theme=night]_&]:fill-[#9a6236]', // ginger
-  K: 'fill-[#2e2926] [[data-theme=night]_&]:fill-[#544c48]', // black, lifted at night so it shows on the dark page
+  O: 'fill-[#d97a2c] [[data-theme=night]_&]:fill-[#9a6236]', // ginger
+  K: 'fill-[#4b3a30] [[data-theme=night]_&]:fill-[#544c48]', // black, lifted at night so it shows on the dark page
   E: 'fill-[#2e2926] [[data-theme=night]_&]:fill-[#1f1b1a]', // her pupils
   I: 'fill-[#bd8f33] [[data-theme=night]_&]:fill-[#8f7238]', // and the amber round them, kept dim so it doesn't glow
   p: 'fill-[#f1b9ae] [[data-theme=night]_&]:fill-[#b5857c]', // her blush
   P: 'fill-[#e59a96] [[data-theme=night]_&]:fill-[#9a6462]', // nose and ears
-  k: `fill-[#2e2926] [[data-theme=night]_&]:fill-[#544c48] ${BREATHE}`,
-  o: `fill-[#e08a3c] [[data-theme=night]_&]:fill-[#9a6236] ${BREATHE}`,
+  k: `fill-[#4b3a30] [[data-theme=night]_&]:fill-[#544c48] ${BREATHE}`,
+  o: `fill-[#d97a2c] [[data-theme=night]_&]:fill-[#9a6236] ${BREATHE}`,
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
