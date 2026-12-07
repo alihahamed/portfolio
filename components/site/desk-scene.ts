@@ -561,7 +561,16 @@ export function scene(theme: Theme, t: number): Dots {
       if (d && k < 1) for (let c = 0; c < 3; c++) d[c] *= k
       if (d && k === 1 && what[y * SW + x] === 2 && paned(x, y)) for (let c = 0; c < 3; c++) d[c] += ([255, 240, 204][c] - d[c]) * 0.45
     }
-    return g
+    // The last three numbers are the colour of the gap beside the dot (see Desk.tsx). Like the sky's, the gaps are what's
+    // behind the dots: between the wall's dots, more wall, a touch darker; between the desk's, pale wood; and between
+    // everything else's, mostly the wall or the wood it's in front of, so it's made of separate dots.
+    return g.map((d, i) => {
+      if (!d) return d
+      const rgb = d.slice(0, 3).map((v, c) => v + ([255, 250, 242][c] - v) * 0.06)
+      const y = Math.floor(i / SW), back = y < DESK_FAR ? [250, 240, 220] : y < DESK_LIP ? [222, 192, 150] : [176, 142, 108]
+      const gap = what[i] === 0 ? rgb.map((v) => v * 0.97) : mixc(rgb, back, what[i] === 2 ? 0.5 : 0.65)
+      return [...rgb, d[3], ...gap]
+    })
   }
   const day = draw('day', t).g, COOL = [0.82, 0.89, 1] // the colour of the screens' light
   const fall = (x: number, y: number, sx: number, sy: number, r: number) => 1 / (1 + ((x - sx) ** 2 + (y - sy) ** 2) / (r * r))
