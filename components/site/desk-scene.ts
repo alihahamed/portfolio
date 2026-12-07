@@ -271,10 +271,12 @@ function draw(theme: Theme, t: number, final = false) {
   const P = night ? Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, k === 'led' ? v : dim(v)])) : final ? { ...PAL, ...SUNLIT } : PAL
   const g: Dots = new Array(SW * SH).fill(null), what = new Uint8Array(SW * SH) // and what each dot is part of: 1 him, 2 the desk, 3 the monitor, 4 the laptop, 5 the window and the wall's things, 7 a lead, 8 a thing on the desk, 9 a flat thing on the desk, which throws no shadow
   let part = 0
-  // By day the wall behind everything is warm plaster, clearly darker than the page, fading in over the top few rows,
-  // so the pale things in the room (the window's sill and blind, steam, a glass's rim) show against it.
+  // By day the wall behind everything is a pale butter yellow, a little darker than the page, so the pale things in the
+  // room (the window's sill and blind, steam, a glass's rim) show against it. It comes out of the page at the top the way
+  // the sky goes into it: over the first FADE rows its dots fade in, scattered at first and then all of them.
+  const FADE = 30
   const WALL = [246, 230, 198]
-  if (!night) for (let y = 0; y < DESK_FAR; y++) for (let x = 0; x < SW; x++) g[y * SW + x] = [...WALL, Math.min(255, 50 + y * 42)]
+  if (!night) for (let y = 0; y < DESK_FAR; y++) for (let x = 0; x < SW; x++) if (hash(x * 5 + 1, y * 9 + 2) < 0.1 + (2.2 * y) / FADE) g[y * SW + x] = [...WALL, 255 * sm((y + 1) / FADE)]
   const put = (x: number, y: number, c: RGB, a = 255) => { x = Math.round(x) + OX; y = Math.round(y); if (x >= 0 && x < SW && y >= 0 && y < SH && c) { g[y * SW + x] = [c[0], c[1], c[2], a]; what[y * SW + x] = part } }
   const rect = (x0: number, y0: number, x1: number, y1: number, c: RGB) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c) }
   // A cable: a run of dots, one dot thick, through every one of these points, curving smoothly from each to the next.
