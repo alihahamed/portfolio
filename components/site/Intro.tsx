@@ -39,6 +39,25 @@ export default function Intro() {
       </div>
       <Clock />
       <Vine />
+      {/* A pencilled confession out in the left margin, across from the vine's, with an arrow to the edge of the sheet:
+          the frame's band ends 33px out, the arrow starts 8px past it and the words 8px past that. Where there's no
+          margin to write in it's under the about paragraph instead (see Now.tsx). */}
+      <p className="rise absolute top-24 right-full mr-[97px] hidden w-32 text-right font-hand text-note text-muted [--i:6] xl:block">
+        yes, i know. another “design engineer” with an a4 layout.
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 48 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="absolute top-1 left-full ml-2 w-12"
+        >
+          <path d="M2 6C14 1 31 3 45 15" />
+          <path d="M45 15l-7-.5M45 15l-1.5-7" />
+        </svg>
+      </p>
     </section>
   )
 }
