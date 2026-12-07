@@ -55,7 +55,7 @@ export default function Clock() {
   }, [])
 
   return (
-    <div className="sm:text-right">
+    <div className="rise [--i:4] sm:text-right">
       <p className="text-label text-muted lowercase">
         {CITY}
         {weather && <span className="text-fg/45"> · {weather}</span>}

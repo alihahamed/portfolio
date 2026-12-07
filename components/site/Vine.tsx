@@ -249,7 +249,7 @@ export default function Vine() {
 
   return (
     <div
-      className="pointer-events-none absolute top-full right-4 z-10 sm:right-6"
+      className="rise pointer-events-none absolute top-full [--i:5] right-4 z-10 sm:right-6"
       style={{ width: COLS * 4, height: ROWS * 4, marginTop: -LINE * 4 }}
     >
       <canvas ref={ref} aria-hidden="true" width={COLS} height={ROWS} className="dots size-full" />
