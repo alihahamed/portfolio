@@ -204,6 +204,25 @@
   animation-delay: var(--tags-in, 0ms);
 }
 
+/* The page's entrance, about two and a half seconds of it. It opens as nothing but the sky, the whole height of the
+   screen, with the cat walking on the spot in the middle (Hello.tsx). She goes; the sky lifts, drawn up like a blind to
+   its place at the top; its sun rises and its clouds grow there (Sky.tsx); and under it the page comes in a piece at a
+   time, each rising 10px out of a blur, `--i` being its place in the line, the dock last. All of it starts at the
+   first paint and waits for no script. With motion turned down none of it happens. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise,
+  #now > h2 {
+    animation: rise 0.8s var(--ease-soft) calc(1.6s + var(--i, 6) * 60ms) backwards;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+
 /* The cat (Cat.tsx): her back up a dot for half of each breath, and a z that rises, drifts and fades. */
 @keyframes breathe {
   50% {
