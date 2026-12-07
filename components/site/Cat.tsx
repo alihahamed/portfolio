@@ -27,11 +27,11 @@ const SLEEP = [
   '......KKKOOOOO.......K.....O..',
   '....KKKKKOOOOOOOO...KPK...OPO.',
   '...WKKKKOOOOOOOOOWW.KKKWWWOOO.',
-  '..WWWKKKOOOOOOOWWWWKKWWWWWOOOO',
-  '.WWWWWWOOOOOOWWWWWwWWEEWWWEEWO',
-  '.WWWWWWWOOOOWWWWWwWWWWWWPWWWWW',
-  '.WWWWWWWWWWWWWWWWWWWWWWWWWWWw.',
-  'OWWWWWWWWWWWWWWWWWWWWWWWWWWw..',
+  '..WWWKKKOOOOOOOWWwwKKWWWWWOOOO',
+  '.WWWWWWOOOOOOWWWWwwWWEEWWWEEWO',
+  '.WWWWWWWOOOOWWWWwwWWWWWWPWWWWW',
+  '.WWWWWWWWWWWWWWWwwWWWWWWWWWWw.',
+  'OWWwwwwwwwwwwwwwwwwWWWWWWWww..',
   'OOKKOOKKOOOOwwwwwwwwwwwwwww...',
 ]
 // By day her cream is deep and warm, and her black a dark brown, so she reads as one cat on the pale page.
