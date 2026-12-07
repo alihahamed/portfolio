@@ -34,7 +34,8 @@ const SLEEP = [
   'OWWWWWWWWWWWWWWWWWWWWWWWWWWw..',
   'OOKKOOKKOOOOwwwwwwwwwwwwwww...',
 ]
-// The cream is warmer than the page so she shows on it by day. `k` and `o` are the top of her back when she breathes in.
+// By day her cream is deep and warm, and her black a dark brown, so she reads as one cat on the pale page.
+// `k` and `o` are the top of her back when she breathes in.
 const BREATHE = 'animate-[breathe_3.6s_step-end_infinite] opacity-0 motion-reduce:hidden'
 const FUR: Record<string, string> = {
   W: 'fill-[#dfc59a] [[data-theme=night]_&]:fill-[#a9a397]', // cream
@@ -44,8 +45,8 @@ const FUR: Record<string, string> = {
   K: 'fill-[#4b3a30] [[data-theme=night]_&]:fill-[#544c48]', // black, lifted at night so it shows on the dark page
   E: 'fill-[#2e2926] [[data-theme=night]_&]:fill-[#1f1b1a]', // her pupils
   I: 'fill-[#bd8f33] [[data-theme=night]_&]:fill-[#8f7238]', // and the amber round them, kept dim so it doesn't glow
-  p: 'fill-[#f1b9ae] [[data-theme=night]_&]:fill-[#b5857c]', // her blush
-  P: 'fill-[#e59a96] [[data-theme=night]_&]:fill-[#9a6462]', // nose and ears
+  p: 'fill-[#e5a48f] [[data-theme=night]_&]:fill-[#b5857c]', // her blush
+  P: 'fill-[#d9807c] [[data-theme=night]_&]:fill-[#9a6462]', // nose and ears
   k: `fill-[#4b3a30] [[data-theme=night]_&]:fill-[#544c48] ${BREATHE}`,
   o: `fill-[#d97a2c] [[data-theme=night]_&]:fill-[#9a6236] ${BREATHE}`,
 }
