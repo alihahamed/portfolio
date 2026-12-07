@@ -37,7 +37,7 @@ const SLEEP = [
 // By day her cream is deep and warm, and her black a dark brown, so she reads as one cat on the pale page.
 // `k` and `o` are the top of her back when she breathes in.
 const BREATHE = 'animate-[breathe_3.6s_step-end_infinite] opacity-0 motion-reduce:hidden'
-const FUR: Record<string, string> = {
+export const FUR: Record<string, string> = {
   W: 'fill-[#dfc59a] [[data-theme=night]_&]:fill-[#a9a397]', // cream
   w: 'fill-[#b8966a] [[data-theme=night]_&]:fill-[#7c776d]', // in shade, and the line between her head and her back
   v: 'fill-[#98774f] [[data-theme=night]_&]:fill-[#615d55]', // her far legs, deeper in shade
