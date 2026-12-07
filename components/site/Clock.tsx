@@ -2,19 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
-// Where Ali is, the time there, and a guess at what he's up to, which is also why the sky is day or night.
-// ponytail: the day below is a fixed routine; edit it (or the city) when life changes.
+// Where Ali is and the time there, which is also why the sky is day or night.
 const CITY = 'Mangalore, India'
-const ROUTINE: [number, string][] = [
-  [0, 'late-night commits'],
-  [2, 'asleep, replies by morning'],
-  [7, 'morning coffee'],
-  [10, 'at the desk'],
-  [13, 'lunch break'],
-  [14, 'at the desk'],
-  [19, 'evening, still around'],
-  [23, 'late-night commits'],
-]
 
 // The weather there, from Open-Meteo (free, no key), checked every 15 minutes. WMO weather codes, by where each band
 // starts.
@@ -49,7 +38,6 @@ export default function Clock() {
   const time = useSyncExternalStore(subscribe, now, unknown)
   const [hour, minute] = time.split(':')
   const h = Number(hour)
-  const doing = time ? ROUTINE.findLast(([from]) => from <= h)![1] : ''
   const [weather, setWeather] = useState('')
 
   useEffect(() => {
@@ -82,13 +70,6 @@ export default function Clock() {
         ) : (
           ' '
         )}
-      </p>
-      <p className="mt-1 flex items-center gap-2 text-small text-muted sm:justify-end">
-        <span
-          aria-hidden="true"
-          className={`size-[5px] ${doing.startsWith('asleep') ? 'bg-muted' : 'bg-[#3fb950]'} ${doing ? '' : 'invisible'}`}
-        />
-        {doing || ' '}
       </p>
     </div>
   )
