@@ -364,17 +364,17 @@ function draw(theme: Theme, t: number, final = false) {
   }
 
   // The monitor, to our left, turned in towards him, so its outer end is further from us than its inner end. It's
-  // drawn in perspective: we're a little above the desk, level with his chest (row 48), so everything on the monitor
-  // shrinks towards a point far off to the left on that row. Its near end is 39 dots tall and its far end 28; its top
-  // edge falls a little towards the far end and its bottom edge rises more. We see no top face (its top is above our
-  // eye), but we do see the edge of its near end, three dots of it, lit. On its back: a raised housing in a lighter
+  // drawn in perspective: our eye is level with his (row 30), so everything on the monitor shrinks towards a point far off
+  // to the left on that row. Its top is level with our eye too, so its top edge is level and only its bottom edge rises
+  // towards the far end. It's turned only gently: its near end is 40 dots tall and its far end 37. There's a clear gap
+  // between it and his sleeve. We do see the edge of its near end, two dots of it, lit. On its back: a raised housing in a lighter
   // tone with a row of vents, the plate the stand bolts to, a slot of ports under the housing, and a badge. The stand
   // is an upright column in the monitor's own dark metal, lit down its right side, with a hole through it for the
   // leads, standing on a flat plate of paler metal.
   part = 3
-  const MN = 71, MF = 17, HZ = 48 // the columns of its near and far ends; the row our eye is level with
-  const kAt = (x: number) => 1 - (0.28 * (MN - x)) / (MN - MF) // how big things are in this column, against the near end
-  const topAt = (x: number) => Math.round(HZ - 15 * kAt(x)), botAt = (x: number) => Math.round(HZ + 23 * kAt(x))
+  const MN = 68, MF = 17, HZ = 30 // the columns of its near and far ends; the row our eye is level with
+  const kAt = (x: number) => 1 - (0.07 * (MN - x)) / (MN - MF) // how big things are in this column, against the near end
+  const topAt = (x: number) => Math.round(HZ + kAt(x)), botAt = (x: number) => Math.round(HZ + 40 * kAt(x))
   const COL = 40 // the left column of the stand's column, which is six dots wide
   // The foot: a flat plate lying on the desk, mostly on the far side of the column, under the screen's weight. It's
   // turned the way the screen is: its long edges run off towards the screen's far point, a row up every four or five
@@ -395,18 +395,18 @@ function draw(theme: Theme, t: number, final = false) {
     const k = kAt(x), t0 = topAt(x), b0 = botAt(x), row = (v: number) => Math.round(HZ + v * k) // the row something is on in this column, if at the near end it's v rows below our eye
     for (let y = t0; y <= b0; y++) {
       let c = P.back3
-      if (inside(x, 29, 57)) c = y === row(-8) ? P.backS : y > row(-8) && y <= row(9) ? P.back1 : y === row(9) + 1 ? P.backD : c // the housing: lit along its top, a shadow under it
-      if (y === row(-4) && inside(x, 34, 52) && x % 2 === 0) c = P.backD // vents
-      if (inside(x, 38, 47) && y >= row(1) && y <= row(7)) c = y === row(1) ? P.backL : P.backD // the plate
-      if (inside(x, 48, 56) && (y === row(14) || y === row(14) + 1)) c = P.bay // the ports
-      if (inside(x, 41, 45) && y === row(-12)) c = P.badge
+      if (inside(x, 30, 55)) c = y === row(9.5) ? P.backS : y > row(9.5) && y <= row(28) ? P.back1 : y === row(28) + 1 ? P.backD : c // the housing: lit along its top, a shadow under it
+      if (y === 43 && inside(x, 34, 51) && x % 2 === 0) c = P.backD // vents
+      if (inside(x, 38, 47) && inside(y, 48, 54)) c = y === 48 ? P.backL : P.backD // the plate
+      if (inside(x, 47, 54) && inside(y, 61, 62)) c = P.bay // the ports
+      if (inside(x, 41, 45) && y === row(5)) c = P.badge
       if (y === t0) c = P.backS
       else if (x === MF || y === b0) c = P.backD
       put(x, y, c)
     }
   }
-  for (let e = 1; e <= 3; e++) for (let y = topAt(MN) + (e === 3 ? 1 : 0); y <= botAt(MN) - (e === 3 ? 1 : 0); y++) put(MN + e, y, e === 1 ? P.backT : P.labelD) // the edge of its near end
-  for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 3 * kAt(x)); y <= 84; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.backS : P.back3) // the column
+  for (let e = 1; e <= 2; e++) for (let y = topAt(MN) + (e === 2 ? 1 : 0); y <= botAt(MN) - (e === 2 ? 1 : 0); y++) put(MN + e, y, e === 1 ? P.backT : P.labelD) // the edge of its near end
+  for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 20 * kAt(x)); y <= 84; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.backS : P.back3) // the column
   for (let x = COL - 1; x < COL + 5; x++) put(x, 85, P.standD) // its shadow on the foot
   for (let y = 73; y <= 75; y++) for (const x of [COL + 2, COL + 3]) { g[y * SW + x + OX] = night ? null : [...WALL, 255]; what[y * SW + x + OX] = 0 } // the hole in it: you see the wall through it
 
@@ -520,7 +520,7 @@ function draw(theme: Theme, t: number, final = false) {
   cable([[38, 87], [46, 90], [60, 91], [72, 91], [LX - 6, 90], [LX - 3, LY + LH + 2]], lead)
   cable([[CX + 1, CY + 2], [CX + 2, CY + 5], [CX + 2, DESK_NEAR], [CX + 2, DESK_LIP + 3], [CX + 1, DESK_LIP + 8], [CX - 1, SH - 1]], cord)
 
-  return { g, what, mx: OX + LX + LW / 2, lidTop: LY, lidHalf: LW / 2 + 2, monEdge: OX + MN + 3, monMid: HZ + 4, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
+  return { g, what, mx: OX + LX + LW / 2, lidTop: LY, lidHalf: LW / 2 + 2, monEdge: OX + MN + 2, monMid: 52, monX: OX + (MN + MF) / 2, lamp: [OX + LAMP[0], LAMP[1]] }
 }
 
 // Whether a dot of the desk is where the window's light lands: a patch the shape of the window, slanting towards us the
