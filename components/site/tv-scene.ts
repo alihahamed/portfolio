@@ -5,7 +5,7 @@
 export const COLS = 60
 export const LINE = 40
 export const ROWS = LINE + 9
-export const CHANNELS = 2 // and after the last, off
+export const CHANNELS = 3 // and after the last, off
 
 type RGB = [number, number, number]
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -50,6 +50,39 @@ function picture(channel: number, x: number, y: number, t: number): RGB {
     if (out < 0.5 && stripe) return [244, 238, 222]
     if (out <= half) return out > half - 1 ? (stripe ? [244, 238, 222] : [222, 66, 60]) : [86, 84, 102]
     return stripe ? [86, 178, 96] : [104, 198, 108]
+  }
+  if (channel === 1) {
+    // a detective show: a man in a hat and a long coat by a street lamp, smoking, in the rain
+    let c: RGB = mix([62, 78, 138], [138, 146, 190], y / 12)
+    const roof = [10, 10, 10, 9, 9, 9, 11, 11, 11, 11, 11, 11, 11, 9, 9, 8, 8, 8, 10, 10, 10, 10, 9, 9][x]
+    if (y >= roof) c = hash(x, y) > 0.84 && y % 2 ? [250, 208, 120] : [62, 72, 118]
+    if (y >= 14) c = y === 14 ? [118, 126, 168] : [86, 94, 138] // the wet street
+    const lit = Math.abs(x - 19) <= 0.6 + (y - 3) * 0.28
+    if (y >= 4 && lit) c = mix(c, [255, 222, 140], y >= 14 ? 0.7 : 0.55 - y * 0.025) // the lamp's light and its pool on the street
+    if (x === 22 && y >= 2 && y < 15) c = [18, 20, 34] // its post and arm
+    if (y === 2 && x >= 18 && x <= 22) c = [18, 20, 34]
+    if (y === 3 && x >= 18 && x <= 20) c = [255, 246, 208]
+    if (!((x * 5 + y * 2 + Math.floor(hash(x, 1) * 23) + 23000 - Math.floor(t * 30)) % 23)) c = mix(c, [226, 234, 255], 0.55) // rain
+    // him, a part at a time: each has a lit side, its right, where the lamp is
+    const part = (x0: number, x1: number, ink: RGB, rim: RGB) => inside(x, x0, x1) && (c = x >= x1 ? rim : x === x0 ? mix(ink, [20, 20, 40], 0.35) : ink)
+    const HAT: RGB = [66, 50, 48]
+    const CLOTH: RGB = [164, 126, 80]
+    const LIT: RGB = [236, 200, 138]
+    if (y === 1 || y === 2) part(7, 11, HAT, [128, 96, 78])
+    if (y === 3) part(7, 11, [150, 62, 54], [200, 96, 76]) // the band
+    if (y === 4) part(4, 14, HAT, [128, 96, 78]) // the brim
+    if (y === 5) part(7, 11, [128, 88, 72], [206, 152, 116]) // his face, in its shadow
+    if (y === 6) part(7, 11, [196, 142, 110], [244, 196, 152])
+    if (y === 7) part(8, 10, [176, 124, 96], [226, 176, 134])
+    if (y === 8) part(6, 12, CLOTH, LIT)
+    if (y >= 9) part(y < 11 ? 5 : 4, y < 11 ? 13 : 14, CLOTH, LIT)
+    if (inside(y, 8, 10) && Math.abs(x - 9) <= 10 - y) c = y === 8 ? [238, 234, 226] : [60, 54, 66] // his collar and tie
+    if (y > 10 && x === 9) c = [118, 90, 58]
+    if (y === 13 && inside(x, 4, 14)) c = x === 9 ? [226, 188, 96] : [96, 72, 48] // his belt
+    if (y === 6 && x === 12) c = [226, 222, 214]
+    if (y === 6 && x === 13) c = Math.sin(t * 1.6) > 0 ? [255, 130, 50] : [170, 70, 44] // the end of his cigarette, and its smoke
+    if (inside(y, 0, 5) && x === 13 + Math.round(Math.sin(t * 2 + y * 0.9) * 0.9) && Math.abs(y - 4) > 0) c = mix(c, [226, 230, 240], 0.4)
+    return c
   }
   // chai: a glass of it being poured, from high up, and steaming
   const turn = t % 7
