@@ -496,6 +496,12 @@ function draw(theme: Theme, t: number, final = false) {
     }
     shadow(x - 1, x + 4, y + 9)
   }
+  if (night || !final) {
+    for (const up of [6, 3, 0]) {
+      glass(137, DESK_FAR + 6 - up, 7) // the stack: each one's top shows over the one it's in, a dark line between them
+      if (up) rect(137, DESK_FAR + 8 - up, 143, DESK_FAR + 8 - up, P.glassW)
+    }
+  }
   glass(146, DESK_FAR + 4, 2); glass(155, DESK_FAR + 7, 7)
   for (let i = 0; i < 4; i++) {
     const p = (t * 0.28 + i / 4) % 1, x = OX + Math.round(149 + Math.sin(p * 6 + i * 2) * 1.4), y = Math.round(DESK_FAR + 2 - p * 13)
