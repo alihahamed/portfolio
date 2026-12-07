@@ -487,15 +487,16 @@ function draw(theme: Theme, t: number, final = false) {
   for (let r = 0; r < 6; r++) rect(SHADE[0] - 1 - r, SHADE[1] + r, SHADE[0] + 1 + r, SHADE[1] + r, r === 5 ? (night ? [224, 168, 80] : P.lampL) : P.lampB) // the shade
   if (night) rect(SHADE[0] - 3, SHADE[1] + 6, SHADE[0] + 3, SHADE[1] + 6, [255, 214, 120]) // the light in it, on at night only
   // Cutting chai, under the lamp: a glass of it, steaming, and an empty one. The glasses are small and ribbed, wider at
-  // the top, with a white rim, grey walls, a thick base and dark tea.
-  const glass = (x: number, y: number, full: boolean) => {
+  // the top, with a white rim, grey walls, a thick base and dark tea. `tea` is the row the tea comes up to: 2 in
+  // a full one, 7 for dregs.
+  const glass = (x: number, y: number, tea: number) => {
     for (let r = 0; r < 9; r++) for (let c = r > 5 ? 1 : 0; c < (r > 5 ? 6 : 7); c++) {
       const wall = c === (r > 5 ? 1 : 0) || c === (r > 5 ? 5 : 6)
-      put(x + c, y + r, r === 0 ? P.rim : r === 8 ? P.glassB : wall ? P.glassW : full && r === 2 ? P.teaD : full && r > 2 ? (c % 2 ? P.tea : P.teaL) : r === 7 ? P.tea : night ? mixc(P.wood, [255, 255, 255], 0.35) : [226, 233, 236])
+      put(x + c, y + r, r === 0 ? P.rim : r === 8 ? P.glassB : wall ? P.glassW : tea < 7 && r === tea ? P.teaD : tea < 7 && r > tea ? (c % 2 ? P.tea : P.teaL) : r === 7 ? P.tea : night ? mixc(P.wood, [255, 255, 255], 0.35) : [226, 233, 236])
     }
     shadow(x - 1, x + 4, y + 9)
   }
-  glass(146, DESK_FAR + 4, true); glass(155, DESK_FAR + 7, false)
+  glass(146, DESK_FAR + 4, 2); glass(155, DESK_FAR + 7, 7)
   for (let i = 0; i < 4; i++) {
     const p = (t * 0.28 + i / 4) % 1, x = OX + Math.round(149 + Math.sin(p * 6 + i * 2) * 1.4), y = Math.round(DESK_FAR + 2 - p * 13)
     for (const dx of [0, 1]) if (![1, 4].includes(what[y * SW + x + dx])) g[y * SW + x + dx] = night ? [202, 163, 106, 255 * (1 - p) * 0.7] : [...mixc(g[y * SW + x + dx] ?? WALL, [255, 255, 255], (1 - p) * 0.8), 255]
