@@ -273,7 +273,7 @@ function draw(theme: Theme, t: number, final = false) {
   let part = 0
   // By day the wall behind everything is warm plaster, clearly darker than the page, fading in over the top few rows,
   // so the pale things in the room (the window's sill and blind, steam, a glass's rim) show against it.
-  const WALL = [219, 211, 196]
+  const WALL = [246, 230, 198]
   if (!night) for (let y = 0; y < DESK_FAR; y++) for (let x = 0; x < SW; x++) g[y * SW + x] = [...WALL, Math.min(255, 50 + y * 42)]
   const put = (x: number, y: number, c: RGB, a = 255) => { x = Math.round(x) + OX; y = Math.round(y); if (x >= 0 && x < SW && y >= 0 && y < SH && c) { g[y * SW + x] = [c[0], c[1], c[2], a]; what[y * SW + x] = part } }
   const rect = (x0: number, y0: number, x1: number, y1: number, c: RGB) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c) }
