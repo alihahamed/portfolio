@@ -22,12 +22,15 @@ const BESIDE =
 export default function Now() {
   return (
     <Section id="now" label="About & now" end="">
+      {/* up 6px, the space above the letters in its first line, so it looks as close to the label as the lines and boxes
+          that start the other sections */}
       <p
-        className="rise max-w-lg text-body [--i:7]"
+        className="rise -mt-1.5 max-w-lg text-body [--i:7]"
         data-why="512px wide, which keeps a line to about 70 characters. any wider and it gets hard to find the start of the next line."
       >
-        fourth year cs student. i love design and i love code, and a design engineer gets to do both, so that&apos;s the
-        plan. until then i&apos;m learning design by doing it, on client projects.
+        i&apos;m in my fourth year of cs and i wanna be a design engineer, mostly because i love designing. ai made it so
+        easy that everyone&apos;s a designer now, but i hardly see good design. i&apos;m defo no expert, it&apos;s just
+        what i see. either way, i care about this stuff too much to add to the slop.
       </p>
       {/* the note in the intro's margin, where the screen has no margin */}
       <p className="rise mt-3 font-hand text-note text-muted [--i:8] xl:hidden">
