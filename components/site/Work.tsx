@@ -86,14 +86,12 @@ const WORK: { name: string; what: string; parts: Part[] }[] = [
       {
         name: 'site',
         where: 'wokeworks.ai',
-        link: 'https://wokeworks.ai',
         stack: ['next.js', 'typescript', 'tailwind', 'gsap'],
         shots: ['wokeworks-1', 'wokeworks-2', 'wokeworks-3', 'wokeworks-4'],
       },
       {
         name: 'adx',
         where: 'its ad platform',
-        link: 'https://adx.wokeworks.ai',
         status: 'launching soon',
         shots: ['adx-1', 'adx-2', 'adx-3', 'adx-4'],
       },
