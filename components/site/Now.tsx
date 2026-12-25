@@ -1,4 +1,5 @@
 import Section, { Fact } from '@/components/site/Section'
+import { MARKS } from '@/components/site/marks'
 import NowPlaying from '@/components/site/NowPlaying'
 import TV from '@/components/site/TV'
 
@@ -38,6 +39,18 @@ export default function Now() {
           </Fact>
           <Fact label="Open to">
             freelance projects <span className="text-muted">and</span> full-time design engineer roles
+          </Fact>
+          <Fact label="Building">
+            {MARKS.curtain}
+            <a
+              href="https://curtain-transitions.vercel.app"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line underline-offset-4 hover:decoration-fg"
+            >
+              curtain
+            </a>
+            , page transitions for next.js
           </Fact>
           <NowPlaying />
         </TV>
