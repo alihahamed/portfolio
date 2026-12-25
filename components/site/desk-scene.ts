@@ -239,6 +239,7 @@ const FX = 62 + OX, FY = 6 // where his sheet sits in the scene
 export const HIM = FX + 44 // the column his middle is on: what a narrow screen's crop is centred on
 const DESK_FAR = 76 // the far edge of the desk's top, by him: he's behind it, everything else is on it
 const DESK_NEAR = 96 // the last row of the top, nearest us
+const LAMP_AT = 57 // the row under the lamp's shade, where its beam starts
 const DESK_LIP = 97 // the lip along the front edge; the front of the desk is every row below it
 
 const PAL = Object.fromEntries(Object.entries({
@@ -592,7 +593,12 @@ export function scene(theme: Theme, t: number): Dots {
         // the wall: lit, except where he stands between it and the screens
         const hid = [[0, 5], [-3, 4], [3, 4], [0, 9], [-5, 7], [5, 7]].filter(([dx, dy]) => him(x + dx, y + dy)).length / 6
         const a = 44 * Math.exp(-(((x - mx) / 54) ** 2) - ((y - 44) / 34) ** 2) * (1 - 0.85 * hid)
-        if (a > 3) g[i] = [150, 178, 255, a]
+        // the monitor's light: one soft pool on the wall, its middle behind the monitor and towards him, so it has no edge
+        const cool = a + 62 * Math.exp(-(((x - monX - 12) / 42) ** 2) - ((y - monMid + 2) / 27) ** 2) * (1 - 0.8 * hid)
+        // the lamp's beam: a cone under the shade, fading on its way down to the desk
+        const down = y - LAMP_AT, beam = down >= 0 ? 125 * Math.max(0, 1 - Math.abs(x - lamp[0] - 4) / (6.5 + down * 0.8)) ** 0.7 * (1 - down / 38) : 0
+        if (beam > cool) g[i] = [255, 190, 108, beam]
+        else if (cool > 3) g[i] = [150, 178, 255, cool]
       }
       continue
     }
