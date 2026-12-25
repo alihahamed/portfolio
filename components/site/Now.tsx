@@ -1,10 +1,10 @@
 import Section, { Fact } from '@/components/site/Section'
 import { MARKS } from '@/components/site/marks'
+import Nook from '@/components/site/Nook'
 import NowPlaying from '@/components/site/NowPlaying'
-import TV from '@/components/site/TV'
 
-// Who Ali is in a few sentences, then what he's up to at the moment: a few facts in rows, beside the one picture, the
-// television. That stands on the line at the end of the section, so the section has no space under it. The paragraph
+// Who Ali is in a few sentences, then what he's up to at the moment: a few facts in rows, beside the one picture, a
+// corner to read in. That stands on the line at the end of the section, so the section has no space under it. The paragraph
 // keeps to the left two thirds of the frame; the vine hangs into the space on the right.
 export default function Now() {
   return (
@@ -24,7 +24,7 @@ export default function Now() {
         yes, i know. another “design engineer” with an a4 layout.
       </p>
       <div className="rise mt-12 [--i:9]">
-        <TV>
+        <Nook>
           <Fact label="Learning">
             self-taught in design, which so far means pinterest, x and{' '}
             <a
@@ -53,7 +53,7 @@ export default function Now() {
             , page transitions for next.js
           </Fact>
           <NowPlaying />
-        </TV>
+        </Nook>
       </div>
     </Section>
   )
