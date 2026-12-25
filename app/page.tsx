@@ -1,6 +1,7 @@
 import Sky from '@/components/site/Sky'
 import Intro from '@/components/site/Intro'
 import Now from '@/components/site/Now'
+import Experience from '@/components/site/Experience'
 import Work from '@/components/site/Work'
 import Sheet, { DOTS } from '@/components/site/Sheet'
 import Activity from '@/components/site/Activity'
@@ -27,6 +28,7 @@ export default function Home() {
         <span aria-hidden="true" className={`${TOP} -right-px`} />
         <Intro />
         <Now />
+        <Experience />
         <Work />
         <Activity />
         <SignOff />
