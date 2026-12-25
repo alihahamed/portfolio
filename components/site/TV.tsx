@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Fact } from '@/components/site/Section'
 import { front, reach } from '@/components/site/flip'
 import { CHANNELS, COLS, LINE, ROWS, tv } from '@/components/site/tv-scene'
 
@@ -20,7 +21,9 @@ const FRAME = 1000 / 15 // it's only dots: 15 frames a second is plenty
 const SNOW = 260 // ms between channels
 const FADE = 320 // ms to come on or go off
 
-export default function TV({ className = '' }: { className?: string }) {
+// The television on the left, standing on the section's line, and beside it the facts it's given, with its own last: what's
+// on. On a phone the facts come first and it stands under them.
+export default function TV({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const under = useRef<HTMLCanvasElement>(null) // fills the gaps between its dots by day
   const turn = useRef((channel: number) => void channel)
@@ -97,25 +100,30 @@ export default function TV({ className = '' }: { className?: string }) {
   }
 
   return (
-    <div className={`flex gap-x-6 ${className}`}>
+    <div className="flex flex-col-reverse gap-x-12 sm:flex-row sm:items-end">
       {/* its box ends on the line; the controller hangs below it */}
       <button
         type="button"
         aria-label="Change the channel"
         onClick={flick}
-        className="relative shrink-0 cursor-pointer self-end focus-visible:outline-1 focus-visible:outline-ink"
+        className="relative shrink-0 cursor-pointer self-start sm:self-end focus-visible:outline-1 focus-visible:outline-ink"
         style={{ width: COLS * 4, height: LINE * 4 }}
       >
         <canvas ref={under} aria-hidden="true" width={COLS} height={ROWS} className="absolute top-0 left-0 [image-rendering:pixelated]" style={SIZE} />
         <canvas ref={ref} aria-hidden="true" width={COLS} height={ROWS} className="dots absolute top-0 left-0" style={SIZE} />
       </button>
-      <p className="pt-4 text-small">
-        <span className="mb-1 block text-label text-muted lowercase">Off the clock</span>
-        <span aria-live="polite" className="block">
-          {ON[channel]}
-        </span>
-        <span className="block text-muted">{channel ? '' : 'press it for the next channel.'}</span>
-      </p>
+      <ul className="flex-1">
+        {children}
+        <Fact label="Off the clock">
+          {/* always two lines tall, so nothing moves when the hint goes */}
+          <p className="min-h-10">
+            <span aria-live="polite" className="block">
+              {ON[channel]}
+            </span>
+            {channel === 0 && <span className="block text-muted">press it for the next channel.</span>}
+          </p>
+        </Fact>
+      </ul>
     </div>
   )
 }

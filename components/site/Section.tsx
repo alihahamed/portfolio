@@ -39,27 +39,13 @@ export default function Section({
   )
 }
 
-// One compartment of a compact bento (a `ul` laid out as a grid): what it is over the fact itself, with 16px above and
-// below, and optionally a picture before it in a 44px column (11 dots) with 16px between. The bento draws its own dividers and sets the gutter
-// either side of them; both come in through `className`.
-export function Cell({
-  label,
-  icon,
-  className = '',
-  children,
-}: {
-  label: string
-  icon?: React.ReactNode
-  className?: string
-  children: React.ReactNode
-}) {
+// One fact in a list of them (a `ul`): what it is on the left, in a column the same width in every row, and the fact on
+// the right, with a hairline between one row and the next.
+export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <li className={`relative flex items-center gap-4 py-4 ${className}`}>
-      {icon && <span className="grid w-11 shrink-0 place-items-center text-fg/50">{icon}</span>}
-      <p className="min-w-0 text-small">
-        <span className="mb-1 block text-label text-muted lowercase">{label}</span>
-        {children}
-      </p>
+    <li className="grid grid-cols-[5.5rem_1fr] gap-x-4 border-t border-line py-3 text-small first:border-0">
+      <span className="text-label leading-5 text-muted lowercase">{label}</span>
+      <div className="min-w-0 text-balance">{children}</div>
     </li>
   )
 }
