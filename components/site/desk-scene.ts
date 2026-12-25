@@ -370,7 +370,8 @@ function draw(theme: Theme, t: number, final = false) {
   // to the left on that row. Its top is level with our eye too, so its top edge is level and only its bottom edge rises
   // towards the far end. It's turned only gently: its near end is 40 dots tall and its far end 37. There's a clear gap
   // between it and his sleeve. We do see the edge of its near end, two dots of it, lit. On its back: a raised housing in a lighter
-  // tone with a row of vents, the plate the stand bolts to, a slot of ports under the housing, and a badge. The stand
+  // tone with its corners cut and two rows of vents, the plate the stand bolts to with a screw in each corner, a recess of
+  // ports, a button, and a badge. The stand
   // is an upright column in the monitor's own dark metal, lit down its right side, with a hole through it for the
   // leads, standing on a flat plate of paler metal.
   part = 3
@@ -378,6 +379,7 @@ function draw(theme: Theme, t: number, final = false) {
   const kAt = (x: number) => 1 - (0.07 * (MN - x)) / (MN - MF) // how big things are in this column, against the near end
   const topAt = (x: number) => Math.round(HZ + kAt(x)), botAt = (x: number) => Math.round(HZ + 40 * kAt(x))
   const COL = 40 // the left column of the stand's column, which is six dots wide
+  const B = night ? { ...P, back1: P.back1.map((v) => v * 1.2), back2: P.back2.map((v) => v * 1.05), backS: P.backS.map((v) => v * 1.3), backL: P.backL.map((v) => v * 1.35), backD: P.backD.map((v) => v * 0.5) } : P // the housing at night stands out a little more from the panel it's on
   // The foot: a round plate lying flat on the desk, lit along its far edge, dark along its near one, and being flat it
   // throws no more shadow than a line under that.
   part = 9
@@ -393,17 +395,25 @@ function draw(theme: Theme, t: number, final = false) {
     const k = kAt(x), t0 = topAt(x), b0 = botAt(x), row = (v: number) => Math.round(HZ + v * k) // the row something is on in this column, if at the near end it's v rows below our eye
     for (let y = t0; y <= b0; y++) {
       let c = P.back3
-      if (inside(x, 30, 55)) c = y === row(9.5) ? P.backS : y > row(9.5) && y <= row(28) ? P.back1 : y === row(28) + 1 ? P.backD : c // the housing: lit along its top, a shadow under it
-      if (y === 43 && inside(x, 34, 51) && x % 2 === 0) c = P.backD // vents
-      if (inside(x, 38, 47) && inside(y, 48, 54)) c = y === 48 ? P.backL : P.backD // the plate
-      if (inside(x, 47, 54) && inside(y, 61, 62)) c = P.bay // the ports
+      const [h0, h1] = [row(9), row(31)] // the housing's top and bottom in this column
+      if (inside(x, 26, 59) && inside(y, h0, h1)) {
+        const corner = Math.min(x - 26, 59 - x) + Math.min(y - h0, h1 - y)
+        if (corner >= 2) c = y === h0 ? B.backS : x >= 58 ? B.backL : x === 26 || y === h1 ? B.back2 : B.back1 // lit along its top and down its right side
+      } else if (inside(x, 27, 58) && y === h1 + 1) c = B.backD // a shadow under it
+      if ((y === 42 || y === 44) && inside(x, 31, 54) && x % 3 !== 0) c = B.backD // vents
+      if (inside(x, COL - 3, COL + 8) && inside(y, 47, 56)) { // the plate
+        const [px, py] = [Math.min(x - COL + 3, COL + 8 - x), Math.min(y - 47, 56 - y)]
+        c = y === 47 ? B.backD : px === 1 && py === 1 ? B.backT : B.back2
+      }
+      if (inside(x, 50, 56) && inside(y, 56, 57)) c = y === 56 || x % 3 === 0 ? P.bay : x % 3 === 1 ? P.usb : P.hdmi // the ports, in their recess
+      if (inside(x, 63, 64) && y === row(36)) c = P.bay // the button
       if (inside(x, 41, 45) && y === row(5)) c = P.badge
       if (y === t0) c = P.backS
       else if (x === MF || y === b0) c = P.backD
       put(x, y, c)
     }
   }
-  for (let e = 1; e <= 2; e++) for (let y = topAt(MN) + (e === 2 ? 1 : 0); y <= botAt(MN) - (e === 2 ? 1 : 0); y++) put(MN + e, y, e === 1 ? P.backT : P.labelD) // the edge of its near end
+  for (let e = 1; e <= 2; e++) for (let y = topAt(MN) + (e === 2 ? 1 : 0); y <= botAt(MN) - (e === 2 ? 1 : 0); y++) put(MN + e, y, night ? (e === 1 ? P.backS : P.back1) : e === 1 ? P.backT : P.labelD) // the edge of its near end, which only the window lights
   for (let x = COL; x < COL + 6; x++) for (let y = Math.round(HZ + 20 * kAt(x)); y <= 84; y++) put(x, y, x === COL ? P.backD : x === COL + 5 ? P.backS : P.back3) // the column
   for (let x = COL - 1; x < COL + 5; x++) put(x, 85, P.standD) // its shadow on the foot
   rect(COL + 2, 73, COL + 3, 75, P.bay) // the hole in it, for the leads
@@ -521,7 +531,7 @@ function draw(theme: Theme, t: number, final = false) {
   rect(LX - 2, LY + LH + 1, LX - 1, LY + LH + 2, P.plug)
   rect(CX, CY, CX + 1, CY + 1, P.plug); put(CX, CY, P.led)
   part = 7
-  cable([[50, 61], [50, 68], [48, 73], [COL + 4, 74]], lead)
+  cable([[52, 58], [52, 66], [49, 72], [COL + 4, 74]], lead)
   cable([[COL + 2, 75], [COL + 1, 79], [COL, 83], [38, 87]], lead)
   cable([[38, 87], [37, DESK_NEAR - 3], [37, DESK_NEAR], [37, DESK_LIP + 3], [36, DESK_LIP + 8], [34, SH - 1]], lead)
   cable([[38, 87], [46, 90], [60, 91], [72, 91], [LX - 6, 90], [LX - 3, LY + LH + 2]], lead)
@@ -538,15 +548,15 @@ function paned(x: number, y: number) {
 }
 
 // The scene. By day it's the drawing as it is. At night the drawing is the dark one, and his two screens light it. We
-// never see a screen: they face him. So there's no glow in the air and nothing round the screens' edges; the light
-// shows only where it lands. Each dot that's lit is taken from its night colour towards its day colour (seen in cool
+// never see a screen: they face him. Their light shows only where it lands, and on the wall round the
+// monitor. Each dot that's lit is taken from its night colour towards its day colour (seen in cool
 // screen light) by how much light reaches it.
 //  - Him: the laptop's screen is tilted up at him, so it's strongest on his face and chest and falls away over his
 //    shoulders and down his arms; the top of his hood gets little. The monitor adds a little from our left.
 //  - The desk: dark, except the strip between the laptop and him and a patch by the monitor.
-//  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes against him.
+//  - The backs of the laptop and the monitor: none. They're the unlit side, dark shapes, the monitor against a soft glow on the wall.
 //  - The wall behind him: a broad soft field of light, and in it his shadow, bigger than he is, thrown up and back.
-//  - The lamp on the desk is the one warm light: a pool on the wood under its shade that fades out smoothly.
+//  - The lamp on the desk is the one warm light: a beam under its shade, and a pool on the wood that fades out smoothly.
 //  - The moon, through the window: the sun's patch on the desk again, faint, across the lamp's pool, with the things in its way leaving their shadows in it.
 export function scene(theme: Theme, t: number): Dots {
   const { g, what, mx, lidTop, lidHalf, monEdge, monMid, monX, lamp } = draw(theme, t, true)
