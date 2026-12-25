@@ -13,6 +13,7 @@ import { useInspect } from '@/components/site/Inspect'
 // and a dot slides under whichever section you're in.
 const LINKS = [
   ['Work', '#work'],
+  ['Case study', '#case'],
   ['Activity', '#activity'],
   ['Say hi', '#hi'],
 ]

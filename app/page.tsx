@@ -3,6 +3,7 @@ import Intro from '@/components/site/Intro'
 import Now from '@/components/site/Now'
 import Experience from '@/components/site/Experience'
 import Work from '@/components/site/Work'
+import CaseStudy from '@/components/site/CaseStudy'
 import Sheet, { DOTS } from '@/components/site/Sheet'
 import Activity from '@/components/site/Activity'
 import Desk from '@/components/site/Desk'
@@ -30,6 +31,7 @@ export default function Home() {
         <Now />
         <Experience />
         <Work />
+        <CaseStudy />
         <Activity />
         <SignOff />
         <Desk />
