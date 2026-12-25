@@ -13,8 +13,11 @@ import Viewer, { type Picked, type Piece } from '@/components/site/Viewer'
 // WokeWorks sites and ADX show every section of the page, top to bottom, each once it has finished arriving.
 const shots = (name: string, order: number[]) => order.map((n) => `${name}-${n}`)
 const upTo = (last: number) => Array.from({ length: last }, (_, i) => i + 1)
+// the websites at phone size, by plate: how many screenshots each has
+const small = (id: string, count: number) => shots(`${id}-phone`, upTo(count))
 const WORK = {
   'wokeworks-ascii': {
+    small: small('wokeworks-ascii', 7),
     client: 'wokeworks',
     part: 'ascii',
     video: true,
@@ -22,6 +25,7 @@ const WORK = {
     shots: shots('wokeworks-ascii', upTo(7)),
   },
   'wokeworks-blue': {
+    small: small('wokeworks-blue', 8),
     client: 'wokeworks',
     part: 'blue',
     video: true,
@@ -29,6 +33,7 @@ const WORK = {
     shots: shots('wokeworks-blue', upTo(9)),
   },
   'wokeworks-eye': {
+    small: small('wokeworks-eye', 8),
     client: 'wokeworks',
     part: 'eye',
     video: true,
