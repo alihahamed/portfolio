@@ -1,5 +1,6 @@
 'use client'
 
+import { Link } from 'next-transition-router'
 import { useEffect, useRef, useState } from 'react'
 import { reach, wave } from '@/components/site/flip'
 import { useInspect } from '@/components/site/Inspect'
@@ -76,7 +77,8 @@ const turn = (from: HTMLElement) => {
   }, seen ? SET : 0)
 }
 
-export default function Dock() {
+// `links` are the page's own: section jumps, or a way to another page, which is never where you are.
+export default function Dock({ links: pages = LINKS }: { links?: string[][] }) {
   const inspect = useInspect()
   const [away, setAway] = useState(false)
   // the section you're in (its index in LINKS, or -1 above the first), and where its link's middle is, for the dot
@@ -101,8 +103,8 @@ export default function Dock() {
         else if (moved < -6) setAway(false)
         if (Math.abs(moved) > 6) last = y // small jitters, like a trackpad settling, don't count either way
         // you're in the last section whose top has come up past a line 30% down the screen; at the very bottom, the last
-        const tops = LINKS.map(([, href]) => document.querySelector(href)?.getBoundingClientRect().top ?? Infinity)
-        setHere(end ? LINKS.length - 1 : tops.findLastIndex((top) => top < window.innerHeight * 0.3))
+        const tops = pages.map(([, href]) => (href[0] === '#' && document.querySelector(href)?.getBoundingClientRect().top) || Infinity)
+        setHere(end ? pages.length - 1 : tops.findLastIndex((top) => top < window.innerHeight * 0.3))
       })
     }
     look()
@@ -111,7 +113,7 @@ export default function Dock() {
       window.removeEventListener('scroll', look)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [pages])
   return (
     <>
       {inspect.overlay}
@@ -124,8 +126,10 @@ export default function Dock() {
         <span aria-hidden="true" className={`${NODE} -top-[3px] -right-[3px]`} />
         <span aria-hidden="true" className={`${NODE} -bottom-[3px] -left-[3px]`} />
         <span aria-hidden="true" className={`${NODE} -right-[3px] -bottom-[3px]`} />
-        {LINKS.map(([label, href], n) => (
-          <a
+        {pages.map(([label, href], n) => {
+          const To = href[0] === '#' ? 'a' : Link // another page is turned to, not jumped to
+          return (
+          <To
             key={href}
             ref={(el) => {
               links.current[n] = el
@@ -135,8 +139,9 @@ export default function Dock() {
             className={`${ITEM} aria-[current]:text-fg`}
           >
             {label}
-          </a>
-        ))}
+          </To>
+          )
+        })}
         {/* the dot under the section you're in, sliding from link to link */}
         <span
           aria-hidden="true"
