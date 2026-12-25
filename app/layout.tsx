@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Mona_Sans, Caveat } from 'next/font/google'
+import Turn from '@/components/site/Turn'
 import './globals.css'
 
 const mona = Mona_Sans({ variable: '--font-mona-sans', subsets: ['latin'] })
@@ -20,12 +21,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth" // so a new page opens at its place instead of scrolling there
       suppressHydrationWarning // the script above sets data-theme before React hydrates
       className={`${mona.variable} ${caveat.variable}`}
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
-        {children}
+        <Turn>{children}</Turn>
       </body>
     </html>
   )
