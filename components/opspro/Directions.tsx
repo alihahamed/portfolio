@@ -1,20 +1,16 @@
 'use client'
 
-import { Barlow_Condensed, Figtree, Nunito } from 'next/font/google'
-import { createContext, use, useEffect, useRef, useState } from 'react'
-import { clock, DAY, glide, Icon, stateAt, type State } from '@/components/opspro/parts'
+import { Barlow_Condensed, Nunito } from 'next/font/google'
+import { createContext, use } from 'react'
+import { DAY, Icon, type State } from '@/components/opspro/parts'
 
-// The three directions for the OpsPro home screen, side by side and all on the same clock, standing on the line at the
-// end of their section. One has its colours, the map to begin with, and the others wait in grey until you press
-// them. Each is drawn from the time alone, after the original designs (402 points wide), and only as far down as the line
-// cuts them off.
+// The three directions for the OpsPro home screen, all on the same clock. Each is drawn from the time alone, after the
+// original designs (402 points wide).
 const barlow = Barlow_Condensed({ subsets: ['latin'], weight: ['500', '600'], preload: false })
 const nunito = Nunito({ subsets: ['latin'], preload: false })
-const figtree = Figtree({ subsets: ['latin'], preload: false })
 
 const INK = '#0F1A1A'
-const FULL = 402
-const [BEFORE, ON] = [562, 745]
+const ON = 745
 
 const hours = (m: number) => [Math.floor(m / 60), String(Math.floor(m % 60)).padStart(2, '0')]
 const through = (t: number) => Math.min(1, Math.max(0, (t - DAY.start) / (DAY.end - DAY.start)))
@@ -30,7 +26,7 @@ function Rings({ on = '#00776E' }: { on?: string }) {
     </svg>
   )
 }
-// today where the stores are, or the day the front page's phones are always on
+// today where the stores are, or one made up day
 export type Week = { today: string; dates: number[]; at: number } // `at` is which of the seven it is, from Monday
 export const Today = createContext<Week>({ today: 'Thu 24 Dec', dates: [21, 22, 23, 24, 25, 26, 27], at: 3 })
 function Head({ glass = '' }: { glass?: string }) {
@@ -603,115 +599,6 @@ export function StoreMap({ t, state, onGo }: { t: number; state: State; onGo?: (
         )}
       </div>
       <Nav />
-    </div>
-  )
-}
-
-// A phone from its top edge down to the line it stands behind, which is a button.
-function Phone({
-  width,
-  height,
-  name,
-  time,
-  picked,
-  onPick,
-  children,
-}: {
-  width: number
-  height: number
-  name: string
-  time: string
-  picked: boolean
-  onPick: () => void
-  children: React.ReactNode
-}) {
-  const k = (width - 10) / FULL // inside its border
-  return (
-    <figure className="group relative shrink-0 snap-center">
-      <button
-        type="button"
-        aria-label={name}
-        aria-pressed={picked}
-        onClick={onPick}
-        className="absolute inset-0 z-10 cursor-pointer"
-      />
-      <div
-        className={`relative overflow-hidden border-x-[5px] border-t-[5px] border-black bg-white transition-[filter,opacity] duration-300 ease-soft [[data-theme=night]_&]:outline [[data-theme=night]_&]:outline-white/20 ${
-          picked ? '' : 'opacity-35 grayscale group-hover:opacity-70'
-        }`}
-        style={{ width, height, borderRadius: `${width * 0.15}px ${width * 0.15}px 0 0` }}
-      >
-        <div
-          aria-hidden="true"
-          className={`${figtree.className} absolute top-0 left-0 origin-top-left tracking-[-0.1px] text-[#0F1A1A]`}
-          style={{ width: FULL, height: 874, transform: `scale(${k})` }} // whole, though only its top shows
-        >
-          {children}
-          <span className="absolute top-[18px] left-10 text-[17px] font-semibold tabular-nums">{time}</span>
-          <span className="absolute top-3 left-1/2 h-[34px] w-[118px] -translate-x-1/2 rounded-full bg-black" />
-        </div>
-      </div>
-    </figure>
-  )
-}
-
-// The first time they're seen, and whenever one is picked, they clock in and the first hours go by.
-export default function Directions() {
-  const [t, setT] = useState(BEFORE)
-  const [picked, setPicked] = useState('map')
-  const row = useRef<HTMLDivElement>(null)
-  const stop = useRef(() => {})
-  const state = stateAt(t)
-
-  const play = () => {
-    stop.current()
-    stop.current = glide(BEFORE, ON, setT)
-  }
-  useEffect(() => {
-    // where they don't all fit, the map is the one you see first
-    const strip = row.current!
-    strip.scrollLeft = (strip.scrollWidth - strip.clientWidth) / 2
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        seen.disconnect()
-        stop.current = glide(BEFORE, ON, setT)
-      },
-      { threshold: 0.6 },
-    )
-    seen.observe(strip)
-    return () => {
-      seen.disconnect()
-      stop.current()
-    }
-  }, [])
-
-  const phone = (name: string, width: number, height: number, screen: React.ReactNode) => (
-    <Phone
-      width={width}
-      height={height}
-      name={name}
-      time={clock(t).slice(0, -3)}
-      picked={picked === name}
-      onPick={() => {
-        setPicked(name)
-        play()
-      }}
-    >
-      {screen}
-    </Phone>
-  )
-
-  return (
-    <div>
-      <div
-        ref={row}
-        className="flex snap-x items-end gap-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:justify-between sm:gap-0 [&::-webkit-scrollbar]:hidden"
-      >
-        {phone('signal', 212, 276, <Signal t={t} state={state} />)}
-        {phone('map', 248, 344, <StoreMap t={t} state={state} />)}
-        {phone('sun path', 212, 276, <Sun t={t} state={state} />)}
-      </div>
     </div>
   )
 }

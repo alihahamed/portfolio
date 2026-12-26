@@ -6,22 +6,6 @@ export const DAY = { from: 9 * 60, start: 10 * 60, in: 602, breakFrom: 846, brea
 export const stateAt = (t: number): State =>
   t < DAY.in ? 'before' : t >= DAY.end ? 'done' : t >= DAY.breakFrom && t < DAY.breakTo ? 'break' : 'on'
 
-// Runs the clock from one time to another, showing every minute on the way. Gives back what stops it.
-export const glide = (from: number, to: number, show: (t: number) => void) => {
-  let frame = 0
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(to)
-  else {
-    const began = performance.now()
-    const step = (now: number) => {
-      const p = Math.min(1, Math.max(0, now - began) / 900) // a frame's time can be just before the press
-      show(Math.round(from + (to - from) * (1 - (1 - p) ** 3)))
-      if (p < 1) frame = requestAnimationFrame(step)
-    }
-    frame = requestAnimationFrame(step)
-  }
-  return () => cancelAnimationFrame(frame)
-}
-
 export const clock = (t: number) => {
   const h = Math.floor(t / 60)
   return `${h % 12 || 12}:${String(Math.floor(t % 60)).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`

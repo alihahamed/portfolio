@@ -2,11 +2,11 @@
 
 import { Link } from 'next-transition-router'
 import { useState } from 'react'
-import Directions from '@/components/opspro/Directions'
+import Sketches from '@/components/opspro/Sketch'
 import { MARKS } from '@/components/site/marks'
 import Section from '@/components/site/Section'
 import Tabs from '@/components/site/Tabs'
-import Peek from '@/components/stafford/Peek'
+import Dotted from '@/components/stafford/Dotted'
 
 // The work that's been taken apart, one piece at a time: their names in a row, with the dock's dot under the one you're
 // on, a few words on it, and the one thing from it that's worth touching, standing on the line at the end of the section,
@@ -16,18 +16,18 @@ const STUDIES = [
   {
     name: 'opspro',
     what: 'a clock-in app for people on shift. i drew its home screen three ways, and the map got released.',
-    show: <Directions />,
+    show: <Sketches />,
   },
   {
     name: 'stafford',
     what: (
       <>
         a sales dashboard that was plain black and white, until the client asked for liquid glass.{' '}
-        <span className="pointer-coarse:hidden">hover to see the old one.</span>
-        <span className="hidden pointer-coarse:inline">drag to see the old one.</span>
+        <span className="pointer-coarse:hidden">hover to look through it.</span>
+        <span className="hidden pointer-coarse:inline">tap to move it.</span>
       </>
     ),
-    show: <Peek screen="home" className="sm:aspect-auto sm:h-[344px]" />,
+    show: <Dotted />,
   },
 ]
 const NAMES = STUDIES.map((study) => study.name)
