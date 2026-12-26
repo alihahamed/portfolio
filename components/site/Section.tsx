@@ -51,18 +51,29 @@ export function Fact({ label, children }: { label: string; children: React.React
 }
 
 // A picture in the sky's dots, 3px on a 4px grid, drawn as rows of characters. `inks` says what colour each character
-// is (as a fill class); by default '#' is a dot in the text colour and anything else a gap.
+// is (as a fill class); by default '#' is a dot in the text colour and anything else a gap. A `solid` one has the page's
+// colour behind its dots and a little way round them, so what it passes in front of doesn't show through the gaps.
 export function Dots({
   art,
   inks = { '#': 'fill-current' },
+  solid = false,
   className = '',
 }: {
   art: string[]
   inks?: Record<string, string>
+  solid?: boolean
   className?: string
 }) {
   return (
     <svg aria-hidden="true" width={art[0].length * 4} height={art.length * 4} className={`shrink-0 ${className}`}>
+      {solid && (
+        <path
+          className="fill-bg"
+          d={art
+            .flatMap((row, y) => [...row].map((dot, x) => (inks[dot] ? `M${x * 4 - 2} ${y * 4 - 2}h7v7h-7z` : '')))
+            .join('')}
+        />
+      )}
       {art.flatMap((row, y) =>
         [...row].map((dot, x) =>
           inks[dot] ? <rect key={`${x}-${y}`} x={x * 4} y={y * 4} width="3" height="3" className={inks[dot]} /> : null,

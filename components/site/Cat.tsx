@@ -338,6 +338,7 @@ export default function Cat({ className = '' }: { className?: string }) {
       <Dots
         art={pose}
         inks={FUR}
+        solid
         className={`block ${mood === 'purring' ? 'animate-[purr_120ms_steps(1)_infinite] motion-reduce:animate-none' : ''}`}
       />
       {/* while she's petted, two hearts drift up where her z's were */}
