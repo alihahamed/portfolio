@@ -119,7 +119,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col-reverse gap-x-12 gap-y-8 sm:flex-row">
       <div
         onPointerEnter={() => act.current.draw()}
-        className="relative -ml-4 shrink-0" // the frame and the blanket line up with the text, and the rug's fringe runs out past it
+        className="relative -ml-4 shrink-0 sm:self-end" // the frame and the blanket line up with the text, and the rug's fringe runs out past it; it stays on the line when there's a song to list too
         style={SIZE}
       >
         <canvas
@@ -151,7 +151,9 @@ export default function Nook({ children }: { children: React.ReactNode }) {
       {/* the first fact starts level with the top of the picture, which leaves the last some room above the line */}
       <ul className="flex-1 sm:[&>li:first-child]:pt-0">
         {children}
-        <Fact label="Off the clock">games. just one more race. and chai, i lost count.</Fact>
+        <Fact label="Off the clock">
+          tv shows, games and too much chai. right now, red dead redemption 2 for the second time.
+        </Fact>
       </ul>
     </div>
   )
