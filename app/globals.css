@@ -207,8 +207,9 @@
 /* The page's entrance, about two and a half seconds of it. It opens as nothing but the sky, the whole height of the
    screen, with the cat walking on the spot in the middle (Hello.tsx). She goes; the sky lifts, drawn up like a blind to
    its place at the top; its sun rises and its clouds grow there (Sky.tsx); and under it the page comes in a piece at a
-   time, each rising 10px out of a blur, `--i` being its place in the line, the dock last. All of it starts at the
-   first paint and waits for no script. With motion turned down none of it happens. */
+   time, each rising 10px out of a blur, `--i` being its place in the line, down to the first of the work, which is as
+   far as a tall screen shows, and the dock last. All of it starts at the first paint and waits for no script. With
+   motion turned down none of it happens. */
 .hello {
   position: absolute;
   top: calc(50svh - 36px);
@@ -245,8 +246,14 @@
     animation: appear 0.6s 1.5s backwards;
   }
   .rise,
-  #now > h2 {
+  :is(#now, #experience, #work) > h2 {
     animation: rise 0.8s var(--ease-soft) calc(1.6s + var(--i, 6) * 60ms) backwards;
+  }
+  #experience > h2 {
+    --i: 10;
+  }
+  #work > h2 {
+    --i: 12;
   }
 }
 @keyframes lift {

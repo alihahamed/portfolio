@@ -190,7 +190,7 @@ export default function Work() {
     <Section id="work" label="Selected work">
       <div className="grid gap-10">
         {/* one site designed three ways, so three plates share a caption. Pointing at a name there dims the other two. */}
-        <div className="has-[[data-for=wokeworks-ascii]:hover]:[&_[data-plate]:not([data-plate=wokeworks-ascii])]:opacity-35 has-[[data-for=wokeworks-blue]:hover]:[&_[data-plate]:not([data-plate=wokeworks-blue])]:opacity-35 has-[[data-for=wokeworks-eye]:hover]:[&_[data-plate]:not([data-plate=wokeworks-eye])]:opacity-35">
+        <div className="rise [--i:13] has-[[data-for=wokeworks-ascii]:hover]:[&_[data-plate]:not([data-plate=wokeworks-ascii])]:opacity-35 has-[[data-for=wokeworks-blue]:hover]:[&_[data-plate]:not([data-plate=wokeworks-blue])]:opacity-35 has-[[data-for=wokeworks-eye]:hover]:[&_[data-plate]:not([data-plate=wokeworks-eye])]:opacity-35">
           <div
             data-why="one site designed three ways, so the three pictures sit together as one block and share a caption."
             className="grid grid-cols-2 gap-3 sm:aspect-[720/549] sm:grid-cols-[475fr_233fr] sm:grid-rows-2"
