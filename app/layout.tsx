@@ -9,7 +9,7 @@ const caveat = Caveat({ variable: '--font-caveat', subsets: ['latin'] })
 export const metadata: Metadata = {
   metadataBase: new URL('https://hiali.dev'), // the cover in a shared link (opengraph-image.png) needs its full address
   title: 'Ali Ahmed',
-  description: 'High-craft portfolio',
+  description: 'design engineer. some of my work.',
 }
 
 // The theme follows the clock where Ali is, not the visitor's: day from 6 to 18 IST, night otherwise. It runs before
