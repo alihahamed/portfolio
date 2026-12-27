@@ -7,6 +7,7 @@ const mona = Mona_Sans({ variable: '--font-mona-sans', subsets: ['latin'] })
 const caveat = Caveat({ variable: '--font-caveat', subsets: ['latin'] })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://hiali.dev'), // the cover in a shared link (opengraph-image.png) needs its full address
   title: 'Ali Ahmed',
   description: 'High-craft portfolio',
 }
