@@ -37,7 +37,7 @@ export default function Tabs<T extends string>({
           className="group flex h-10 cursor-pointer items-center gap-2 px-2 text-body font-medium whitespace-nowrap text-muted transition-colors duration-150 hover:text-fg aria-pressed:text-fg pointer-coarse:h-11"
         >
           {marks && (
-            <span className="shrink-0 opacity-45 grayscale transition-[opacity,filter] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-aria-pressed:opacity-100 group-aria-pressed:grayscale-0">
+            <span className="shrink-0 opacity-45 max-[344px]:hidden grayscale transition-[opacity,filter] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-aria-pressed:opacity-100 group-aria-pressed:grayscale-0">
               {marks[name]}
             </span>
           )}

@@ -44,7 +44,7 @@ export default function Pick<T extends string>({
           type="button"
           aria-pressed={i === n}
           onClick={() => onPick(name)}
-          className="relative h-9 cursor-pointer px-3.5 text-label whitespace-nowrap text-fg/70 transition-colors duration-150 hover:text-fg aria-pressed:text-bg pointer-coarse:h-11"
+          className="relative h-9 cursor-pointer px-3.5 text-label max-[344px]:px-2.5 whitespace-nowrap text-fg/70 transition-colors duration-150 hover:text-fg aria-pressed:text-bg pointer-coarse:h-11"
         >
           {name}
         </button>

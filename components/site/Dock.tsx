@@ -19,7 +19,7 @@ const LINKS = [
 ]
 // each item a 40px tall target (44px on a touch screen)
 const ITEM =
-  'relative flex h-10 items-center px-2 whitespace-nowrap text-fg/70 transition-[color,scale] duration-150 ease-soft hover:text-fg active:scale-[0.97] pointer-coarse:h-11'
+  'relative flex h-10 items-center px-2 whitespace-nowrap text-fg/70 transition-[color,scale] duration-150 ease-soft hover:text-fg active:scale-[0.97] max-[359px]:px-1 pointer-coarse:h-11'
 const NODE = 'absolute size-[5px] bg-fg' // centred on the border's corners
 const RULE = <span aria-hidden="true" className="mx-1 h-4 w-px bg-line" />
 // the theme switch's icons, in 2px pixels: the moon to go to night, the sun to go back to day
