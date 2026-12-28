@@ -308,6 +308,47 @@ export default function OurHive() {
           </p>
         </Words>
       </Section>
+
+      <Section id="feel" label="A website that has to feel like an app">
+        <Words>
+          <p>
+            the app is built with capacitor, which means it’s a website running inside an iphone and android app. that’s
+            good for a small team, because you write it once. the catch is that things an iphone app gets for free, like
+            smooth sheets and a keyboard that behaves, are your job.
+          </p>
+          <p>
+            speed came first. sheets and screen changes weren’t smooth on an iphone, mostly because of the shadows. the
+            phone was redrawing every soft shadow on every frame, and the big sheets were also redrawing the corners of the
+            page behind them. one tap could freeze the app for anywhere from a third of a second to a full second. i now
+            draw each shadow once and keep it as a picture, and in the same test most taps are down to about a tenth of a
+            second or less.
+          </p>
+          <p>
+            the keyboard was next. capacitor’s keyboard plugin only makes room about a fifth of a second after the keyboard
+            is already up. so the button you needed got covered, and then everything jumped. i turned that part off and made
+            the page move together with the keyboard.
+          </p>
+        </Words>
+        <Keyboard />
+        <After>
+          <p>
+            that didn’t fix it in one go. to stop the short sheets jumping, i switched off the way the sheet library handles
+            the keyboard. that helped those and broke the tall ones in safari, where the whole page now slid away behind the
+            sheet, so i had to write that part myself. there are three rules now. the button always sits right above the
+            keyboard, only the sheet moves and never the page behind it, and there’s a test that checks a sheet stays still
+            while you tap around in it.
+          </p>
+          <p>
+            buttons needed work too. they shrink a little under your finger, which feels right until you swipe back and the
+            button you pressed is still small. now it lets go before the next screen slides in.
+          </p>
+          <p>
+            i’d also added entrances where the title fades in, then the text, then the button. it looked nice, and it’s
+            exactly what websites do. on an iphone a screen arrives in one piece, so at the end of december i took nearly
+            all of mine out.
+          </p>
+        </After>
+      </Section>
     </Study>
   )
 }
