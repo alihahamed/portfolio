@@ -186,6 +186,26 @@ export default function OpsPro() {
           </div>
         </div>
       </Section>
+
+      <Section id="setup" label="Setting up, and paperwork">
+        <Words>
+          <p>
+            you set the app up once, with your number and a code from your supervisor. the logo is two rings, so one fills in
+            when your number is right and the other when the code is.
+          </p>
+          <p>
+            the documents page starts with what needs you, then what’s being checked, then what’s fine. nobody should have
+            to scroll past a good passport to find out their id ran out.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            shot('opspro-app-1', 'the first thing you see'),
+            shot('opspro/setup', 'two rings, two things to get right'),
+            shot('opspro-app-9', 'the expired one comes first'),
+          ]}
+        />
+      </Section>
     </Study>
   )
 }
