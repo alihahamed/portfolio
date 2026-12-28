@@ -294,6 +294,20 @@ export default function OurHive() {
           </p>
         </After>
       </Section>
+
+      <Section id="polish" label="Polish or redesign">
+        <Words>
+          <p>
+            at the start of december i rebuilt the sign up and the chat rooms and sent it over as polish. he wrote back that
+            it was a redesign, that he liked the old background and layout, and launch was a few weeks away.
+          </p>
+          <p>
+            so i closed it and started again from his version. first i brought over the parts nobody had a problem with,
+            like the buttons, the type and how sheets open. then i put my layouts back one screen at a time, in his colours.
+            that went in on 14 december, layouts included.
+          </p>
+        </Words>
+      </Section>
     </Study>
   )
 }
