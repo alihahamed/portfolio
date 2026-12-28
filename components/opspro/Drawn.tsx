@@ -167,7 +167,7 @@ export default function Drawn() {
         <Pen notes={notes} size={[720, 480]}>
           <div
             ref={box}
-            className="flex snap-x items-end gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:h-[480px] sm:justify-between sm:gap-0 sm:overflow-visible sm:[clip-path:inset(-10rem_-1rem_0)] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x items-end gap-6 overflow-x-auto max-sm:-mx-4 max-sm:px-4 overflow-y-hidden [scrollbar-width:none] sm:h-[480px] sm:justify-between sm:gap-0 sm:overflow-visible sm:[clip-path:inset(-10rem_-1rem_0)] [&::-webkit-scrollbar]:hidden"
           >
             {IDEAS.map(({ name, width, height, what }) => {
               const on = inked.includes(name)

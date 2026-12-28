@@ -140,7 +140,7 @@ export default function Sketches() {
       ref={row}
       role="img"
       aria-label="pen sketches of the three home screens: signal, map and sun path"
-      className="flex snap-x items-end gap-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:justify-between sm:gap-0 [&::-webkit-scrollbar]:hidden"
+      className="flex snap-x items-end gap-4 overflow-x-auto max-sm:-mx-4 max-sm:px-4 overflow-y-hidden [scrollbar-width:none] sm:justify-between sm:gap-0 [&::-webkit-scrollbar]:hidden"
     >
       {ROW.map(({ name, width, height }) => (
         <div key={name} className="relative shrink-0 snap-center overflow-hidden" style={{ width, height }}>

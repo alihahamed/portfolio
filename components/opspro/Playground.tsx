@@ -35,7 +35,12 @@ export default function Playground({ children }: { children: React.ReactNode }) 
     <div className="flex flex-col gap-10 sm:flex-row sm:gap-12">
       <div className="max-sm:mx-auto">
         <Pen notes={NOTES} size={[300, 640]} away={moment === 'done'}>
-          <Frame width={300} t={t} label="the map home screen, and it works">
+          <Frame
+            width={300}
+            t={t}
+            label="the map home screen, and it works"
+            className="max-[374px]:[zoom:0.92] max-[350px]:[zoom:0.8]"
+          >
             <StoreMap t={t} state={state} onGo={setT} />
           </Frame>
         </Pen>
