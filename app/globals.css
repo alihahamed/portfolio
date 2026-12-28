@@ -4,6 +4,7 @@
    default, night overrides it. Everything is neutral except the sky and the pen ink of the handwritten notes. */
 :root,
 [data-theme='day'] {
+  color-scheme: light;
   --bg: #fafaf9;
   --fg: #141413;
   --ink: #2b4acb; /* pen blue */
@@ -26,6 +27,7 @@
   --halo: rgb(255 238 170 / 0.8);
 }
 [data-theme='night'] {
+  color-scheme: dark;
   --bg: #0a0b0f;
   --fg: #ededec;
   --ink: #a9b8ff; /* moonlight */

@@ -50,6 +50,7 @@ let turning = false
 const flip = () => {
   const page = document.documentElement
   page.dataset.theme = page.dataset.theme === 'night' ? 'day' : 'night'
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = getComputedStyle(page).getPropertyValue('--bg')
 }
 const turn = (from: HTMLElement) => {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip()
