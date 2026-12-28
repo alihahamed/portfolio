@@ -206,6 +206,25 @@ export default function OpsPro() {
           ]}
         />
       </Section>
+
+      <Section id="small" label="Small things">
+        <Words>
+          <p>
+            you get one break a shift, so the app asks before it ends yours. on some android phones “take a break” was cut
+            down to “take a”, which is less helpful.
+          </p>
+          <p>
+            the app can lock itself. the lock is a teal roller shutter, like on a shop, and it bounces a little when it lands.
+          </p>
+        </Words>
+      </Section>
+
+      <Section id="next" label="What i’d do next">
+        <p className={TEXT}>
+          i only ever tested it on my own phone. the people it’s for are ten hours into a shift in a supermarket, so i’d go
+          to a store and watch a few of them clock in.
+        </p>
+      </Section>
     </Study>
   )
 }
