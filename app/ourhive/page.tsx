@@ -366,6 +366,13 @@ export default function OurHive() {
           </p>
         </After>
       </Section>
+
+      <Section id="next" label="What i’d do next">
+        <p className={TEXT}>
+          i’d watch a few parents use it. all the feedback here came from the founder and a few people around the team, so i
+          still don’t know what someone does the first time they open it on their own.
+        </p>
+      </Section>
     </Study>
   )
 }
