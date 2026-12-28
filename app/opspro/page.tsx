@@ -73,6 +73,25 @@ export default function OpsPro() {
         />
       </Section>
 
+      <Section id="first" label="First try">
+        <Words>
+          <p>
+            i redesigned it once in october, with big type, lots of white and one black button. the boxes went, and the
+            biggest thing on the screen was now the thing you opened the app for.
+          </p>
+          <p>
+            it was clear. then i used it on my own phone in november and it was so plain that i didn’t like any part of it.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            shot('opspro/oct-before', 'before a shift'),
+            shot('opspro/oct-on', 'on shift. the ring is how far in you are'),
+            shot('opspro/oct-done', 'done. all the colour went here'),
+          ]}
+        />
+      </Section>
+
       <Section id="ideas" label="Three ideas" end="">
         <p className={TEXT}>
           the home screen only has to tell you one thing: are you on the clock or not. so obviously i designed it three
