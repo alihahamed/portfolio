@@ -11,7 +11,7 @@ import Viewer, { fetchAhead, type Picked, type Piece } from '@/components/site/V
 
 // Every piece, by the name of its plate. Pieces with the same `client` are tabs beside each other in the large view. The
 // WokeWorks sites and ADX show every section of the page, top to bottom, each once it has finished arriving.
-const shots = (name: string, order: number[]) => order.map((n) => `${name}-${n}`)
+const shots = (name: string, order: (number | string)[]) => order.map((n) => `${name}-${n}`)
 const upTo = (last: number) => Array.from({ length: last }, (_, i) => i + 1)
 // the websites at phone size, by plate: how many screenshots each has
 const small = (id: string, count: number) => shots(`${id}-phone`, upTo(count))
@@ -55,7 +55,7 @@ const WORK = {
     part: 'app',
     phone: true,
     stack: 'expo, react, typescript',
-    shots: shots('opspro-app', [2, 7, 3, 4, 5, 6, 9, 8, 1]),
+    shots: [...shots('opspro/map', ['on', 'before', 'break', 'done', 'week']), ...shots('opspro-app', [6, 9, 8, 1])],
   },
   'ourhive-site': {
     client: 'ourhive',
