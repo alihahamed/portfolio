@@ -64,13 +64,13 @@ const WORK = {
     stack: 'eleventy, tailwind, gsap',
     shots: shots('ourhive', [1, 2, 3, 4]),
   },
-  // the welcome screen, then home, a group's chat, the assistant and the map
+  // the welcome screen, home, chats, one group's chat, posts, the marketplace, the map, the assistant, people and you
   'ourhive-app': {
     client: 'ourhive',
     part: 'app',
     phone: true,
     stack: 'react, typescript, capacitor, supabase',
-    shots: shots('ourhive-app', [5, 1, 2, 3, 4]),
+    shots: shots('ourhive-app', upTo(10)),
   },
   // the morning view, the inbox of people nobody has answered, the assistant open beside it, and a lead's whatsapp
   // thread (all demo data)
