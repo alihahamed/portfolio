@@ -2,6 +2,7 @@ import { Link } from 'next-transition-router'
 import Cover from '@/components/site/Cover'
 import Dock from '@/components/site/Dock'
 import { FIELDS } from '@/components/site/field'
+import { HIT } from '@/components/site/Section'
 import Sheet from '@/components/site/Sheet'
 import SignOff from '@/components/site/SignOff'
 
@@ -35,7 +36,7 @@ export default function Study({
           <Cover mark={cover.mark} size={cover.size} field={FIELDS[name]} />
           <Link
             href="/#case"
-            className="absolute top-4 left-4 text-label lowercase opacity-80 transition-opacity duration-150 hover:opacity-100 sm:left-6"
+            className={`${HIT} absolute top-4 left-4 text-label lowercase opacity-80 transition-opacity duration-150 hover:opacity-100 sm:left-6`}
             style={{ color: cover.ink }}
           >
             ali ahmed
@@ -54,7 +55,7 @@ export default function Study({
           there’s also{' '}
           <Link
             href={`/${next}`}
-            className="text-fg underline decoration-line underline-offset-4 transition-colors duration-150 hover:decoration-fg"
+            className={`${HIT} relative text-fg underline decoration-line underline-offset-4 transition-colors duration-150 hover:decoration-fg`}
           >
             {next}
           </Link>

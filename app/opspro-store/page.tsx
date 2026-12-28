@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { Link } from "next-transition-router";
 import Dock from "@/components/site/Dock";
-import Section from "@/components/site/Section";
+import Section, { HIT } from "@/components/site/Section";
 import Sheet from "@/components/site/Sheet";
 import SignOff from "@/components/site/SignOff";
 import { TEXT, WIDE } from "@/components/site/Study";
@@ -46,7 +46,7 @@ export default function OpsproStore() {
         <header className="px-4 pt-4 pb-12 sm:px-6">
           <Link
             href="/"
-            className="text-label text-muted lowercase transition-colors duration-150 hover:text-fg"
+            className={`${HIT} relative text-label text-muted lowercase transition-colors duration-150 hover:text-fg`}
           >
             ali ahmed
           </Link>

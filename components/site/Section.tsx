@@ -10,6 +10,10 @@ const NODE = 'absolute -top-0.5 size-[5px] bg-fg' // 5px, so it centres on the 1
 export const TIP =
   'pointer-events-none absolute top-full left-1/2 z-20 mt-1 flex origin-top -translate-x-1/2 scale-[0.97] flex-col items-center opacity-0 transition-[opacity,scale] duration-[125ms] ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
 
+// Room for a finger round a small link or button, without it looking any bigger or moving anything. What it's on has to be
+// `relative` (or positioned some other way).
+export const HIT = 'before:absolute before:-inset-x-2 before:-inset-y-3'
+
 // `end` is the space under the content, 48px unless the content already ends in some of its own.
 export default function Section({
   id,

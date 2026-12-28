@@ -56,7 +56,7 @@ export default function Check() {
           spellCheck={false}
           value={email}
           onChange={(e) => change(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#5a6785]"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#5a6785]"
         />
         <button className={`${BUTTON} bg-[#edf2fc] text-[#1b3f94] hover:bg-[#e0e9fb]`}>Check</button>
       </form>

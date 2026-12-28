@@ -1,6 +1,6 @@
 import { TIP } from '@/components/site/Section'
 
-// Where to find him: a row of icons, each a 24px target round a 16px glyph, with a tooltip hanging under it that says
+// Where to find him: a row of icons, each a 24px target round a 16px glyph (44px tall to a finger), with a tooltip hanging under it that says
 // what it is and his handle there. It's in the intro, under his name; Say hi lays the same links out as a row of cells.
 // `className` places the row.
 
@@ -63,7 +63,7 @@ export default function Socials({ className = '' }: { className?: string }) {
             href={href}
             aria-label={label}
             {...(!href.startsWith('mailto') && { target: '_blank', rel: 'noreferrer' })}
-            className="group relative grid size-6 place-items-center transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
+            className="group relative grid size-6 place-items-center before:absolute before:-inset-x-0.5 before:-inset-y-2.5 transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
               {icon}

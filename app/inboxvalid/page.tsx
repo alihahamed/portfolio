@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Link } from 'next-transition-router'
 import Check from '@/components/inboxvalid/Check'
 import Dock from '@/components/site/Dock'
-import Section from '@/components/site/Section'
+import Section, { HIT } from '@/components/site/Section'
 import Sheet from '@/components/site/Sheet'
 import SignOff from '@/components/site/SignOff'
 import { TEXT, WIDE } from '@/components/site/Study'
@@ -44,7 +44,7 @@ export default function InboxValid() {
     <div className="overflow-clip px-2 sm:px-4">
       <Sheet>
         <header className="px-4 pt-4 pb-12 sm:px-6">
-          <Link href="/" className="text-label text-muted lowercase transition-colors duration-150 hover:text-fg">
+          <Link href="/" className={`${HIT} relative text-label text-muted lowercase transition-colors duration-150 hover:text-fg`}>
             ali ahmed
           </Link>
           <div className="mt-16 grid gap-x-8 gap-y-4 sm:grid-cols-[1fr_24rem]">

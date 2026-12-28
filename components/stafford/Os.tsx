@@ -141,7 +141,7 @@ export default function Os() {
               type="button"
               aria-pressed={on}
               onClick={() => (name === 'assistant' ? setAsking(!asking) : go(name))}
-              className="min-h-9 cursor-pointer px-2.5 text-label text-muted ring-1 ring-line aria-pressed:bg-fg aria-pressed:text-bg"
+              className="min-h-9 cursor-pointer px-2.5 pointer-coarse:min-h-11 text-label text-muted ring-1 ring-line aria-pressed:bg-fg aria-pressed:text-bg"
             >
               {name === 'assistant' ? name : NAMES[name]}
             </button>
