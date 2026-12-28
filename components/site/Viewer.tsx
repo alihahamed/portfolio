@@ -22,6 +22,19 @@ export type Piece = {
 // `small` is whether a website is being looked at in its phone size.
 export type Picked<Id> = { id: Id; n: number; open: boolean; small: boolean }
 
+// Pictures fetched and unpacked before they're asked for, and held on to, so showing one is instant. A plate fetches its first
+// one as the pointer gets to it (Work.tsx); once open, the ones either side come next, and then the rest.
+const held = new Map<string, HTMLImageElement>()
+export const fetchAhead = (names: string[]) => {
+  for (const name of names) {
+    if (held.has(name)) continue
+    const img = new window.Image()
+    img.src = `/work/${name}.webp`
+    img.decode().catch(() => held.delete(name)) // a failed one can be tried again
+    held.set(name, img)
+  }
+}
+
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const PLAY = 'M4 2l10 6-10 6z'
@@ -119,6 +132,14 @@ export default function Viewer<Id extends string>({
   useEffect(() => {
     if (open && !dialog.current!.open) dialog.current!.showModal()
   }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const near = [shot, shot + 1, shot - 1].map((i) => shots[(i + shots.length) % shots.length])
+    fetchAhead(near)
+    const rest = setTimeout(() => fetchAhead(shots), 400)
+    return () => clearTimeout(rest)
+  }, [open, shot, shots])
 
   // the thumbnail on show stays in the middle of the tray, and takes the focus along if it was already in there
   useEffect(() => {
@@ -226,6 +247,9 @@ export default function Viewer<Id extends string>({
               width={phone ? 780 : 1440}
               height={phone ? 1688 : 900}
               unoptimized
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
               className={`block w-full ${phone ? 'aspect-[390/844]' : 'aspect-16/10 ring-1 ring-line'}`}
             />
           )}

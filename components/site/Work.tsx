@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import Section from '@/components/site/Section'
-import Viewer, { type Picked, type Piece } from '@/components/site/Viewer'
+import Viewer, { fetchAhead, type Picked, type Piece } from '@/components/site/Viewer'
 
 // Selected work as a gallery, all of it always on show. Each piece is a plate (a photograph of the real thing on a
 // screen, in public/work/plates) with two lines under it: what it is, and what it's for. The sizes say what matters
@@ -134,6 +134,8 @@ function Plate({ id, className, onPick }: { id: Id; className: string; onPick: (
       type="button"
       aria-label={`${WORK[id].client} ${WORK[id].part}: see it large`}
       data-plate={id}
+      onPointerEnter={() => fetchAhead([WORK[id].shots[0]])}
+      onFocus={() => fetchAhead([WORK[id].shots[0]])}
       onClick={() => onPick(id)}
       className={`group relative block w-full cursor-zoom-in overflow-hidden transition-opacity duration-200 ${className}`}
     >
