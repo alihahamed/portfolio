@@ -1,5 +1,5 @@
 'use client'
-// From curtain (curtain-transitions.vercel.app), with two changes: only links that ask for it are taken over, since its own
+// From curtain (curtain.hiali.dev), with two changes: only links that ask for it are taken over, since its own
 // `auto` would also take the dock's jumps down the page; and leaving, a phase is told where from and where to.
 
 import { TransitionRouter } from 'next-transition-router'

@@ -43,7 +43,7 @@ export default function Now() {
           <Fact label="Building">
             {MARKS.curtain}
             <a
-              href="https://curtain-transitions.vercel.app"
+              href="https://curtain.hiali.dev"
               target="_blank"
               rel="noreferrer"
               className="underline decoration-line underline-offset-4 hover:decoration-fg"
