@@ -271,6 +271,29 @@ export default function OurHive() {
         </After>
         <Pages wide shots={[{ src: `${W}portal.webp`, says: 'the overview today' }]} />
       </Section>
+
+      <Section id="website" label="The website">
+        <Words>
+          <p>
+            this one i designed and built. the founder had a first draft, and it was clear, but it could have been for any
+            software company. my first go at the top of the page had a yellow circle, some rings, a floating message and an
+            app icon. i took out all four. what’s left is the phone, a hand holding it, and the headline split around them.
+          </p>
+        </Words>
+        <Pages
+          shots={[
+            { src: `${W}site-draft.webp`, says: 'the first draft', size: [1425, 890] },
+            { src: `${W}site-first.webp`, says: 'my first go', size: [1425, 900] },
+          ]}
+        />
+        <Pages wide shots={[{ src: `${W}site.webp`, says: 'the website today' }]} />
+        <After>
+          <p>
+            we also went back and forth on scrolling. the founder made the page stop at each section, because people were
+            scrolling past the point. to me it felt like a slideshow, so i took it out and worked on the sections instead.
+          </p>
+        </After>
+      </Section>
     </Study>
   )
 }
