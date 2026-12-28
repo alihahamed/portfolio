@@ -137,6 +137,33 @@ export default function OurHive() {
           </tbody>
         </table>
       </Section>
+
+      <Section id="let-in" label="Who lets you in">
+        <Words>
+          <p>
+            a lot of these groups are started by a parent, so there’s no office to check who’s who. the founder’s question
+            was how that parent is meant to know a request is real.
+          </p>
+          <p>
+            my idea was vouching. you send your request to someone you know inside, they say they know you, and the admin
+            still decides. he took it further: members can already invite people with a code, so they should be able to let
+            someone in as well. so that’s how it works now. i added a screen that asks if you’re sure, because letting
+            someone into a school group shouldn’t be one tap. verified schools still check everyone themselves, in the
+            portal.
+          </p>
+          <p>
+            i also had a whole flow for linking two parents to the same kid, so noah wouldn’t show up twice. it needed its
+            own backend and the screen never looked right, so i deleted it.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            { src: `${W}vouch.webp`, says: 'clara’s friend gets this' },
+            { src: `${W}vouch-sure.webp`, says: 'the “are you sure”' },
+            { src: `${W}in.webp`, says: 'and she’s in' },
+          ]}
+        />
+      </Section>
     </Study>
   )
 }
