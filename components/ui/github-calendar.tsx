@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { HIT } from '@/components/site/Section'
 
 // From componentry's github-calendar (shadcn registry), redrawn in dots. Each day is a 2 by 2 block of 4px dots, and
 // how busy it was is how dark the block is, in five steps of the text colour, the way GitHub shades it. The year sits
@@ -117,7 +118,7 @@ export function GithubCalendar({
   const halves = room ? [weeks.slice(0, split), weeks.slice(split)] : [weeks]
   const small = room > 0
   // a day's block and the step from one to the next: 2 by 2 of 3px dots, spaced so the longer row fills the width
-  const step = small ? Math.max(9, Math.floor((room - 7) / (Math.max(...halves.map((h) => h.length)) - 1))) : DAY
+  const step = small ? Math.max(8, Math.floor((room - 7) / (Math.max(...halves.map((h) => h.length)) - 1))) : DAY
   const block = small ? 7 : BLOCK
   // each month's name over the week its first day falls in, leaving off one too close to the end of its row to fit
   // A row that starts partway through a month (the first, a year back from today) is named from its first week too,
@@ -226,7 +227,7 @@ export function GithubCalendar({
               {days ? `${total.toLocaleString('en')} contributions in the last year` : 'counting contributions…'} · @{username} ↗
             </a>
           )}
-          <div className="flex items-center justify-between gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             {/* the key: the five shades, none to most */}
             <span className="flex items-center gap-2">
               less
@@ -238,7 +239,7 @@ export function GithubCalendar({
               more
             </span>
             {small && !failed ? (
-              <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className="transition-colors duration-150 hover:text-fg">
+              <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className={`${HIT} relative whitespace-nowrap transition-colors duration-150 hover:text-fg`}>
                 @{username} ↗
               </a>
             ) : null}

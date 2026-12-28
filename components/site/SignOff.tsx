@@ -31,12 +31,12 @@ export default function SignOff() {
     <Section id="hi" label="Say hi">
       <div className="ring-1 ring-line ring-inset">
         <div className="p-4">
-          {/* on a phone the address shrinks with the screen (to 16px at the narrowest) so it's always whole on one line,
+          {/* on a phone the address shrinks with the screen (to 15px at the narrowest) so it's always whole on one line,
               and the button's icon sits on the box's padding edge, its tap area running into the padding */}
           <div className="flex items-center justify-between gap-1">
             <a
               href={`mailto:${EMAIL}`}
-              className="min-w-0 truncate text-[clamp(1rem,4.9vw,1.25rem)] leading-7 font-medium tracking-[-0.02em] transition-opacity duration-150 hover:opacity-70 sm:text-name"
+              className="-my-2 min-w-0 truncate py-2 text-[clamp(0.875rem,4.8vw,1.25rem)] leading-7 font-medium tracking-[-0.02em] transition-opacity duration-150 hover:opacity-70 sm:text-name"
             >
               {EMAIL}
             </a>
@@ -44,7 +44,7 @@ export default function SignOff() {
               type="button"
               onClick={copy}
               aria-label="Copy email address"
-              className="relative -mr-2.5 grid size-9 shrink-0 cursor-pointer place-items-center text-muted transition-[color,scale] duration-150 ease-soft hover:text-fg active:scale-[0.9]"
+              className="relative -mr-2.5 grid size-9 shrink-0 cursor-pointer before:absolute before:-inset-1 place-items-center text-muted transition-[color,scale] duration-150 ease-soft hover:text-fg active:scale-[0.9]"
             >
               {/* two overlapping squares */}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" className={`${SWAP} ${copied ? HIDDEN : SHOWN}`}>
