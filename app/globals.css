@@ -407,6 +407,19 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent; /* everything pressable answers in its own way */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* a tap is a tap: no waiting to see if there's a second, and holding a button doesn't select its words */
+  a,
+  button,
+  summary {
+    touch-action: manipulation;
+  }
+  button {
+    -webkit-user-select: none;
+    user-select: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
