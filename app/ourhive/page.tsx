@@ -64,6 +64,31 @@ export default function OurHive() {
           ]}
         />
       </Section>
+
+      <Section id="preview" label="The screen before you join">
+        <Words>
+          <p>
+            you find your school, and you want to see if it’s the right one before you ask to join. i wanted that screen to
+            feel friendly, so i put members’ faces on it, how far away they lived, and a post from that week.
+          </p>
+          <p>
+            the founder pointed out that i was showing real parents to someone who hadn’t been let in yet. the post went
+            first, then the distances. we swapped the faces for stock photos, and that was wrong too, because now a real
+            school’s page had made up parents on it.
+          </p>
+          <p>
+            what’s left is how many families are in, which rooms there are, and a line saying names and chats show once
+            you’re in. if there are only a couple of people so far, it says it’s just started and leaves the number out.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            { src: `${W}find.webp`, says: 'find your group' },
+            { src: `${W}preview.webp`, says: 'the question marks used to be faces' },
+            { src: `${W}email.webp`, says: 'then it asks for your email' },
+          ]}
+        />
+      </Section>
     </Study>
   )
 }
