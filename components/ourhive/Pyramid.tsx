@@ -61,7 +61,7 @@ export default function Pyramid() {
         watch.disconnect()
         setSeen(true)
       },
-      { threshold: 0.4 },
+      { threshold: 0.3 }, // on the smallest phones under 40% of it is ever on the page
     )
     watch.observe(paper.current!)
     return () => watch.disconnect()

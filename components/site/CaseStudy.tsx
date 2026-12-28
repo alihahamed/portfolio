@@ -43,11 +43,17 @@ export default function CaseStudy() {
   const [on, setOn] = useState('ourhive')
   return (
     <Section id="case" label="Case studies" end="">
-      <div className="flex items-center justify-between gap-4">
-        <Tabs label="Case study" names={NAMES} on={on} onPick={setOn} marks={MARKS} />
+      {/* on a phone the names take the whole row, and the button sits beside the words under them */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 max-sm:items-start">
+        <div className="max-sm:w-full">
+          <Tabs label="Case study" names={NAMES} on={on} onPick={setOn} marks={MARKS} />
+        </div>
+        <p className="text-small text-pretty text-muted max-sm:min-h-15 max-sm:flex-1 sm:order-last sm:w-full">
+          {STUDIES.find(({ name }) => name === on)!.what}
+        </p>
         <Link
           href={`/${on}`}
-          className="relative flex h-9 items-center border border-line px-3 text-label whitespace-nowrap text-fg/70 transition-[color,background-color,scale] duration-150 ease-soft hover:bg-fg/5 hover:text-fg active:scale-[0.97]"
+          className="relative flex h-9 items-center border pointer-coarse:h-11 border-line px-3 text-label whitespace-nowrap text-fg/70 transition-[color,background-color,scale] duration-150 ease-soft hover:bg-fg/5 hover:text-fg active:scale-[0.97]"
         >
           <span aria-hidden="true" className={`${NODE} -top-[3px] -left-[3px]`} />
           <span aria-hidden="true" className={`${NODE} -top-[3px] -right-[3px]`} />
@@ -58,10 +64,9 @@ export default function CaseStudy() {
           </span>
         </Link>
       </div>
-      {STUDIES.map(({ name, what, show }) => (
-        <div key={name} hidden={name !== on}>
-          <p className="mt-3 text-small text-pretty text-muted max-sm:min-h-10">{what}</p>
-          <div className="mt-6">{show}</div>
+      {STUDIES.map(({ name, show }) => (
+        <div key={name} hidden={name !== on} className="mt-6">
+          {show}
         </div>
       ))}
     </Section>
