@@ -164,6 +164,48 @@ export default function OurHive() {
           ]}
         />
       </Section>
+
+      <Section id="honeycomb" label="Too much honeycomb">
+        <Words>
+          <p>
+            it’s called ourhive, so you can guess. by the middle of november the buttons were 3d hexagons, the top of the
+            app was black, and the corners were cut off at an angle.
+          </p>
+          <p>
+            on 18 november the founder sent me notes from himself and two others who had it on their phones. one of them
+            said it looked like a gaming app, and the hexagon buttons were the first thing they’d change. the founder
+            thought the black was too stark and the sharp corners broke everything up. this is an app where parents sort out
+            a bake sale.
+          </p>
+          <p>
+            i made three softer ones that day. then we all got on a call, and by the afternoon i was drawing it black again.
+          </p>
+          <p>
+            the first four below are rough mockups. i made them quickly, just to see how each idea would look on the page,
+            so they’re half empty. number five is the black one, and six is the real app.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            { src: `${W}home-1.webp`, says: '1. rough mockup, 15 november' },
+            { src: `${W}home-2.webp`, says: '2. rough mockup, a warm haze' },
+            { src: `${W}home-3.webp`, says: '3. rough mockup, all honey' },
+            { src: `${W}home-4.webp`, says: '4. rough mockup, a white sheet' },
+            { src: `${W}home-5.webp`, says: '5. black again, in figma' },
+            { src: `${W}home.webp`, says: '6. the app now' },
+          ]}
+        />
+        <After>
+          <p>
+            the black lasted three more days. home got the same pale top as the chats page, which people already liked.
+            people’s pictures had already gone from hexagons to circles, and in december that became a rule for the whole
+            app: a circle is a person, and a hexagon is a place, a button or the logo.
+          </p>
+          <p>
+            then in december the founder said the old hexagon buttons were nicer than my new ones, so those came back.
+          </p>
+        </After>
+      </Section>
     </Study>
   )
 }
