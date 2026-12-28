@@ -104,11 +104,11 @@ export default function Glass() {
               : 'bg-[#fcfdfd] text-[#101312] shadow-[0_14px_34px_-10px_rgb(0_0_0/0.5)]'
           }`}
           style={{
-            width: W,
+            width: `min(${W}px, 94%)`,
             height: H,
-            left: `${at.x * 100}%`,
+            left: `max(${at.x * 100}%, min(50%, ${W / 2 + 8}px))`, // a phone has no room for it to start so far over
             top: `${at.y * 100}%`,
-            ...(glass && { backdropFilter: bends ? 'url(#pane)' : 'blur(6px)' }),
+            ...(glass && { backdropFilter: bends ? 'url(#pane)' : 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }),
           }}
         >
           <p className="text-body font-medium">Priya Yamamoto</p>
