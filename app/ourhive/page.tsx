@@ -206,6 +206,40 @@ export default function OurHive() {
           </p>
         </After>
       </Section>
+
+      <Section id="posts" label="Whose post is this">
+        <Words>
+          <p>
+            most people who’ll use ourhive are coming from a whatsapp group. so i took whatsapp’s polls and signupgenius,
+            which people use for things like bake sales, and put every step next to mine in figma.
+          </p>
+          <p>
+            then i had the opposite problem and kept ending up too close to whatsapp. i redrew the replies, the “forwarded”
+            label and the two ticks for seen, all for that reason.
+          </p>
+          <p>
+            the posts took longer. each kind had a coloured band across the top, blue for announcements and pink for asks,
+            and nobody liked it. i drew four new ones and didn’t like any of those. then i tried a wax seal on the corner of
+            the card, and moved it around for a day.
+          </p>
+          <p>
+            in december the founder said he still couldn’t look at a card and tell who it’s from or what they need. so the
+            person comes first now, then what they’re asking, how many have answered, and one button.
+          </p>
+          <p>
+            those cards were easier to read, but home was still too busy. we tried shorter cards and then plain rows, and
+            rows won: a face, what it is, when it is, and one button. the founder built that one and it went in at the end
+            of december. the full card is still there when you open the list.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            { src: `${W}seal.webp`, says: 'november, with the seal on the corner' },
+            { src: `${W}posts.webp`, says: 'the card now' },
+            { src: `${W}home.webp`, says: 'home now, as rows' },
+          ]}
+        />
+      </Section>
     </Study>
   )
 }
