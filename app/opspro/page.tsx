@@ -163,6 +163,29 @@ export default function OpsPro() {
           ]}
         />
       </Section>
+
+      <Section id="notifications" label="Notifications">
+        <div className="sm:grid sm:grid-cols-3 sm:items-center sm:gap-x-6">
+          <Words>
+            <p>
+              this is how you find out you’re covering someone tomorrow. every date was bright teal, and then every row was
+              shouting.
+            </p>
+            <p>
+              they’re grey now, and the colour is only on the newest one. if you delete one by accident you can undo it.
+            </p>
+          </Words>
+          <div className="sm:col-span-2">
+            <Phones
+              two
+              shots={[
+                shot('opspro/oct-notifications', 'all of it shouting'),
+                shot('opspro-app-6', 'only the newest one'),
+              ]}
+            />
+          </div>
+        </div>
+      </Section>
     </Study>
   )
 }
