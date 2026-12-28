@@ -306,6 +306,42 @@
   }
 }
 
+/* The keyboard of the OurHive sheet (Keyboard.tsx) coming up and going down, with the sheet's button moving along with it
+   (ride) or only once it's there (jump). */
+@keyframes keys {
+  0%,
+  14%,
+  90%,
+  100% {
+    transform: none;
+  }
+  26%,
+  78% {
+    transform: translateY(-100%);
+  }
+}
+@keyframes ride {
+  0%,
+  14%,
+  90%,
+  100% {
+    transform: none;
+  }
+  26%,
+  78% {
+    transform: translateY(-217%);
+  }
+}
+@keyframes jump {
+  0%,
+  96% {
+    transform: none;
+  }
+  42% {
+    transform: translateY(-217%);
+  }
+}
+
 /* The cat (Cat.tsx): her back up a dot for half of each breath, and a z that rises, drifts and fades. */
 @keyframes breathe {
   50% {
