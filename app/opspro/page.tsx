@@ -142,6 +142,27 @@ export default function OpsPro() {
           </p>
         </Words>
       </Section>
+
+      <Section id="week" label="The week">
+        <Words>
+          <p>
+            i went round in circles on this page. a card for every day was too heavy. a list with rings looked busy. it was
+            still hard to read, so i tried bigger cards for today and for missed days, decided the previous one was better,
+            and went back.
+          </p>
+          <p>
+            missed shifts changed the most. they were orange, then a red box with the word missed in it. now it’s a plain row
+            that says no clock-in was recorded. every day opens too, which a teammate asked for.
+          </p>
+        </Words>
+        <Phones
+          shots={[
+            shot('opspro/old-week', 'the old one. a box for every day'),
+            shot('opspro/map-week', 'then this. you can’t miss the missed one'),
+            shot('opspro-app-5', 'and now'),
+          ]}
+        />
+      </Section>
     </Study>
   )
 }
