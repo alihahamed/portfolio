@@ -240,6 +240,37 @@ export default function OurHive() {
           ]}
         />
       </Section>
+
+      <Section id="portal" label="The portal">
+        <Words>
+          <p>
+            whoever runs a group does it from a website. i designed this one and the founder built it. when i got it, it
+            opened on a page of zeros and an empty map.
+          </p>
+          <p>
+            before anything got built i explored a few directions in figma. a cream one was boring. a dark one with glowing
+            hexagons looked good for about a minute, and then you tried to read it. (this was october. you’d think i’d have
+            remembered by november.) the light one is the direction we kept.
+          </p>
+        </Words>
+        <Pages
+          shots={[
+            { src: `${W}portal-given.webp`, says: 'the portal i was given', size: [1425, 953] },
+            { src: `${W}portal-dark.webp`, says: 'exploring: dark', size: [1100, 702] },
+            { src: `${W}portal-light.webp`, says: 'exploring: light, the one we kept', size: [1100, 690] },
+            { src: `${W}portal-cells.webp`, says: 'exploring: one cell for every member', size: [1440, 900] },
+          ]}
+        />
+        <After>
+          <p>
+            the last one had a honeycomb with a cell for every member, coloured in by who’s active and who’s still waiting.
+            i liked it a lot, but it only ever existed in figma. the founder went with three plain sections, and i redrew
+            mine to match. his rule for the portal was that it should give admins less work, so it opens on what’s waiting
+            for them: people asking to join, drafts to approve, messages someone reported. the numbers come after.
+          </p>
+        </After>
+        <Pages wide shots={[{ src: `${W}portal.webp`, says: 'the overview today' }]} />
+      </Section>
     </Study>
   )
 }
