@@ -306,6 +306,12 @@
   }
 }
 
+@keyframes pour {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+}
+
 /* The keyboard of the OurHive sheet (Keyboard.tsx) coming up and going down, with the sheet's button moving along with it
    (ride) or only once it's there (jump). */
 @keyframes keys {
