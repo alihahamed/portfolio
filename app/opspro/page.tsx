@@ -4,13 +4,15 @@ import Drawn from '@/components/opspro/Drawn'
 import Playground from '@/components/opspro/Playground'
 import Shell, { H, W } from '@/components/opspro/Shell'
 import Pen, { type Note } from '@/components/site/Pen'
+import { Phones, type Shot } from '@/components/site/Screens'
 import Section from '@/components/site/Section'
 import Study, { TEXT } from '@/components/site/Study'
 
-// The home screen of the OpsPro app: the old one, the three Ali drew, and the one that won.
+// The home screen of the OpsPro app: the old one, three ideas for a new one, and the map, which is the one Ali stands by. (The
+// app itself has moved on to a plainer home since, which the page says in a line.)
 export const metadata: Metadata = {
   title: 'OpsPro case study · Ali Ahmed',
-  description: 'one home screen, designed three times, and the one that won.',
+  description: 'one home screen, designed three times, and the map that won.',
 }
 
 const OLD: Note[] = [
@@ -20,6 +22,9 @@ const OLD: Note[] = [
     draw: 'M-52 226C-20 218 30 224 66 248M66 248L63 238M66 248L55 248',
   },
 ]
+const shot = (src: string, says: string): Shot => ({ src: `/work/${src}.webp`, says, size: [780, 1688] })
+const map = (state: string, says: string): Shot => ({ src: `/work/opspro/map-${state}.webp`, says })
+const Words = ({ children }: { children: React.ReactNode }) => <div className={`grid gap-3 ${TEXT}`}>{children}</div>
 
 export default function OpsPro() {
   return (
@@ -27,7 +32,7 @@ export default function OpsPro() {
       name="opspro"
       cover={{ mark: '/work/opspro-mark.svg', size: [70, 42], ink: '#0f1a1a' }}
       intro="an app shift workers in the uae use to clock in, take a break and check when they can go home. it opens on one screen, and i redesigned that screen a lot."
-      small="i did the design and built the screens. other engineers made the first version and the backend. october and november 2026, at wokeworks."
+      small="i did the design and built the screens. other engineers made the first version and the backend. october and november 2026, at wokeworks. the shifts in these screens are made up."
       jumps={[
         ['Before', '#before'],
         ['Ideas', '#ideas'],
@@ -51,14 +56,21 @@ export default function OpsPro() {
               </Shell>
             </Pen>
           </div>
-          <div className={`grid gap-3 ${TEXT}`}>
+          <Words>
             <p>
               the old app did its job. it also had the personality of a parking ticket. every fact got its own box, the
               boxes were all about the same size, and you had to read the lot to find out if you were on shift.
             </p>
             <p>also the big round button moved around depending on what was above it. good luck, thumb.</p>
-          </div>
+          </Words>
         </div>
+        <Phones
+          shots={[
+            shot('opspro/old-before', 'before a shift. the button’s in the middle'),
+            shot('opspro/old-break', 'on a break. it moved down, and it’s orange'),
+            shot('opspro/old-done', 'done. it’s gone home too'),
+          ]}
+        />
       </Section>
 
       <Section id="ideas" label="Three ideas" end="">
