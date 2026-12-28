@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import Section from '@/components/site/Section'
+import Section, { HIT } from '@/components/site/Section'
 import Viewer, { fetchAhead, type Picked, type Piece } from '@/components/site/Viewer'
 
 // Selected work as a gallery, all of it always on show. Each piece is a plate (a photograph of the real thing on a
@@ -137,7 +137,7 @@ function Plate({ id, className, onPick }: { id: Id; className: string; onPick: (
       onPointerEnter={() => fetchAhead([WORK[id].shots[0]])}
       onFocus={() => fetchAhead([WORK[id].shots[0]])}
       onClick={() => onPick(id)}
-      className={`group relative block w-full cursor-zoom-in overflow-hidden transition-opacity duration-200 ${className}`}
+      className={`group relative block w-full cursor-zoom-in overflow-hidden transition-opacity duration-200 active:opacity-80 ${className}`}
     >
       <Image
         ref={picture}
@@ -192,7 +192,7 @@ export default function Work() {
     <Section id="work" label="Selected work">
       <div className="grid gap-10">
         {/* one site designed three ways, so three plates share a caption. Pointing at a name there dims the other two. */}
-        <div className="rise [--i:13] has-[[data-for=wokeworks-ascii]:hover]:[&_[data-plate]:not([data-plate=wokeworks-ascii])]:opacity-35 has-[[data-for=wokeworks-blue]:hover]:[&_[data-plate]:not([data-plate=wokeworks-blue])]:opacity-35 has-[[data-for=wokeworks-eye]:hover]:[&_[data-plate]:not([data-plate=wokeworks-eye])]:opacity-35">
+        <div className="rise [--i:13] pointer-fine:has-[[data-for=wokeworks-ascii]:hover]:[&_[data-plate]:not([data-plate=wokeworks-ascii])]:opacity-35 pointer-fine:has-[[data-for=wokeworks-blue]:hover]:[&_[data-plate]:not([data-plate=wokeworks-blue])]:opacity-35 pointer-fine:has-[[data-for=wokeworks-eye]:hover]:[&_[data-plate]:not([data-plate=wokeworks-eye])]:opacity-35">
           <div
             data-why="one site designed three ways, so the three pictures sit together as one block and share a caption."
             className="grid grid-cols-2 gap-3 sm:aspect-[720/549] sm:grid-cols-[475fr_233fr] sm:grid-rows-2"
@@ -217,7 +217,7 @@ export default function Work() {
                   type="button"
                   data-for={id}
                   onClick={() => view(id)}
-                  className="cursor-pointer transition-colors duration-150 hover:text-fg"
+                  className={`${HIT} relative cursor-pointer transition-colors duration-150 hover:text-fg`}
                 >
                   {WORK[id].part}
                 </button>
@@ -260,7 +260,7 @@ export default function Work() {
                 href="https://ourhive.ai"
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors duration-150 hover:text-fg"
+                className={`${HIT} relative transition-colors duration-150 hover:text-fg`}
               >
                 visit ↗
               </a>

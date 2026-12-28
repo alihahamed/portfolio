@@ -41,7 +41,7 @@ function Place({
 export default function Experience() {
   return (
     <Section id="experience" label="Where i’ve worked">
-      <p className="rise max-w-lg text-body text-pretty [--i:11] *:transition-colors *:duration-200 has-[a:hover]:[&>span:not(:hover)]:text-muted">
+      <p className="rise max-w-lg text-body text-pretty [--i:11] *:transition-colors *:duration-200 pointer-fine:has-[a:hover]:[&>span:not(:hover)]:text-muted">
         <span>
           since october 2026 i’ve been at <Place name="ourhive" plate="ourhive-app" size={[1487, 2128]} /> on contract,
           doing the design and a lot of the interface for their app and website.{' '}
