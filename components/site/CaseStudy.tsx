@@ -3,6 +3,7 @@
 import { Link } from 'next-transition-router'
 import { useState } from 'react'
 import Sketches from '@/components/opspro/Sketch'
+import Pyramid from '@/components/ourhive/Pyramid'
 import { MARKS } from '@/components/site/marks'
 import Section from '@/components/site/Section'
 import Tabs from '@/components/site/Tabs'
@@ -14,8 +15,13 @@ import Dotted from '@/components/stafford/Dotted'
 // the page gets no longer. The whole story is a click away on a page of its own.
 const STUDIES = [
   {
+    name: 'ourhive',
+    what: 'a carpool app that turned into an app for schools, clubs and neighbours.',
+    show: <Pyramid />,
+  },
+  {
     name: 'opspro',
-    what: 'a clock-in app for people on shift. i drew its home screen three ways, and the map got released.',
+    what: 'a clock-in app for people on shift. i designed its home screen three ways, and the map won.',
     show: <Sketches />,
   },
   {
@@ -34,7 +40,7 @@ const NAMES = STUDIES.map((study) => study.name)
 const NODE = 'absolute size-[5px] bg-fg' // centred on the box's corners, as on the dock
 
 export default function CaseStudy() {
-  const [on, setOn] = useState('opspro')
+  const [on, setOn] = useState('ourhive')
   return (
     <Section id="case" label="Case studies" end="">
       <div className="flex items-center justify-between gap-4">
