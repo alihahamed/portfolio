@@ -349,6 +349,23 @@ export default function OurHive() {
           </p>
         </After>
       </Section>
+
+      <Section id="names" label="The worst names i could think of">
+        <Words>
+          <p>
+            i filled every screen with bad data to see what broke. the residents of 1120 northwest bartholomew avenue
+            cooperative housing corporation did not fit anywhere.
+          </p>
+        </Words>
+        <Pages wide shots={[{ src: `${W}names.webp`, says: 'before i fixed it', size: [1800, 636] }]} />
+        <After>
+          <p>
+            the scariest one was a double tap. the second tap landed on the next screen while it was still sliding in, so
+            you could let a stranger into a school group by accident. screens now ignore a second tap in the same place for
+            just over half a second.
+          </p>
+        </After>
+      </Section>
     </Study>
   )
 }
