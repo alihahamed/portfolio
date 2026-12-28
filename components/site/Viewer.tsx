@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { MARKS } from '@/components/site/marks'
+import { HIT } from '@/components/site/Section'
 
 // The large view of one piece of work: what's on show, a tray of everything else in the piece, and a few words about it.
 // `phone` marks an app: its screenshots are phone-shaped (390 by 844) instead of browser-shaped (16 by 10). `video`
@@ -116,6 +117,7 @@ export default function Viewer<Id extends string>({
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const tray = useRef<HTMLDivElement>(null)
+  const swipe = useRef<number | null>(null) // where a finger came down on the picture
   const { id, n, open } = picked
   const piece = pieces[id]
   const small = picked.small && !!piece.small
@@ -195,7 +197,7 @@ export default function Viewer<Id extends string>({
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange({ ...picked, n: 0, small: size === 'phone' })}
-                className="flex h-8 cursor-pointer items-center gap-2 px-3 text-label text-muted lowercase transition-colors duration-150 hover:text-fg aria-pressed:bg-fg aria-pressed:text-bg"
+                className="relative flex h-8 cursor-pointer items-center gap-2 px-3 before:absolute before:-inset-y-1.5 before:inset-x-0 text-label text-muted lowercase transition-colors duration-150 hover:text-fg aria-pressed:bg-fg aria-pressed:text-bg"
               >
                 <svg
                   viewBox="0 0 16 16"
@@ -215,8 +217,16 @@ export default function Viewer<Id extends string>({
           })}
         </div>
       )}
+      {/* swiping the picture goes to the next one; up and down is left to the browser, and so are two fingers */}
       <div
-        className={`relative ${phone ? 'mx-auto w-[min(calc(100vw-9rem),calc((100dvh-14.5rem-var(--top))*0.462+2rem))]' : ''}`}
+        onTouchStart={(e) => (swipe.current = e.touches.length === 1 ? e.touches[0].clientX : null)}
+        onTouchEnd={(e) => {
+          const by = swipe.current === null ? 0 : e.changedTouches[0].clientX - swipe.current
+          swipe.current = null
+          if (Math.abs(by) > 48) show(n + (by < 0 ? 1 : -1))
+        }}
+        onTouchCancel={() => (swipe.current = null)}
+        className={`relative touch-pan-y touch-pinch-zoom ${phone ? 'mx-auto w-[min(calc(100vw-9rem),calc((100dvh-14.5rem-var(--top))*0.462+2rem))]' : ''}`}
       >
         {/* A website is shown whole, with a hairline so a white one has an edge. A phone screen is too narrow to stand
             alone, so dots are grown round it: 16px of the same picture stretched to reach, lifted a little so they show
@@ -262,7 +272,7 @@ export default function Viewer<Id extends string>({
             aria-label={by < 0 ? 'Previous' : 'Next'}
             onClick={() => show(n + by)}
             className={`absolute top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center bg-fg text-bg transition-[scale] duration-150 ease-soft active:scale-[0.97] ${
-              by < 0 ? 'left-0 sm:-translate-x-[calc(100%+1rem)]' : 'right-0 sm:translate-x-[calc(100%+1rem)]'
+              by < 0 ? 'left-0 -translate-x-[calc(100%+0.25rem)] sm:-translate-x-[calc(100%+1rem)]' : 'right-0 translate-x-[calc(100%+0.25rem)] sm:translate-x-[calc(100%+1rem)]'
             } ${piece.phone ? '' : 'max-sm:hidden'}`}
           >
             <svg
@@ -324,7 +334,7 @@ export default function Viewer<Id extends string>({
         <button
           type="button"
           onClick={() => dialog.current?.close()}
-          className="cursor-pointer justify-self-end lowercase transition-colors duration-150 hover:text-fg"
+          className={`${HIT} relative cursor-pointer justify-self-end lowercase transition-colors duration-150 hover:text-fg`}
         >
           close
         </button>
@@ -338,7 +348,7 @@ export default function Viewer<Id extends string>({
               type="button"
               aria-pressed={other === id}
               onClick={() => onChange({ ...picked, id: other, n: 0 })}
-              className="cursor-pointer lowercase underline-offset-4 transition-colors duration-150 hover:text-fg aria-pressed:text-fg aria-pressed:underline"
+              className={`${HIT} relative cursor-pointer lowercase underline-offset-4 transition-colors duration-150 hover:text-fg aria-pressed:text-fg aria-pressed:underline`}
             >
               {pieces[other].part}
             </button>
