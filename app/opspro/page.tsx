@@ -94,7 +94,7 @@ export default function OpsPro() {
 
       <Section id="ideas" label="Three ideas" end="">
         <p className={TEXT}>
-          the home screen only has to tell you one thing: are you on the clock or not. so obviously i designed it three
+          the home screen only has to tell you one thing: are you on the clock or not. so obviously i designed it three more
           times.
         </p>
         <Drawn />
@@ -104,12 +104,43 @@ export default function OpsPro() {
         <Playground>
           <div className="grid gap-3 text-body text-pretty">
             <p>
-              the map won, and it went out on 23 november. it answers the first question everyone has, which is “why
-              won’t this let me clock in”. you’re in the wrong place. it’s a circle. walk into the circle.
+              signal was the sensible one. it’s one colour you can read from across the room, and it was the quickest to
+              build. i picked the map anyway, because i really liked it.
             </p>
-            <p>this one works, so you can do a whole shift without leaving your chair.</p>
+            <p>
+              it shows you why you can’t clock in: you’re in the wrong place. it’s a circle. walk into the circle. this one
+              works, so you can do a whole shift without leaving your chair.
+            </p>
           </div>
         </Playground>
+        <Phones
+          shots={[
+            map('on', 'on shift. the circle is your day'),
+            map('break', 'on a break. it runs backwards'),
+            map('done', 'done, and tomorrow’s store'),
+          ]}
+        />
+      </Section>
+
+      <Section id="circle" label="Getting the map right">
+        <Words>
+          <p>
+            on a real phone the sheet covered most of the map, and you couldn’t move the part you could see. so the sheet
+            stops at three heights now, and you can pull it down when you want the map.
+          </p>
+          <p>
+            i left out directions inside the app. that’s what google maps is for, so there’s a button that opens it.
+          </p>
+          <p>
+            then one of the engineers found something worse. the app drew the same 150 metre circle round every store, and
+            the server had a different size for each one. so it could tell you you’re inside and then refuse to clock you in.
+            now the circle you see is the one it checks.
+          </p>
+          <p>
+            the app has moved to a plainer home screen since, because the client wanted less on it. this is the version i’d
+            still pick.
+          </p>
+        </Words>
       </Section>
     </Study>
   )
