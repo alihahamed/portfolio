@@ -89,6 +89,54 @@ export default function OurHive() {
           ]}
         />
       </Section>
+
+      <Section id="code" label="Checking it’s you">
+        <div className="grid gap-8 sm:grid-cols-[1fr_12.5rem]">
+          <Words>
+            <p>
+              say clara asks to join her son’s school. before anyone there sees her request, the app has to check the
+              contact details she gave are hers. so it sends her a short code and she types it in.
+            </p>
+            <p>
+              the hard part was where to send it. by email, by text, or both? every answer broke something for someone, and
+              the founder and i changed the plan six times between 4 and 12 october.
+            </p>
+            <p>
+              i didn’t want two codes, because i think that’s where people give up. the founder wanted email, because a
+              school already has its parents’ emails on a list, and if clara’s is on it, the app knows she belongs there.
+              one code by email covers both.
+            </p>
+          </Words>
+          <figure className="max-w-50">
+            <Iphone>
+              <Zoom src={`${W}code.webp`} alt="what clara sees now" size={[804, 1748]} sizes="200px" phone />
+            </Iphone>
+            <figcaption className="mt-3 font-hand text-note text-ink">what clara sees now</figcaption>
+          </figure>
+        </div>
+        <table className="mt-8 w-full text-left text-small">
+          <thead className="text-label text-muted">
+            <tr>
+              <th className="w-1/2 pb-2 font-medium">what we planned</th>
+              <th className="pb-2 font-medium">why it changed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PLANS.map(([day, plan, why], n) => {
+              const now = n === PLANS.length - 1
+              return (
+                <tr key={day} className={`border-t border-line align-top ${now ? 'font-medium' : ''}`}>
+                  <td className="py-2.5 pr-4">
+                    <span className="block text-label font-normal text-muted">{day}</span>
+                    <span className={now ? 'text-ink' : ''}>{plan}</span>
+                  </td>
+                  <td className={`py-2.5 ${now ? '' : 'text-muted'}`}>{why}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </Section>
     </Study>
   )
 }
