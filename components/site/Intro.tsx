@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Clock from '@/components/site/Clock'
+import { TIP } from '@/components/site/Section'
 import Socials from '@/components/site/Socials'
 import Vine from '@/components/site/Vine'
 
@@ -22,7 +23,7 @@ export default function Intro() {
             It's smaller on a small phone, so the name and the icons fit beside it. */}
         <div className="rise relative [--i:0] size-40 shrink-0 rounded-full border border-line max-[389px]:size-32 max-[344px]:size-24">
           <Image
-            src="/portrait.jpg"
+            src="/ali.jpg"
             alt="" // the name sits right beside it
             width={134}
             height={134}
@@ -31,9 +32,27 @@ export default function Intro() {
           />
         </div>
         <div className="pb-3">
-          <h1 id="name" className="rise text-name [--i:1]">
-            Ali Ahmed
-          </h1>
+          <div className="rise flex items-center gap-1.5 [--i:1]">
+            <h1 id="name" className="text-name">
+              Ali Ahmed
+            </h1>
+            {/* the blue tick, which here he gave himself */}
+            <span data-cursor="go" className="group relative">
+              <svg viewBox="0 0 22 22" role="img" aria-label="Verified, by himself" className="block size-5 fill-[#1d9bf0]">
+                {Array.from({ length: 8 }, (_, n) => (
+                  <circle key={n} cx="11" cy="4.9" r="3.3" transform={`rotate(${n * 45} 11 11)`} />
+                ))}
+                <circle cx="11" cy="11" r="7" />
+                <path d="m7.2 11.2 2.6 2.6 5-5.4" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span aria-hidden="true" className={TIP}>
+                <span className="bg-fg px-2 py-1 text-label whitespace-nowrap text-bg lowercase">
+                  verified <span className="text-bg/60">by me</span>
+                </span>
+                <span className="mt-1 size-[3px] bg-fg" />
+              </span>
+            </span>
+          </div>
           <p className="rise mt-1 text-label text-muted lowercase [--i:2]">Dev &amp; designer</p>
           {/* the row is pulled 4px left so its first glyph lines up with the name above it */}
           <Socials className="rise mt-3 -ml-1 [--i:3]" />
