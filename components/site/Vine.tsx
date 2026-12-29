@@ -256,6 +256,7 @@ export default function Vine() {
       <button
         type="button"
         aria-label="Water the plant"
+        data-cursor="water"
         onClick={thank}
         className="pointer-events-auto absolute cursor-pointer focus-visible:outline-1 focus-visible:outline-ink"
         style={{ left: (POT - 6) * 4, top: (SOIL - 3) * 4, width: 48, height: 44 }}

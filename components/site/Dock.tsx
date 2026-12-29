@@ -121,6 +121,7 @@ export default function Dock({ links: pages = LINKS }: { links?: string[][] }) {
       {inspect.overlay}
       <nav
         aria-label="Sections"
+        data-cursor="go"
         onFocus={() => setAway(false)}
         className={`rise fixed bottom-4 left-1/2 [--i:14] z-50 flex [view-transition-name:dock] -translate-x-1/2 items-center border border-line bg-bg px-2 text-label lowercase shadow-[0_10px_30px_-10px_rgb(0_0_0/0.3),0_2px_6px_-2px_rgb(0_0_0/0.1)] transition-[translate] duration-300 ease-soft motion-reduce:transition-none ${away ? 'translate-y-[calc(100%+1.5rem)]' : ''}`}
       >
