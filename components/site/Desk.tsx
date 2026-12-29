@@ -10,10 +10,10 @@ import { face, front as wavefront } from '@/components/site/flip'
 // window, at night by his screens and the desk lamp. He nods along to whatever's in his headphones, types, and now and
 // then looks across at the other screen.
 //
-// The first time it comes into view it rolls out from the top down, like a rug: above the rolling edge the picture is
-// all there, below it nothing yet, and over the edge's ten rows the dots come in scattered, more of them the further
-// up. It takes a little over a second, fast at first and slowing as it reaches the floor, and the labels fade in
-// as it lands. With motion turned down it's simply there.
+// It fills in as it's scrolled to, from the top down, just ahead of the bottom of the screen: over the last thirty rows the
+// dots are scattered, fewer and fewer of them, so the picture gathers out of them as it comes up. It's the scrolling that
+// draws it, with no clock of its own, so it's never early or late, and what has come in stays. The labels fade in once it's nearly
+// all there. With motion turned down it's simply there.
 //
 // On the desk's front, as two paper labels stuck to the wood, is the page's last line: whose it is, and the way back
 // up. They're the last things to scroll into view: level with the dock, one either side of it, or on a narrow screen,
@@ -31,8 +31,8 @@ import { face, front as wavefront } from '@/components/site/flip'
 const STILL = 2 * FRAME // the moment shown when motion is turned down
 const TAG = 'bg-bg px-2 py-1' // a label: 24px tall, six dots
 const PLACE = { width: SW * 4, height: SH * 4, left: `clamp(100% - ${SW * 4}px, round(down, 50% - ${HIM * 4}px, 4px), 0px)` }
-const ROLL = 1200 // ms the picture takes to roll out
-const EDGE = 10 // rows of the rolling edge, where the dots come in scattered
+const EDGE = 30 // rows over which the dots thin out
+const CATCH = 140 // ms it takes to catch up with the scrolling, more or less, so a flick to the bottom still draws it
 
 export default function Desk() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -52,8 +52,7 @@ export default function Desk() {
     let dots: ReturnType<typeof scene> = []
     let old: Theme | null = null // the theme being turned away from, while the wave crosses
     let before: ReturnType<typeof scene> = [] // the scene in it
-    let front = still ? Infinity : -1 // the row the rolling edge has reached: -1 before it starts
-    let start = 0
+    let front = still ? Infinity : 0 // the row the last of the dots have reached
     const paint = () => {
       const f = old ? wavefront() : NaN
       if (old && Number.isNaN(f)) old = null // the wave has passed
@@ -89,33 +88,28 @@ export default function Desk() {
       draw()
     })
     themes.observe(page, { attributeFilter: ['data-theme'] })
-    // It moves only while it's on screen, a pose at a time (a pose is some 10ms of drawing); while it's rolling out
-    // the edge moves every frame.
+    // It moves only while it's on screen, a pose at a time (a pose is some 10ms of drawing); while it's coming in the
+    // edge moves every frame.
     let raf = 0
     let last = 0
+    let then = 0
     const frame = (now: number) => {
-      const rolling = front < SH + EDGE
-      if (rolling) {
-        const t = Math.min(1, (now - start) / ROLL)
-        front = (SH + EDGE) * (1 - (1 - t) ** 2)
-        if (t > 0.8) box.dataset.in = ''
-      }
+      const seen = (Math.min(innerHeight, document.documentElement.clientHeight) - box.getBoundingClientRect().top) / 4 // rows of it on the screen
+      const due = Math.min(1, seen / (SH - 1)) * (SH + EDGE)
+      const coming = due > front + 0.1 && front < SH + EDGE
+      if (coming) front += (due - front) * (1 - Math.exp(-Math.min(50, now - then) / CATCH))
+      if (front > SH) box.dataset.in = ''
+      then = now
       if (now - last >= FRAME * 1000) {
         draw()
         last = now
-      } else if (rolling || old) paint() // the rolling edge, or the wave, moves every frame
+      } else if (coming || old) paint() // the edge, or the wave, moves every frame
       raf = requestAnimationFrame(frame)
     }
-    // It starts rolling once a third of it is in view.
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        cancelAnimationFrame(raf)
-        if (!entry.isIntersecting || still || (!start && entry.intersectionRatio < 0.3)) return
-        start ||= performance.now()
-        raf = requestAnimationFrame(frame)
-      },
-      { threshold: [0, 0.3] },
-    )
+    const watch = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf)
+      if (entry.isIntersecting && !still) raf = requestAnimationFrame(frame)
+    })
     watch.observe(el)
     return () => {
       cancelAnimationFrame(raf)

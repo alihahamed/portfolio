@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Fact } from '@/components/site/Section'
+import { Fact } from '@/components/site/Fact'
 
 // One of the "now" facts: the song Ali has on (with a little dot equaliser) or the last one he
 // played, from /api/playing. Checks again every minute; it isn't there at all until Spotify is connected.

@@ -1,4 +1,5 @@
-import Section, { Fact } from '@/components/site/Section'
+import { Fact } from '@/components/site/Fact'
+import Section from '@/components/site/Section'
 import { MARKS } from '@/components/site/marks'
 import Nook from '@/components/site/Nook'
 import NowPlaying from '@/components/site/NowPlaying'

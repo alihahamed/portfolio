@@ -308,6 +308,28 @@
   }
 }
 
+/* The square that runs along a fact's hairline, and the line it draws (Fact.tsx). */
+@keyframes cursor {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes across {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* A row of the facts (Fact.tsx), uncovered from left to right with a soft edge. */
+.uncover {
+  animation: uncover backwards;
+  mask: linear-gradient(to right, #000 45%, transparent 55%) 0 0 / 222% 100% no-repeat;
+}
+@keyframes uncover {
+  from {
+    mask-position: 100% 0;
+  }
+}
+
 @keyframes pour {
   from {
     clip-path: inset(100% 0 0);
@@ -393,13 +415,125 @@
   }
 }
 
+/* The page's scrollbar, where there's a mouse to drag it: a square-ended handle of the page's dots, 3px on a 4px grid and
+   three across, against a hairline. It gets stronger as it's pointed at, then held. Firefox can only have the colours. */
+@media (pointer: fine) {
+  html::-webkit-scrollbar {
+    width: 15px;
+    background: var(--bg);
+  }
+  html::-webkit-scrollbar-track {
+    border-left: 1px solid var(--color-line);
+  }
+  html::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 2px solid transparent;
+    background:
+      linear-gradient(to right, transparent 3px, var(--bg) 3px) 0 0 / 4px 4px padding-box,
+      linear-gradient(to bottom, transparent 3px, var(--bg) 3px) 0 0 / 4px 4px padding-box,
+      color-mix(in srgb, var(--fg) 38%, var(--bg)) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--fg) 65%, var(--bg));
+  }
+  html::-webkit-scrollbar-thumb:active {
+    background-color: var(--fg);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: color-mix(in srgb, var(--fg) 38%, var(--bg)) var(--bg);
+    }
+  }
+}
+
+/* The pointer is a guest's in a shared design file, an arrow with a name tag, and the tag says what a click would do:
+   open, look, copy, say hi. What a thing says is worked out from what it is, or given by its `data-cursor`. While the cat is
+   up and after it (`data-laser`, see Cat.tsx) it is a laser's dot instead, a little brighter over what can be clicked. They are pictures (public/cursors) handed to the
+   browser, so they keep up with the hand; with no mouse there's nothing to see. In the dock it goes without the tag, which
+   would hide the words. */
+@media (pointer: fine) {
+  html {
+    --cursor-you: image-set(url('/cursors/you.png') 1x, url('/cursors/you@2x.png') 2x) 3 3, auto;
+    --cursor-go: image-set(url('/cursors/go.png') 1x, url('/cursors/go@2x.png') 2x) 3 3, pointer;
+    --cursor-open: image-set(url('/cursors/open.png') 1x, url('/cursors/open@2x.png') 2x) 3 3, pointer;
+    --cursor-click: image-set(url('/cursors/click.png') 1x, url('/cursors/click@2x.png') 2x) 3 3, pointer;
+    --cursor-look: image-set(url('/cursors/look.png') 1x, url('/cursors/look@2x.png') 2x) 3 3, zoom-in;
+    --cursor-close: image-set(url('/cursors/close.png') 1x, url('/cursors/close@2x.png') 2x) 3 3, zoom-out;
+    --cursor-drag: image-set(url('/cursors/drag.png') 1x, url('/cursors/drag@2x.png') 2x) 3 3, grab;
+    --cursor-copy: image-set(url('/cursors/copy.png') 1x, url('/cursors/copy@2x.png') 2x) 3 3, pointer;
+    --cursor-hi: image-set(url('/cursors/hi.png') 1x, url('/cursors/hi@2x.png') 2x) 3 3, pointer;
+    --cursor-water: image-set(url('/cursors/water.png') 1x, url('/cursors/water@2x.png') 2x) 3 3, pointer;
+    --cursor-wake: image-set(url('/cursors/wake.png') 1x, url('/cursors/wake@2x.png') 2x) 3 3, pointer;
+    cursor: var(--cursor-you);
+  }
+  html[data-laser] {
+    --cursor-you: image-set(url('/cursors/laser-day.png') 1x, url('/cursors/laser-day@2x.png') 2x) 16 16, auto;
+    --cursor-go: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-open: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-click: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-look: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, zoom-in;
+    --cursor-close: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, zoom-out;
+    --cursor-drag: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, grab;
+    --cursor-copy: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-hi: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-water: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+    --cursor-wake: image-set(url('/cursors/laser-day-on.png') 1x, url('/cursors/laser-day-on@2x.png') 2x) 16 16, pointer;
+  }
+  html[data-laser][data-theme='night'] {
+    --cursor-you: image-set(url('/cursors/laser-night.png') 1x, url('/cursors/laser-night@2x.png') 2x) 16 16, auto;
+    --cursor-go: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-open: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-click: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-look: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, zoom-in;
+    --cursor-close: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, zoom-out;
+    --cursor-drag: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, grab;
+    --cursor-copy: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-hi: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-water: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+    --cursor-wake: image-set(url('/cursors/laser-night-on.png') 1x, url('/cursors/laser-night-on@2x.png') 2x) 16 16, pointer;
+  }
+  :where(button, summary, [role='button'], label:has(input), .cursor-pointer) {
+    cursor: var(--cursor-click);
+  }
+  :where(a[href]) {
+    cursor: var(--cursor-open);
+  }
+  :where(a[href^='#']) {
+    cursor: var(--cursor-go);
+  }
+  :where(.cursor-zoom-in) {
+    cursor: var(--cursor-look);
+  }
+  :where(.cursor-zoom-out) {
+    cursor: var(--cursor-close);
+  }
+  :where(.cursor-grab, .cursor-grabbing, .cursor-ew-resize) {
+    cursor: var(--cursor-drag);
+  }
+  :where([data-cursor='copy']) {
+    cursor: var(--cursor-copy);
+  }
+  :where([data-cursor='hi']) {
+    cursor: var(--cursor-hi);
+  }
+  :where([data-cursor='water']) {
+    cursor: var(--cursor-water);
+  }
+  :where([data-cursor='wake']) {
+    cursor: var(--cursor-wake);
+  }
+  :where([data-cursor='go'] *) {
+    cursor: var(--cursor-go);
+  }
+}
+
 /* Inspect mode (Inspect.tsx): a crosshair over the page while it's on, but not over the dock it's switched from. */
 [data-inspect] body,
 [data-inspect] body * {
   cursor: crosshair;
 }
 [data-inspect] nav[aria-label='Sections'] * {
-  cursor: pointer;
+  cursor: var(--cursor-go, pointer);
 }
 
 @layer base {

@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Fact } from '@/components/site/Fact'
 import { front, reach } from '@/components/site/flip'
-import { Fact } from '@/components/site/Section'
 import { COLS, nook, ROWS } from '@/components/site/nook-scene'
 
 // A corner to read in (drawn in nook-scene.ts), standing on the line at the end of the section, as the vine stands on the
@@ -149,10 +149,10 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         />
       </div>
       {/* the first fact starts level with the top of the picture, which leaves the last some room above the line */}
-      <ul className="flex-1 sm:[&>li:first-child]:pt-0">
+      <ul className="flex-1 [&>li:nth-child(2)]:[--n:1] [&>li:nth-child(3)]:[--n:2] [&>li:nth-child(4)]:[--n:3] [&>li:nth-child(5)]:[--n:4]">
         {children}
         <Fact label="Off the clock">
-          tv shows, games and too much chai. right now, red dead redemption 2 for the second time.
+          binging shows, hiking and some sports now and then. very original, i know.
         </Fact>
       </ul>
     </div>

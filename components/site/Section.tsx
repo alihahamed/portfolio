@@ -4,11 +4,13 @@
 
 const NODE = 'absolute -top-0.5 size-[5px] bg-fg' // 5px, so it centres on the 1px lines
 
-// A tooltip below whatever it's in (that element needs `group relative`), hanging from a dot like the frame's corner
+// A tooltip above whatever it's in (that element needs `group relative`), standing on a dot like the frame's corner
 // nodes. It's the page turned inside out, light on dark by day and dark on light at night, so it stands off the page.
-// It grows a touch from where it hangs as it fades in, quickly and easing out, so it feels attached to its icon.
+// It grows a touch from where it stands as it fades in, quickly and easing out, so it feels attached to its icon. The
+// site's cursors hang down and to the right of the point, so a tooltip always goes above, clear of the icon's tap area, and
+// what has one takes the bare arrow (`data-cursor="go"`): the tooltip already says what it is.
 export const TIP =
-  'pointer-events-none absolute top-full left-1/2 z-20 mt-1 flex origin-top -translate-x-1/2 scale-[0.97] flex-col items-center opacity-0 transition-[opacity,scale] duration-[125ms] ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
+  'pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 flex origin-bottom -translate-x-1/2 scale-[0.97] flex-col items-center opacity-0 transition-[opacity,scale] duration-[125ms] ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
 
 // Room for a finger round a small link or button, without it looking any bigger or moving anything. What it's on has to be
 // `relative` (or positioned some other way).
@@ -40,17 +42,6 @@ export default function Section({
       </h2>
       <div className="mt-6">{children}</div>
     </section>
-  )
-}
-
-// One fact in a list of them (a `ul`): what it is on the left, in a column the same width in every row, and the fact on
-// the right, with a hairline between one row and the next.
-export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <li className="grid grid-cols-[5.5rem_1fr] gap-x-4 border-t border-line py-3 text-small first:border-0">
-      <span className="text-label leading-5 text-muted lowercase">{label}</span>
-      <div className="min-w-0 text-balance">{children}</div>
-    </li>
   )
 }
 

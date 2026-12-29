@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { hash } from '@/components/site/desk-scene'
+import { useEntrance } from '@/components/site/entrance'
 import Section, { HIT } from '@/components/site/Section'
 import Viewer, { fetchAhead, type Picked, type Piece } from '@/components/site/Viewer'
 
@@ -90,47 +92,80 @@ const WORK = {
 } satisfies Record<string, Piece>
 type Id = keyof typeof WORK
 
-// One plate. The first time it scrolls into view it is drawn small, one pixel per dot, on a veil over itself, and the
-// veil fades to leave the real picture. `className` gives it its shape.
-function Plate({ id, className, onPick }: { id: Id; className: string; onPick: (id: Id) => void }) {
-  const picture = useRef<HTMLImageElement>(null)
-  const veil = useRef<HTMLSpanElement>(null)
-  const dots = useRef<HTMLCanvasElement>(null)
+// How a plate arrives, in ms: SWEEP for its dots to come in from corner to corner, each held for HOLD before it gives way
+// to the real picture, and the plates to the right set off up to LAG after the ones to the left.
+const SWEEP = 850
+const HOLD = 380
+const LAG = 220
+const ARRIVE = SWEEP + HOLD + LAG + 100
+const OPENING = 2500 // the first row comes up with the page (`.rise`)
 
-  useEffect(() => {
-    const img = picture.current
-    const canvas = dots.current
-    if (!img || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const arrive = () => {
-      const cols = Math.ceil(img.clientWidth / 4)
-      const rows = Math.ceil(img.clientHeight / 4)
-      if (!cols || !rows) return
+// One plate. When it's scrolled to it comes in as dots, in the picture's own colours, scattered along an edge that sweeps
+// down it from the top left, and behind them the dots sharpen into the picture, which settles back a touch as they do.
+// `className` gives it its shape.
+function Plate({ id, className, onPick }: { id: Id; className: string; onPick: (id: Id) => void }) {
+  const plate = useRef<HTMLButtonElement>(null)
+  const picture = useRef<HTMLImageElement>(null)
+  const veil = useRef<HTMLCanvasElement>(null) // the page's colour, over what hasn't come in yet and between the dots
+  const dots = useRef<HTMLCanvasElement>(null)
+  const [loaded, setLoaded] = useState(false)
+  const phase = useEntrance(plate, ARRIVE, { ready: loaded, much: 0.35, opening: OPENING })
+
+  useLayoutEffect(() => {
+    if (phase !== 'go') return
+    const img = picture.current!
+    const cols = Math.ceil(img.clientWidth / 4)
+    const rows = Math.ceil(img.clientHeight / 4)
+    if (!cols || !rows) return
+    const pens = [veil.current!, dots.current!].map((canvas) => {
       canvas.width = cols
       canvas.height = rows
       canvas.style.width = `${cols * 4}px`
       canvas.style.height = `${rows * 4}px`
-      canvas.getContext('2d')!.drawImage(img, 0, 0, cols, rows)
-      // held as dots for a moment, then gone, quickly and easing out
-      veil.current?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], {
-        duration: 700,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      })
-    }
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      seen.disconnect()
-      if (img.complete) arrive()
-      else img.addEventListener('load', arrive, { once: true })
+      return canvas.getContext('2d', { willReadFrequently: true })!
     })
-    seen.observe(img)
-    return () => {
-      seen.disconnect()
-      img.removeEventListener('load', arrive)
+    // the picture, a pixel to a dot, cropped the way the plate crops it
+    const scale = Math.max(cols / img.naturalWidth, rows / img.naturalHeight)
+    const [w, h] = [img.naturalWidth * scale, img.naturalHeight * scale]
+    pens[1].drawImage(img, (cols - w) / 2, (rows - h) / 2, w, h)
+    const colour = pens[1].getImageData(0, 0, cols, rows)
+    pens[0].fillStyle = getComputedStyle(plate.current!).getPropertyValue('--bg')
+    pens[0].fillRect(0, 0, cols, rows)
+    const cover = pens[0].getImageData(0, 0, cols, rows)
+    // when each dot comes in, 0 to 1 of the sweep
+    const due = Float32Array.from({ length: cols * rows }, (_, i) => {
+      const [x, y] = [i % cols, Math.floor(i / cols)]
+      return (0.3 * x) / cols + (0.52 * y) / rows + 0.18 * hash(x * 7 + 3, y * 11 + 5)
+    })
+    const box = plate.current!.getBoundingClientRect()
+    const room = plate.current!.closest('section')!.getBoundingClientRect()
+    const start = performance.now() + (LAG * (box.left - room.left)) / room.width
+    let raf = 0
+    const draw = (now: number) => {
+      const at = (now - start) / SWEEP
+      const gone = (now - start - HOLD) / SWEEP
+      for (let i = 0; i < due.length; i++) {
+        cover.data[i * 4 + 3] = due[i] < gone ? 0 : 255
+        colour.data[i * 4 + 3] = due[i] < at && due[i] >= gone ? 255 : 0
+      }
+      pens[0].putImageData(cover, 0, 0)
+      pens[1].putImageData(colour, 0, 0)
+      if (gone < 1) raf = requestAnimationFrame(draw)
     }
-  }, [])
+    draw(performance.now())
+    const settle = img.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], {
+      duration: ARRIVE,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      settle.cancel()
+    }
+  }, [phase])
 
   return (
     <button
+      ref={plate}
       type="button"
       aria-label={`${WORK[id].client} ${WORK[id].part}: see it large`}
       data-plate={id}
@@ -145,11 +180,15 @@ function Plate({ id, className, onPick }: { id: Id; className: string; onPick: (
         alt=""
         fill
         unoptimized
+        onLoad={() => setLoaded(true)}
         className="object-cover transition-[scale] duration-600 ease-soft motion-safe:group-hover:scale-[1.02]"
       />
-      <span ref={veil} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-bg opacity-0">
-        <canvas ref={dots} className="dots" />
-      </span>
+      {phase !== 'still' && (
+        <span aria-hidden="true" className={`pointer-events-none absolute ${phase === 'wait' ? '-inset-px bg-bg' : 'inset-0'}`}>
+          <canvas ref={veil} className="absolute top-0 left-0 [image-rendering:pixelated]" />
+          <canvas ref={dots} className="dots absolute top-0 left-0" />
+        </span>
+      )}
     </button>
   )
 }
