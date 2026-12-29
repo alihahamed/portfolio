@@ -306,17 +306,20 @@ export default function Viewer<Id extends string>({
                 phone ? 'aspect-[390/844] h-16' : 'aspect-16/10 h-12'
               }`}
             >
-              <Image
-                src={`/work/${shots[Math.max(item - first, 0)]}.webp`}
-                alt=""
-                fill
-                sizes={phone ? '30px' : '77px'}
-                className="object-cover opacity-45 transition-opacity duration-150 ease-soft group-hover:opacity-100 group-aria-[current=true]:opacity-100"
-              />
-              {item < first && (
-                <span className="absolute inset-0 m-auto grid size-4 place-items-center bg-fg text-bg">
+              {/* the recording opens on the same picture as the first screenshot, so it's a label here and not another of those */}
+              {item < first ? (
+                <span className="flex size-full items-center justify-center gap-1.5 text-label text-muted lowercase transition-colors duration-150 group-hover:text-fg group-aria-[current=true]:text-fg">
                   <Glyph d={PLAY} />
+                  {!phone && 'video'}
                 </span>
+              ) : (
+                <Image
+                  src={`/work/${shots[item - first]}.webp`}
+                  alt=""
+                  fill
+                  sizes={phone ? '30px' : '77px'}
+                  className="object-cover opacity-45 transition-opacity duration-150 ease-soft group-hover:opacity-100 group-aria-[current=true]:opacity-100"
+                />
               )}
             </button>
           ))}
