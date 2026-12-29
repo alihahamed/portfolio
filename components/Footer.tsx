@@ -176,7 +176,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="https://x.com/AhmedAli8177" target="_blank" rel="noopener noreferrer" className="hover:text-[#fff7d3] transition-colors duration-300 no-underline">
+                <a href="https://x.com/alihahamed" target="_blank" rel="noopener noreferrer" className="hover:text-[#fff7d3] transition-colors duration-300 no-underline">
                   x
                 </a>
               </li>

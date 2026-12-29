@@ -436,7 +436,7 @@ export default function Contact() {
             </a>
             {/* X */}
             <a 
-              href="https://x.com/AhmedAli8177" 
+              href="https://x.com/alihahamed" 
               target="_blank"
               rel="noopener noreferrer"
               className="reveal-contact-social font-montreal font-normal text-[#AB1509] text-[12px] md:text-[1.8vw] tracking-normal leading-[1.35] overflow-hidden h-[1.35em] block w-max group"

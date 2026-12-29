@@ -1,6 +1,6 @@
 import { TIP } from '@/components/site/Section'
 
-// Where to find him: a row of icons, each a 24px target round a 16px glyph (44px tall to a finger), with a tooltip hanging under it that says
+// Where to find him: a row of icons, each a 24px target round a 16px glyph (44px tall to a finger), with a tooltip standing over it that says
 // what it is and his handle there. It's in the intro, under his name; Say hi lays the same links out as a row of cells.
 // `className` places the row.
 
@@ -27,8 +27,8 @@ export const LINKS: [string, string, string, React.ReactNode][] = [
   ],
   [
     'X',
-    '@AhmedAli8177',
-    'https://x.com/AhmedAli8177',
+    '@alihahamed',
+    'https://x.com/alihahamed',
     <path
       key="x"
       d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"
@@ -62,17 +62,18 @@ export default function Socials({ className = '' }: { className?: string }) {
           <a
             href={href}
             aria-label={label}
-            {...(!href.startsWith('mailto') && { target: '_blank', rel: 'noreferrer' })}
-            className="group relative grid size-6 place-items-center before:absolute before:-inset-x-0.5 before:-inset-y-2.5 transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
+            data-cursor="go"
+            {...(href.startsWith('mailto') ? {} : { target: '_blank', rel: 'noreferrer' })}
+            className="group relative grid size-6 place-items-center before:absolute before:-inset-x-0.5 before:-top-1.5 before:-bottom-3.5 transition-[color,scale] duration-150 ease-soft hover:text-fg focus-visible:text-fg active:scale-[0.97]"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
               {icon}
             </svg>
             <span aria-hidden="true" className={TIP}>
-              <span className="mb-1 size-[3px] bg-fg" />
               <span className="bg-fg px-2 py-1 text-label whitespace-nowrap text-bg">
                 <span className="lowercase">{label}</span> <span className="text-bg/60">{handle}</span>
               </span>
+              <span className="mt-1 size-[3px] bg-fg" />
             </span>
           </a>
         </li>
