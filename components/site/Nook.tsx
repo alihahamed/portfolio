@@ -15,7 +15,13 @@ const FRAME = 1000 / 24
 const IDLE = 1000 / 6 // while it's only the steam
 const DRAWN = 1500 // ms the curve takes
 const FADE = 260 // ms the lamp takes
+const COMES = 1100 // ms its dots take to come in
 const easeOut = (p: number) => 1 - (1 - p) ** 3
+// when each dot comes in, 0 to 1: by its height, and a bit by chance
+const TURN = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const chance = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1
+  return 0.72 * (1 - Math.floor(i / COLS) / ROWS) + 0.28 * chance
+})
 
 export default function Nook({ children }: { children: React.ReactNode }) {
   const dots = useRef<HTMLCanvasElement>(null)
@@ -28,6 +34,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
     const page = document.documentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let night = page.dataset.theme === 'night'
+    let came = still ? -Infinity : Infinity // when it started coming in: not yet, until it's first seen
     let lamp = { to: night ? 1 : 0, from: night ? 1 : 0, at: -Infinity }
     let curve = still ? -Infinity : Infinity // when it started being drawn: not yet, until it's first seen
     let pulled = -Infinity
@@ -40,13 +47,17 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         pulled: now - pulled < 160,
         t: still ? 2 : now / 1000,
       })
+      const here = Math.min(1, Math.max(0, (now - came) / COMES)) * 1.15
       for (const [el, share] of [
         [canvas, 1],
         [under.current!, night ? 0 : 0.45],
       ] as const) {
         const pen = el.getContext('2d')!
         const image = pen.createImageData(COLS, ROWS)
-        scene.forEach((dot, i) => dot && image.data.set([dot[0], dot[1], dot[2], dot[3] * share], i * 4))
+        scene.forEach((dot, i) => {
+          const shown = Math.min(1, (here - TURN[i]) / 0.15)
+          if (dot && shown > 0) image.data.set([dot[0], dot[1], dot[2], dot[3] * share * shown], i * 4)
+        })
         pen.putImageData(image, 0, 0)
       }
     }
@@ -74,7 +85,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
     let raf = 0
     let last = 0
     const tick = (now: number) => {
-      const busy = now - curve < DRAWN + 100 || now - lamp.at < FADE + 100 || now - pulled < 300
+      const busy = now - came < COMES + 100 || now - curve < DRAWN + 100 || now - lamp.at < FADE + 100 || now - pulled < 300
       if (now - last >= (busy ? FRAME : IDLE)) {
         paint(now)
         last = now
@@ -86,9 +97,10 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         cancelAnimationFrame(raf)
         if (!entry.isIntersecting || still) return
         raf = requestAnimationFrame(tick)
+        if (came === Infinity && entry.intersectionRatio > 0.3) came = performance.now()
         if (curve === Infinity && entry.intersectionRatio > 0.7) curve = performance.now() + 300
       },
-      { threshold: [0, 0.75] },
+      { threshold: [0, 0.35, 0.75] },
     )
     watch.observe(canvas)
 
