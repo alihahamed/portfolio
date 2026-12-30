@@ -99,7 +99,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         if (!entry.isIntersecting || still) return
         raf = requestAnimationFrame(tick)
         if (came === Infinity && entry.intersectionRatio > 0.3) came = Math.max(performance.now(), OPENING)
-        if (curve === Infinity && entry.intersectionRatio > 0.7) curve = performance.now() + 300
+        if (curve === Infinity && entry.intersectionRatio > 0.7) curve = Math.max(performance.now(), came + COMES) + 200
       },
       { threshold: [0, 0.35, 0.75] },
     )
