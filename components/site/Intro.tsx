@@ -37,7 +37,7 @@ export default function Intro() {
               Ali Ahmed
             </h1>
             {/* the blue tick, which here he gave himself */}
-            <span data-cursor="go" className="group relative">
+            <span data-cursor="go" className="group relative shrink-0">
               <svg viewBox="0 0 22 22" role="img" aria-label="Verified, by himself" className="block size-5 fill-[#1d9bf0]">
                 {Array.from({ length: 8 }, (_, n) => (
                   <circle key={n} cx="11" cy="4.9" r="3.3" transform={`rotate(${n * 45} 11 11)`} />
