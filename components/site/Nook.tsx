@@ -16,6 +16,7 @@ const IDLE = 1000 / 6 // while it's only the steam
 const DRAWN = 1500 // ms the curve takes
 const FADE = 260 // ms the lamp takes
 const COMES = 1100 // ms its dots take to come in
+const OPENING = 2300 // ms from the start, when it's on the screen as the page opens: it waits for the rest (`.rise`)
 const easeOut = (p: number) => 1 - (1 - p) ** 3
 // when each dot comes in, 0 to 1: by its height, and a bit by chance
 const TURN = Array.from({ length: COLS * ROWS }, (_, i) => {
@@ -97,7 +98,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         cancelAnimationFrame(raf)
         if (!entry.isIntersecting || still) return
         raf = requestAnimationFrame(tick)
-        if (came === Infinity && entry.intersectionRatio > 0.3) came = performance.now()
+        if (came === Infinity && entry.intersectionRatio > 0.3) came = Math.max(performance.now(), OPENING)
         if (curve === Infinity && entry.intersectionRatio > 0.7) curve = performance.now() + 300
       },
       { threshold: [0, 0.35, 0.75] },
