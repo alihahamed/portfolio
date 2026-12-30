@@ -18,7 +18,7 @@ export default function Intro() {
     >
       {/* The portrait is the big thing here and the name sits small beside it, low down, its last line level with the
           bottom of the photo. */}
-      <div className="flex items-end gap-6 max-[389px]:gap-5 max-[344px]:gap-3">
+      <div className="flex items-end gap-6 max-[429px]:gap-5 max-[344px]:gap-3">
         {/* The portrait sits in a porthole: an outer hairline ring, 160px across, with the photo inset 12px inside it.
             It's smaller on a small phone, so the name and the icons fit beside it. */}
         <div className="rise relative [--i:0] size-40 shrink-0 rounded-full border border-line max-[389px]:size-32 max-[344px]:size-24">
