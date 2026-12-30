@@ -10,6 +10,9 @@ import { COLS, nook, ROWS } from '@/components/site/nook-scene'
 // slowly. The rest waits for you. Point at it and the easing curve in the picture on the wall draws itself again, as it
 // does the first time it's seen; press the lamp and its cord is pulled, on or off. It comes on by itself at night, and
 // goes off by day. On a phone the facts come first and it stands under them.
+//
+// It makes an entrance the first time it's scrolled to: its dots come in from the rug up, a little out of step with each
+// other, the curve is drawn once the wall is there, and at night the cord is pulled last, so the light comes on in it.
 const SIZE = { width: COLS * 4, height: ROWS * 4 }
 const FRAME = 1000 / 24
 const IDLE = 1000 / 6 // while it's only the steam
@@ -36,7 +39,8 @@ export default function Nook({ children }: { children: React.ReactNode }) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let night = page.dataset.theme === 'night'
     let came = still ? -Infinity : Infinity // when it started coming in: not yet, until it's first seen
-    let lamp = { to: night ? 1 : 0, from: night ? 1 : 0, at: -Infinity }
+    let dark = night && !still // its lamp is still to be switched on, at the end of that
+    let lamp = { to: night && still ? 1 : 0, from: night && still ? 1 : 0, at: -Infinity }
     let curve = still ? -Infinity : Infinity // when it started being drawn: not yet, until it's first seen
     let pulled = -Infinity
     const paint = (now: number) => {
@@ -66,6 +70,7 @@ export default function Nook({ children }: { children: React.ReactNode }) {
       const now = performance.now()
       const p = Math.min(1, (now - lamp.at) / FADE)
       lamp = { to, from: lamp.from + (lamp.to - lamp.from) * p, at: now }
+      dark = false
       setOn(to === 1)
       paint(now)
     }
@@ -79,13 +84,14 @@ export default function Nook({ children }: { children: React.ReactNode }) {
         turn(lamp.to ? 0 : 1)
       },
     }
-    const first = requestAnimationFrame(() => setOn(night))
+    const first = requestAnimationFrame(() => setOn(night && still))
     paint(performance.now())
 
     // it moves only while it's on screen
     let raf = 0
     let last = 0
     const tick = (now: number) => {
+      if (dark && now - came > COMES + 250) act.current.pull()
       const busy = now - came < COMES + 100 || now - curve < DRAWN + 100 || now - lamp.at < FADE + 100 || now - pulled < 300
       if (now - last >= (busy ? FRAME : IDLE)) {
         paint(now)
@@ -113,7 +119,8 @@ export default function Nook({ children }: { children: React.ReactNode }) {
       swap = window.setTimeout(
         () => {
           night = page.dataset.theme === 'night'
-          turn(night ? 1 : 0)
+          if (came === Infinity) dark = night // it hasn't come in yet, and will switch the lamp on itself
+          else turn(night ? 1 : 0)
         },
         Number.isNaN(front()) ? 0 : reach(box.left + box.width / 2, box.top + box.height / 2),
       )
