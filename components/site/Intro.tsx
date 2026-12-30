@@ -33,7 +33,7 @@ export default function Intro() {
         </div>
         <div className="pb-3">
           <div className="rise flex items-center gap-1.5 [--i:1]">
-            <h1 id="name" className="text-name">
+            <h1 id="name" className="text-name whitespace-nowrap">
               Ali Ahmed
             </h1>
             {/* the blue tick, which here he gave himself */}
