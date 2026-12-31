@@ -3,7 +3,6 @@
 import { Link } from 'next-transition-router'
 import { useState } from 'react'
 import Sketches from '@/components/opspro/Sketch'
-import Pyramid from '@/components/ourhive/Pyramid'
 import { MARKS } from '@/components/site/marks'
 import Section from '@/components/site/Section'
 import Tabs from '@/components/site/Tabs'
@@ -14,11 +13,6 @@ import Dotted from '@/components/stafford/Dotted'
 // so the section has no space under it. They're all as tall as each other, so another study is another name in the row and
 // the page gets no longer. The whole story is a click away on a page of its own.
 const STUDIES = [
-  {
-    name: 'ourhive',
-    what: 'a carpool app that turned into an app for schools, clubs and neighbours.',
-    show: <Pyramid />,
-  },
   {
     name: 'opspro',
     what: 'a clock-in app for people on shift. i designed its home screen three ways, and the map won.',
@@ -40,7 +34,7 @@ const NAMES = STUDIES.map((study) => study.name)
 const NODE = 'absolute size-[5px] bg-fg' // centred on the box's corners, as on the dock
 
 export default function CaseStudy() {
-  const [on, setOn] = useState('ourhive')
+  const [on, setOn] = useState('opspro')
   return (
     <Section id="case" label="Case studies" end="">
       {/* on a phone the names take the whole row, and the button sits beside the words under them */}

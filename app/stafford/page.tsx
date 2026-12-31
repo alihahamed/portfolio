@@ -44,7 +44,7 @@ export default function Stafford() {
         ['After', '#after'],
         ['Leads', '#leads'],
       ]}
-      next="ourhive"
+      next="opspro"
     >
       <Section id="before" label="Before" end="">
         <p className={TEXT}>

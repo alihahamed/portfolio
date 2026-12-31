@@ -3,7 +3,7 @@
 export type Colour = [number, number, number]
 export const DOT = 4
 export const SHEET = 768 // px between the rails, which its columns are counted from
-export const FIELDS: Record<string, Colour> = { ourhive: [242, 176, 44], opspro: [0, 204, 188], stafford: [122, 20, 38] }
+export const FIELDS: Record<string, Colour> = { opspro: [0, 204, 188], stafford: [122, 20, 38] }
 export const gap = (field: Colour) => field.map((c) => Math.round(c * 0.72)) as Colour // what shows between the dots
 export const beat = (now: number) => now / 1400
 // how light the dot in this column and row is, in steps rather than a gradient
